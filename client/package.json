@@ -145,5 +145,10 @@
   ],
   "sideEffects": false,
   "packageManager": "npm@11.10.0",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "allowScripts": {
+    "unrs-resolver": true,
+    "msgpackr-extract": true,
+    "esbuild": true
+  }
 }

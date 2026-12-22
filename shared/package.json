@@ -90,5 +90,8 @@
   },
   "dependencies": {
     "valibot": "^1.6.0"
+  },
+  "allowScripts": {
+    "unrs-resolver": true
   }
 }

@@ -71,5 +71,11 @@
     "nodejs"
   ],
   "license": "UNLICENSED",
-  "private": true
+  "private": true,
+  "allowScripts": {
+    "esbuild": true,
+    "protobufjs": true,
+    "unrs-resolver": true,
+    "@google/genai": true
+  }
 }
