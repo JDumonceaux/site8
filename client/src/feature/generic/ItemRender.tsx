@@ -1,208 +1,154 @@
-import { Fragment, type JSX, type ReactNode, useCallback } from 'react';
-
-import StyledNavLink from '@common/link/styled-nav-link/StyledNavLink';
-import type { MenuItem } from '@site8/shared';
-import styled from 'styled-components';
+import { ChevronRightIcon } from "@common/icons";
+import type { MenuItem } from "@site8/shared";
+import { Fragment, type JSX, type ReactNode, useCallback } from "react";
+import { NavLink } from "react-router-dom";
+import styled, { css } from "styled-components";
 
 type ItemRenderProps = {
-  readonly children?: ReactNode;
-  readonly hasChildren?: boolean;
-  readonly isExpanded?: boolean;
-  readonly item: MenuItem;
-  readonly level: number;
-  readonly onToggle?: (item: MenuItem) => void;
+	readonly children?: ReactNode;
+	readonly hasChildren?: boolean;
+	readonly isExpanded?: boolean;
+	readonly item: MenuItem;
+	readonly level: number;
+	readonly onToggle?: (item: MenuItem) => void;
 };
 
-const StyledItem = ({
-  level,
-  to,
-  type,
-  ...props
-}: {
-  [key: string]: any;
-  level: number;
-  to: string;
-  type: 'menu' | 'page';
-}) => {
-  if (type === 'menu') {
-    switch (level) {
-      case 0: {
-        return (
-          <StyledMenu0
-            to={to}
-            {...props}
-          />
-        );
-      }
-      case 1: {
-        return (
-          <StyledMenu1
-            to={to}
-            {...props}
-          />
-        );
-      }
-      default: {
-        return (
-          <StyledMenu2
-            to={to}
-            {...props}
-          />
-        );
-      }
-    }
-  }
-  switch (level) {
-    case 0: {
-      return (
-        <StyledPage0
-          to={to}
-          {...props}
-        />
-      );
-    }
-    case 1: {
-      return (
-        <StyledPage1
-          to={to}
-          {...props}
-        />
-      );
-    }
-    default: {
-      return (
-        <StyledPage2
-          to={to}
-          {...props}
-        />
-      );
-    }
-  }
-};
-
+/**
+One row of a subject menu tree, styled like a Material 3 navigation drawer
+item. A row with children is a button that expands it; a row with a URL is a
+link; anything else is a plain label.
+*/
 const ItemRender = ({
-  children,
-  hasChildren = false,
-  isExpanded = false,
-  item,
-  level,
-  onToggle,
+	children,
+	hasChildren = false,
+	isExpanded = false,
+	item,
+	level,
+	onToggle,
 }: ItemRenderProps): JSX.Element | null => {
-  const handleToggle = useCallback(() => {
-    if (onToggle != null) {
-      onToggle(item);
-    }
-  }, [item, onToggle]);
+	const handleToggle = useCallback(() => {
+		onToggle?.(item);
+	}, [item, onToggle]);
 
-  let content: React.ReactNode;
+	const isNavigable = item.type === "menu" || item.type === "page";
+	let content: ReactNode;
 
-  if (item.type === 'menu' || item.type === 'page') {
-    // If has children, make it clickable to expand/collapse
-    if (hasChildren && onToggle != null) {
-      content = (
-        <StyledMenuButton
-          level={level}
-          onClick={handleToggle}
-        >
-          <span>{item.title}</span>
-          <StyledIcon>{isExpanded ? '▼' : '▶'}</StyledIcon>
-        </StyledMenuButton>
-      );
-    } else if (item.url != null && item.url !== '') {
-      content = (
-        <StyledItem
-          level={level}
-          to={item.url}
-          type={item.type}
-        >
-          {item.title}
-        </StyledItem>
-      );
-    } else {
-      content = <div>{item.title}</div>;
-    }
-  } else {
-    content = <div>{item.title}</div>;
-  }
+	if (isNavigable && hasChildren && onToggle != null) {
+		content = (
+			<ToggleButton
+				$level={level}
+				aria-expanded={isExpanded}
+				onClick={handleToggle}
+				type="button"
+			>
+				<Label>{item.title}</Label>
+				<Chevron $isExpanded={isExpanded}>
+					<ChevronRightIcon isAriaHidden={true} isFocusable={false} />
+				</Chevron>
+			</ToggleButton>
+		);
+	} else if (isNavigable && item.url != null && item.url !== "") {
+		content = (
+			<ItemLink $level={level} end={true} to={item.url}>
+				<Label>{item.title}</Label>
+			</ItemLink>
+		);
+	} else {
+		content = <PlainItem $level={level}>{item.title}</PlainItem>;
+	}
 
-  return (
-    <Fragment key={item.id}>
-      {content}
-      {children}
-    </Fragment>
-  );
+	return (
+		<Fragment key={item.id}>
+			{content}
+			{children}
+		</Fragment>
+	);
 };
 
-ItemRender.displayName = 'ItemRender';
+ItemRender.displayName = "ItemRender";
 
 export default ItemRender;
 
-const StyledMenuLink = styled(StyledNavLink)`
-  &:link,
-  &:visited,
-  &:hover,
-  &:active {
-    color: var(--navbar-text);
-  }
-  display: inline-block;
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 4px;
-`;
-const StyledMenu0 = styled(StyledMenuLink)`
-  padding: 12px;
-  &.active {
-    background: var(--navbar-dark-secondary);
-  }
-`;
-const StyledMenu1 = styled(StyledMenuLink)`
-  padding-inline-start: 20px;
-`;
-const StyledMenu2 = styled(StyledMenuLink)`
-  padding-inline-start: 30px;
+const itemStyles = css<{ readonly $level: number }>`
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 48px;
+	padding-block: 4px;
+	padding-inline: ${({ $level }) => `${16 + $level * 16}px 16px`};
+	border-radius: var(--md-sys-shape-corner-full);
+	color: var(--md-sys-color-on-surface-variant);
+	font-family: var(--md-sys-typescale-font);
+	font-size: var(--md-sys-typescale-label-large-size);
+	font-weight: var(--md-sys-typescale-label-large-weight);
+	line-height: var(--md-sys-typescale-label-large-line-height);
+	text-align: start;
+	text-decoration: none;
 `;
 
-const StyledPage0 = styled(StyledMenuLink)`
-  padding-inline-start: 20px;
-`;
-const StyledPage1 = styled(StyledMenuLink)`
-  padding-inline-start: 20px;
-`;
-const StyledPage2 = styled(StyledMenuLink)`
-  padding-inline-start: 30px;
-`;
+const interactiveStyles = css`
+	cursor: pointer;
 
-const StyledMenuButton = styled.button<{ level: number }>`
-  background: none;
-  border: none;
-  color: var(--navbar-text);
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding: ${({ level }) => {
-    if (level === 0) return '12px';
-    if (level === 1) return '12px 12px 12px 20px';
-    return '12px 12px 12px 30px';
-  }};
-  margin-bottom: 4px;
-  text-align: left;
-  font-size: inherit;
-  font-family: inherit;
+	&:hover {
+		background: color-mix(
+			in srgb,
+			var(--md-sys-color-on-surface) 8%,
+			transparent
+		);
+		text-decoration: none;
+	}
 
-  &:hover {
-    background: var(--navbar-dark-secondary);
-  }
-
-  &:focus {
-    outline: 2px solid var(--palette-primary);
-    outline-offset: -2px;
-  }
+	&:focus-visible {
+		outline: 3px solid var(--md-sys-color-secondary);
+		outline-offset: -3px;
+	}
 `;
 
-const StyledIcon = styled.span`
-  font-size: 0.75em;
-  margin-left: 8px;
-  transition: transform 0.2s;
+export const ItemLink = styled(NavLink)<{ readonly $level: number }>`
+	${itemStyles}
+	${interactiveStyles}
+
+	&[aria-current="page"] {
+		background: var(--md-sys-color-secondary-container);
+		color: var(--md-sys-color-on-secondary-container);
+	}
+
+	@media (forced-colors: active) {
+		&[aria-current="page"] {
+			forced-color-adjust: none;
+			background: Highlight;
+			color: HighlightText;
+		}
+	}
+`;
+
+const ToggleButton = styled.button<{ readonly $level: number }>`
+	${itemStyles}
+	${interactiveStyles}
+	border: none;
+	background: none;
+`;
+
+const PlainItem = styled.div<{ readonly $level: number }>`
+	${itemStyles}
+`;
+
+const Label = styled.span`
+	min-width: 0;
+	overflow-wrap: anywhere;
+`;
+
+const Chevron = styled.span<{ readonly $isExpanded: boolean }>`
+	display: inline-flex;
+	flex: none;
+	transform: rotate(${({ $isExpanded }) => ($isExpanded ? "90deg" : "0deg")});
+	transition: transform var(--md-sys-motion-duration-short-4)
+		var(--md-sys-motion-easing-standard);
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
 `;

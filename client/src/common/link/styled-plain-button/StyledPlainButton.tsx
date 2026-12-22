@@ -1,33 +1,30 @@
-import type { ButtonHTMLAttributes, JSX, ReactNode, Ref } from 'react';
+import type { ButtonHTMLAttributes, JSX, ReactNode, Ref } from "react";
 
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export type StyledPlainButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** Button content */
-  readonly children?: ReactNode;
-  /** Ref to the button element */
-  readonly ref?: Ref<HTMLButtonElement>;
+	/** Button content */
+	readonly children?: ReactNode;
+	/** Ref to the button element */
+	readonly ref?: Ref<HTMLButtonElement>;
 };
 
 /** A plain button styled as a link */
 const StyledPlainButton = ({
-  children,
-  ref,
-  ...rest
+	children,
+	ref,
+	...rest
 }: StyledPlainButtonProps): JSX.Element => (
-  <StyledButton
-    ref={ref}
-    {...rest}
-  >
-    {children}
-  </StyledButton>
+	<StyledButton ref={ref} {...rest}>
+		{children}
+	</StyledButton>
 );
 
-StyledPlainButton.displayName = 'StyledPlainButton';
+StyledPlainButton.displayName = "StyledPlainButton";
 export default StyledPlainButton;
 
-const COLOR_TEXT = 'var(--palette-text)';
-const COLOR_LINK_HOVER = 'var(--palette-text)';
+const COLOR_TEXT = "var(--md-sys-color-on-surface)";
+const COLOR_LINK_HOVER = "var(--md-sys-color-on-surface)";
 
 const StyledButton = styled.button`
   display: inline-block;

@@ -1,12 +1,12 @@
-import type { Request, Response } from 'express';
+import type { Request, Response } from "express";
 
 import {
-  badRequest,
-  internalError,
-  ok,
-} from '../../lib/http/ResponseHelper.js';
-import { Logger } from '../../utils/logger.js';
-import { getTestService } from '../../utils/ServiceFactory.js';
+	badRequest,
+	internalError,
+	ok,
+} from "../../lib/http/ResponseHelper.js";
+import { Logger } from "../../utils/logger.js";
+import { getTestService } from "../../utils/ServiceFactory.js";
 
 /**
  * Handles DELETE requests to remove a single test item
@@ -15,31 +15,31 @@ import { getTestService } from '../../utils/ServiceFactory.js';
  * @param res - Express response with boolean result on success or error object
  */
 export const deleteItem = async (
-  req: Request,
-  res: Response<boolean | { error: string }>,
+	req: Request,
+	res: Response<boolean | { error: string }>,
 ): Promise<void> => {
-  try {
-    const itemId = Number.parseInt(req.params.id as string, 10);
+	try {
+		const itemId = Number(req.params.id);
 
-    if (Number.isNaN(itemId)) {
-      badRequest(res, 'Invalid item ID');
-      return;
-    }
+		if (!Number.isSafeInteger(itemId)) {
+			badRequest(res, "Invalid item ID");
+			return;
+		}
 
-    Logger.info(
-      `Test:deleteItem: Processing delete request for item ${itemId}`,
-    );
+		Logger.info(
+			`Test:deleteItem: Processing delete request for item ${itemId}`,
+		);
 
-    const service = getTestService();
-    const success = await service.deleteItem(itemId);
+		const service = getTestService();
+		const success = await service.deleteItem(itemId);
 
-    if (success) {
-      Logger.info(`Test:deleteItem: Successfully deleted item ${itemId}`);
-      ok(res, true, 'Test: Delete Item');
-    } else {
-      badRequest(res, 'Failed to delete item');
-    }
-  } catch (error) {
-    internalError(res, 'Test:deleteItem', error);
-  }
+		if (success) {
+			Logger.info(`Test:deleteItem: Successfully deleted item ${itemId}`);
+			ok(res, true, "Test: Delete Item");
+		} else {
+			badRequest(res, "Failed to delete item");
+		}
+	} catch (error) {
+		internalError(res, "Test:deleteItem", error);
+	}
 };

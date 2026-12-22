@@ -1,28 +1,26 @@
-import type { JSX } from 'react';
+import type { JSX } from "react";
 
-import type { InputBaseProps } from '../base/input-base/InputBase';
-import InputBase from '../base/input-base/InputBase';
+import InputBase, {
+	type InputBaseProps as InputBaseProperties,
+} from "../base/input-base/InputBase";
 
-type InputHiddenProps = Omit<
-  InputBaseProps,
-  'autocapitalize' | 'height' | 'pattern' | 'src' | 'step' | 'type' | 'width'
+type InputHiddenProperties = Omit<
+	InputBaseProperties,
+	"autocapitalize" | "height" | "pattern" | "src" | "step" | "type" | "width"
 > & {
-  /** Always "password" for this input */
-  type?: 'password';
+	/**
+  Always "password" for this input
+  */
+	type?: "password";
 };
 
 // Remove: 'autocapitalize', 'height', 'pattern', 'src', 'step', 'width'
 // Valid: 'value'
 
-export const InputHidden = ({
-  type = 'password',
-  ...rest
-}: InputHiddenProps): JSX.Element | null => (
-  <InputBase
-    type={type}
-    {...rest}
-  />
+const InputHidden = ({
+	type = "password",
+	...rest
+}: InputHiddenProperties): JSX.Element | null => (
+	<InputBase type={type} {...rest} />
 );
-
-InputHidden.displayName = 'InputHidden';
 export default InputHidden;

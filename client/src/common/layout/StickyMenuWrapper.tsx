@@ -1,47 +1,42 @@
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode } from "react";
 
-import styled, { css } from 'styled-components';
+import styled, { css } from "styled-components";
 
 type StickyMenuWrapperProps = {
-  readonly children: ReactNode;
-  readonly className?: string;
-  readonly variant?: 'card' | 'plain';
+	readonly children: ReactNode;
+	readonly className?: string;
+	readonly variant?: "card" | "plain";
 };
 
+/**
+Keeps a page's menu or filter bar in view below the app bar while the page
+scrolls. The card variant is a Material 3 outlined card.
+*/
 const StickyMenuWrapper = ({
-  children,
-  className,
-  variant = 'card',
-}: StickyMenuWrapperProps): JSX.Element => {
-  return (
-    <Container
-      $variant={variant}
-      className={className}
-    >
-      {children}
-    </Container>
-  );
-};
+	children,
+	className,
+	variant = "card",
+}: StickyMenuWrapperProps): JSX.Element => (
+	<Container $variant={variant} className={className}>
+		{children}
+	</Container>
+);
 
 export default StickyMenuWrapper;
 
-const Container = styled.div<{ $variant: 'card' | 'plain' }>`
+const Container = styled.div<{ readonly $variant: "card" | "plain" }>`
   position: sticky;
-  top: var(--layout-sticky-top, 3.75rem);
+  top: calc(var(--layout-header-height, 64px) + 0.5rem);
   z-index: 10;
+  margin-top: 0;
 
   ${({ $variant }) =>
-    $variant === 'card'
-      ? css`
-          margin-top: 0;
-          margin-bottom: 1rem;
-          padding: 0.75rem;
-          background-color: var(--surface-background-color, #fff);
-          border: 1px solid var(--border-light);
-          border-radius: 0.5rem;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        `
-      : css`
-          margin-top: 0;
-        `}
+		$variant === "card" &&
+		css`
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-corner-medium);
+      background-color: var(--md-sys-color-surface-container-low);
+    `}
 `;

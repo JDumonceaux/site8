@@ -1,42 +1,36 @@
-import type { JSX } from 'react';
-import type { FallbackProps } from 'react-error-boundary';
+import type { JSX } from "react";
+import type { FallbackProps } from "react-error-boundary";
 
-import styled from 'styled-components';
+import styled from "styled-components";
 
 const getErrorDetail = (error: unknown): string => {
-  if (!import.meta.env.DEV) {
-    return 'Please try again or refresh the page.';
-  }
+	if (!import.meta.env.DEV) {
+		return "Please try again or refresh the page.";
+	}
 
-  if (error instanceof Error) {
-    return error.message;
-  }
+	if (error instanceof Error) {
+		return error.message;
+	}
 
-  return String(error);
+	return String(error);
 };
 
 const FeatureErrorFallback = ({
-  error,
-  resetErrorBoundary,
+	error,
+	resetErrorBoundary,
 }: FallbackProps): JSX.Element => {
-  return (
-    <Container
-      aria-live="assertive"
-      role="alert"
-    >
-      <Title>Something went wrong</Title>
-      <Message>{getErrorDetail(error)}</Message>
-      <RetryButton
-        onClick={resetErrorBoundary}
-        type="button"
-      >
-        Try again
-      </RetryButton>
-    </Container>
-  );
+	return (
+		<Container aria-live="assertive" role="alert">
+			<Title>Something went wrong</Title>
+			<Message>{getErrorDetail(error)}</Message>
+			<RetryButton onClick={resetErrorBoundary} type="button">
+				Try again
+			</RetryButton>
+		</Container>
+	);
 };
 
-FeatureErrorFallback.displayName = 'FeatureErrorFallback';
+FeatureErrorFallback.displayName = "FeatureErrorFallback";
 export default FeatureErrorFallback;
 
 const Container = styled.div`

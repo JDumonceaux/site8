@@ -42,6 +42,50 @@ export const logError = (
   // Example: Sentry.captureException(error, { extra: errorInfo });
 };
 
+const getStatus = (error: Error): number | undefined =>
+	"status" in error && typeof error.status === "number"
+		? error.status
+		: undefined;
+
+const getStatusMessage = (status: number): string | undefined => {
+	if (status === 401) {
+		return "Your session has expired. Please log in again.";
+	}
+	if (status === 403) {
+		return "You do not have permission to perform this action.";
+	}
+	if (status === 404) {
+		return "The requested resource was not found.";
+	}
+	return status >= 500
+		? "A server error occurred. Please try again later."
+		: undefined;
+};
+
+const getConnectionMessage = (error: Error): string | undefined => {
+	if (error.message === "Failed to fetch") {
+		return "Could not reach the server. Check that it is running and try again.";
+	}
+	if (error.name === "NetworkError" || error.message.includes("network")) {
+		return "Network connection issue. Please check your internet connection and try again.";
+	}
+	return error.name === "TimeoutError" || error.message.includes("timeout")
+		? "Request timed out. Please try again."
+		: undefined;
+};
+
+/**
+ * Explains an HTTP status, timeout or connection failure; undefined for
+ * anything else.
+ */
+export const getKnownErrorMessage = (error: unknown): string | undefined => {
+	if (!(error instanceof Error)) return undefined;
+	const status = getStatus(error);
+	return status === undefined
+		? getConnectionMessage(error)
+		: getStatusMessage(status);
+};
+
 /**
  * Gets a user-friendly error message from an error object
  */

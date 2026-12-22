@@ -1,53 +1,65 @@
-import { type JSX, useState } from 'react';
+import IconButton from "@common/button/icon-button/IconButton";
+import { IconVisibility, IconVisibilityOff } from "@common/icons";
+import { type JSX, useState } from "react";
 
-import PasswordAdornment from '../base/adornments/PasswordAdornment';
-import ShowAdornment from '../base/adornments/ShowAdornment';
-import InputBase, { type InputBaseProps } from '../base/input-base/InputBase';
+import InputBase, {
+	type InputBaseProps as InputBaseProperties,
+} from "../base/input-base/InputBase";
 
-export type InputPasswordProps = {
-  readonly autoComplete?: 'current-password' | 'new-password' | 'off';
-  readonly type?: 'password';
+type Properties = {
+	readonly autoComplete?: "current-password" | "new-password" | "off";
+	readonly type?: "password";
 } & Omit<
-  InputBaseProps,
-  | 'autocapitalize'
-  | 'autoComplete'
-  | 'height'
-  | 'max'
-  | 'min'
-  | 'src'
-  | 'step'
-  | 'type'
-  | 'width'
+	InputBaseProperties,
+	| "autoComplete"
+	| "height"
+	| "labelAlign"
+	| "labelPlacement"
+	| "labelWidth"
+	| "max"
+	| "min"
+	| "mozactionhint"
+	| "src"
+	| "step"
+	| "type"
+	| "width"
 >;
 
-// Remove: 'autocapitalize', 'height', 'src', 'step', 'width'
-// Valid: pattern, value
+/**
+A password field with a button that shows or hides the value.
+*/
+const InputPassword = ({
+	autoComplete = "current-password",
+	endAdornment,
+	...rest
+}: Properties): JSX.Element | null => {
+	const [isVisible, setIsVisible] = useState(false);
 
-export const InputPassword = ({
-  autoComplete = 'off',
-  ...rest
-}: InputPasswordProps): JSX.Element | null => {
-  const [showPassword, setShowPassword] = useState(false);
-
-  const handlePress = (pressed: boolean) => {
-    setShowPassword(pressed);
-  };
-
-  return (
-    <InputBase
-      autoComplete={autoComplete}
-      type={showPassword ? 'text' : 'password'}
-      {...rest}
-      endAdornment={
-        <ShowAdornment
-          onPressedChange={handlePress}
-          pressed={showPassword}
-        />
-      }
-      startAdornment={<PasswordAdornment />}
-    />
-  );
+	return (
+		<InputBase
+			autoComplete={autoComplete}
+			type={isVisible ? "text" : "password"}
+			{...rest}
+			endAdornment={
+				<>
+					<IconButton
+						aria-label={isVisible ? "Hide password" : "Show password"}
+						aria-pressed={isVisible}
+						onClick={() => {
+							setIsVisible((visible) => !visible);
+						}}
+						size="xs"
+					>
+						{isVisible ? (
+							<IconVisibilityOff isAriaHidden={true} />
+						) : (
+							<IconVisibility isAriaHidden={true} />
+						)}
+					</IconButton>
+					{endAdornment}
+				</>
+			}
+		/>
+	);
 };
-
-InputPassword.displayName = 'InputPassword';
 export default InputPassword;

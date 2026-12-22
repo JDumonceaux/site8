@@ -1,112 +1,99 @@
-import type { Request, Response } from 'express';
+import type { Request, Response } from "express";
 
-import { badRequest, conflict, ok } from '../../lib/http/ResponseHelper.js';
-import { getImageService } from '../../utils/ServiceFactory.js';
-
-type UpdateItemRequestBody = {
-  readonly description?: string;
-  readonly src?: string;
-  readonly targetFileName?: string;
-  readonly targetFolder?: string;
-  readonly title?: string;
-};
+import { badRequest, conflict, ok } from "../../lib/http/ResponseHelper.js";
+import { getImageService } from "../../utils/ServiceFactory.js";
 
 type UpdateItemResponse = {
-  readonly id: number;
-  readonly ok: boolean;
-  readonly src: string;
+	readonly id: number;
+	readonly ok: boolean;
+	readonly src: string;
 };
 
+const BAD_REQUEST_MESSAGES = new Set([
+	"File extension cannot be changed",
+	"File name must be at least 3 characters",
+	"Image record is missing a fileName",
+]);
+
 export const updateItem = async (
-  req: Request,
-  res: Response<UpdateItemResponse | { error: string }>,
+	req: Request,
+	res: Response<UpdateItemResponse | { error: string }>,
 ): Promise<void> => {
-  const body = req.body as UpdateItemRequestBody;
-  const {
-    description,
-    src,
-    targetFileName: rawTargetFileName,
-    targetFolder: rawTargetFolder,
-    title: rawTitle,
-  } = body;
-  const source = src?.trim();
-  const targetFileName = rawTargetFileName?.trim();
-  const targetFolder = rawTargetFolder?.trim();
-  const title = rawTitle?.trim();
+	type UpdateItemRequestBody = {
+		readonly description?: string;
+		readonly src?: string;
+		readonly targetFileName?: string;
+		readonly targetFolder?: string;
+		readonly title?: string;
+	};
+	const {
+		description,
+		src,
+		targetFileName: rawTargetFileName,
+		targetFolder: rawTargetFolder,
+		title: rawTitle,
+	} = req.body as UpdateItemRequestBody;
+	const source = src?.trim();
 
-  if (!source?.startsWith('/images/')) {
-    badRequest(res, 'src is required and must start with /images/');
-    return;
-  }
+	if (!source?.startsWith("/images/")) {
+		badRequest(res, "src is required and must start with /images/");
+		return;
+	}
 
-  if (description !== undefined && typeof description !== 'string') {
-    badRequest(res, 'description must be a string');
-    return;
-  }
+	if (description !== undefined && typeof description !== "string") {
+		badRequest(res, "description must be a string");
+		return;
+	}
 
-  if (!targetFileName) {
-    badRequest(res, 'targetFileName is required');
-    return;
-  }
+	const targetFileName = rawTargetFileName?.trim();
 
-  const service = getImageService();
+	if (!targetFileName) {
+		badRequest(res, "targetFileName is required");
+		return;
+	}
 
-  try {
-    const result = await service.updateImage({
-      description,
-      src: source,
-      targetFileName,
-      targetFolderLabel: targetFolder,
-      title,
-    });
+	const targetFolder = rawTargetFolder?.trim();
+	const title = rawTitle?.trim();
+	const service = getImageService();
 
-    ok(
-      res,
-      {
-        id: result.id,
-        ok: true,
-        src: result.src,
-      },
-      'Images:updateItem',
-    );
-  } catch (error) {
-    if (error instanceof Error && error.message.startsWith('Invalid src:')) {
-      badRequest(res, error.message);
-      return;
-    }
+	try {
+		const result = await service.updateImage({
+			description,
+			src: source,
+			targetFileName,
+			targetFolderLabel: targetFolder,
+			title,
+		});
 
-    if (
-      error instanceof Error &&
-      error.message === 'File name already exists'
-    ) {
-      conflict(res, 'File name already exists');
-      return;
-    }
+		ok(
+			res,
+			{
+				id: result.id,
+				ok: true,
+				src: result.src,
+			},
+			"Images:updateItem",
+		);
+	} catch (error) {
+		if (!(error instanceof Error)) {
+			throw error;
+		}
 
-    if (
-      error instanceof Error &&
-      error.message === 'File name must be at least 3 characters'
-    ) {
-      badRequest(res, 'File name must be at least 3 characters');
-      return;
-    }
+		const { message } = error;
 
-    if (
-      error instanceof Error &&
-      error.message === 'File extension cannot be changed'
-    ) {
-      badRequest(res, 'File extension cannot be changed');
-      return;
-    }
+		if (message === "File name already exists") {
+			conflict(res, message);
+			return;
+		}
 
-    if (
-      error instanceof Error &&
-      error.message === 'Image record is missing a fileName'
-    ) {
-      badRequest(res, error.message);
-      return;
-    }
+		if (
+			message.startsWith("Invalid src:") ||
+			BAD_REQUEST_MESSAGES.has(message)
+		) {
+			badRequest(res, message);
+			return;
+		}
 
-    throw error;
-  }
+		throw error;
+	}
 };

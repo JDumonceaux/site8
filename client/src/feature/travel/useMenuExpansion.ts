@@ -1,18 +1,17 @@
-import { useEffect, useState, useTransition } from 'react';
-
-import type { MenuItem } from '@site8/shared';
+import type { MenuItem } from "@site8/shared";
+import { useEffect, useState, useTransition } from "react";
 
 type UseMenuExpansionResult = {
-  expandedItems: Set<number>;
-  isExpansionPending: boolean;
-  setExpandedItems: React.Dispatch<React.SetStateAction<Set<number>>>;
+	expandedItems: Set<number>;
+	isExpansionPending: boolean;
+	setExpandedItems: React.Dispatch<React.SetStateAction<Set<number>>>;
 };
 
 type UseMenuExpansionParams = {
-  city?: string;
-  country?: string;
-  item?: string;
-  rootItems?: Iterable<MenuItem>;
+	city?: string;
+	country?: string;
+	item?: string;
+	rootItems?: Iterable<MenuItem>;
 };
 
 /**
@@ -20,52 +19,50 @@ type UseMenuExpansionParams = {
  * Automatically finds and expands menu items matching the current route.
  */
 const useMenuExpansion = ({
-  city,
-  country,
-  item,
-  rootItems,
+	city,
+	country,
+	item,
+	rootItems,
 }: UseMenuExpansionParams): UseMenuExpansionResult => {
-  const [expandedItems, setExpandedItems] = useState(
-    new Set<number>(),
-  );
-  const [isExpansionPending, startExpansionTransition] = useTransition();
+	const [expandedItems, setExpandedItems] = useState(new Set<number>());
+	const [isExpansionPending, startExpansionTransition] = useTransition();
 
-  useEffect(() => {
-    if (rootItems == null) return;
+	useEffect(() => {
+		if (rootItems == null) return;
 
-    const itemsToExpand = new Set<number>();
-    const items = [...rootItems];
+		const itemsToExpand = new Set<number>();
+		const items = [...rootItems];
 
-    // Search for items matching the current URL parameters
-    if (
-      (country != null && country !== '') ||
-      (city != null && city !== '') ||
-      (item != null && item !== '')
-    ) {
-      findItemsByUrlPath(
-        items,
-        itemsToExpand,
-        [country, city, item].filter(
-          (s): s is string => s != null && s.trim() !== '',
-        ),
-      );
-    }
+		// Search for items matching the current URL parameters
+		if (
+			(country != null && country !== "") ||
+			(city != null && city !== "") ||
+			(item != null && item !== "")
+		) {
+			findItemsByUrlPath(
+				items,
+				itemsToExpand,
+				[country, city, item].filter(
+					(s): s is string => s != null && s.trim() !== "",
+				),
+			);
+		}
 
-    // Update expanded items if we found matches or clear if no URL params
-    startExpansionTransition(() => {
-      if (itemsToExpand.size > 0) {
-        setExpandedItems(itemsToExpand);
-      } else if (
-        (country == null || country === '') &&
-        (city == null || city === '') &&
-        (item == null || item === '')
-      ) {
-        setExpandedItems(new Set<number>());
-      }
-    });
-  }, [country, city, item, rootItems]);
+		// Update expanded items if we found matches or clear if no URL params
+		startExpansionTransition(() => {
+			if (itemsToExpand.size > 0) {
+				setExpandedItems(itemsToExpand);
+			} else if (
+				(country == null || country === "") &&
+				(city == null || city === "") &&
+				(item == null || item === "")
+			) {
+				setExpandedItems(new Set<number>());
+			}
+		});
+	}, [country, city, item, rootItems]);
 
-  return { expandedItems, isExpansionPending, setExpandedItems };
+	return { expandedItems, isExpansionPending, setExpandedItems };
 };
 
 /**
@@ -78,39 +75,39 @@ const useMenuExpansion = ({
  * @param currentDepth - Current depth in the menu hierarchy (0 = country, 1 = city, 2 = place)
  */
 const findItemsByUrlPath = (
-  items: MenuItem[],
-  itemsToExpand: Set<number>,
-  pathSegments: string[],
-  currentDepth = 0,
+	items: MenuItem[],
+	itemsToExpand: Set<number>,
+	pathSegments: string[],
+	currentDepth = 0,
 ): void => {
-  // Check if we've exhausted the path segments
-  if (currentDepth >= pathSegments.length) return;
+	// Check if we've exhausted the path segments
+	if (currentDepth >= pathSegments.length) return;
 
-  const targetSegment = pathSegments[currentDepth];
+	const targetSegment = pathSegments[currentDepth];
 
-  for (const menuItem of items) {
-    if (menuItem.url == null || menuItem.url.trim() === '') continue;
+	for (const menuItem of items) {
+		if (menuItem.url == null || menuItem.url.trim() === "") continue;
 
-    // Extract the slug at the current depth from the URL
-    // URL format: /travel/country/city/place
-    const urlParts = menuItem.url.split('/').filter(Boolean);
-    const itemSlug = urlParts[currentDepth + 1]; // +1 to skip 'travel' prefix
+		// Extract the slug at the current depth from the URL
+		// URL format: /travel/country/city/place
+		const urlParts = menuItem.url.split("/").filter(Boolean);
+		const itemSlug = urlParts[currentDepth + 1]; // +1 to skip 'travel' prefix
 
-    if (itemSlug === targetSegment) {
-      itemsToExpand.add(menuItem.id);
+		if (itemSlug === targetSegment) {
+			itemsToExpand.add(menuItem.id);
 
-      // If we have more segments to match, search children
-      if (currentDepth < pathSegments.length - 1 && menuItem.items) {
-        findItemsByUrlPath(
-          menuItem.items,
-          itemsToExpand,
-          pathSegments,
-          currentDepth + 1,
-        );
-      }
-      break; // Found a match at this level, no need to check other items
-    }
-  }
+			// If we have more segments to match, search children
+			if (currentDepth < pathSegments.length - 1 && menuItem.items) {
+				findItemsByUrlPath(
+					menuItem.items,
+					itemsToExpand,
+					pathSegments,
+					currentDepth + 1,
+				);
+			}
+			break; // Found a match at this level, no need to check other items
+		}
+	}
 };
 
 export default useMenuExpansion;

@@ -1,87 +1,93 @@
-/* ----------------------------------------------------------------------------
-   CSS RESET & BASE STYLES
-   ---------------------------------------------------------------------------- */
+/* Component styles are unlayered, so they override everything in these layers. */
+@layer reset, base;
 
-/* Global Box-Sizing Reset */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer reset {
+	/* ----------------------------------------------------------------------------
+	   CSS RESET & BASE STYLES
+	   ---------------------------------------------------------------------------- */
 
-/* Remove default margin, padding, and border */
-* {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
+	/* Global Box-Sizing Reset */
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 
-/* Prevent iOS text size adjustments */
-html {
-  -webkit-text-size-adjust: 100%;
-}
+	/* Remove default margin, padding, and border */
+	* {
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
 
-/* Base body styles */
-body {
-  line-height: 1.5;
-  text-rendering: optimizeLegibility;
-}
+	/* Prevent iOS text size adjustments */
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
 
-/* Make media elements block-level and responsive */
-img,
-svg,
-video,
-canvas,
-audio,
-iframe,
-embed,
-object {
-  display: block;
-  max-width: 100%;
-}
+	/* Base body styles */
+	body {
+		line-height: 1;
+	}
 
-/* Optional: Collapse table borders */
-table {
-  border-collapse: collapse;
-  border-spacing: 0;
-}
+	/* Make media elements block-level and responsive */
+	img,
+	svg,
+	video,
+	canvas,
+	audio,
+	iframe,
+	embed,
+	object {
+		display: block;
+		max-width: 100%;
+	}
 
-/* Reset heading styles to inherit typography */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-size: inherit;
-  font-weight: inherit;
-  margin: 0;
-}
+	/* Optional: Collapse table borders */
+	table {
+		border-collapse: collapse;
+		border-spacing: 0;
+	}
 
-/* Reset Firefox placeholder opacity */
-::-moz-placeholder {
-  opacity: 1;
-}
+	/* Reset heading styles to inherit typography */
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-size: inherit;
+		font-weight: inherit;
+		margin: 0;
+	}
 
-/* Reset textarea default styling */
-textarea {
-  vertical-align: top;
-  overflow: auto;
-}
+	/* Reset Firefox placeholder opacity */
+	::placeholder {
+		opacity: 1;
+	}
 
-/* ----------------------------------------------------------------------------
-   PREFER-REDUCED-MOTION STYLES
-   ---------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: reduce) {
-  html:focus-within {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+	/* Reset textarea default styling */
+	textarea {
+		vertical-align: top; /* Ensures labels align correctly */
+		overflow: auto; /* Turns off scroll bars in IE unless needed */
+	}
+
+	/* ----------------------------------------------------------------------------
+	   PREFER-REDUCED-MOTION STYLES
+	   Covers unstyled elements only: a component that sets its own transition or
+	   animation must also turn it off.
+	   ---------------------------------------------------------------------------- */
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation: none;
+			transition: none;
+		}
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*) {
+			animation: none;
+		}
+	}
 }

@@ -1,4 +1,4 @@
-import { createSlice, type Draft, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 /**
  * Configuration options for creating a simple data slice
@@ -50,9 +50,9 @@ export const createSimpleSlice = <T>({
       /**
        * Updates the slice data with the provided payload
        */
-      save: (state, action: PayloadAction<T>) => {
-        state.data = action.payload as Draft<T>;
-      },
+      save: (_state, action: PayloadAction<T>) => ({
+        data: action.payload,
+      }),
     },
   });
 };

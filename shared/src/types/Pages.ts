@@ -6,14 +6,16 @@ import type { PageMenu } from "./PageMenu.js";
  * Parent Schema for validation
  * Represents a parent reference with sorting information
  */
+const integerSchema = v.pipe(v.number(), v.integer());
+
 export const ParentSchema = v.object({
-  id: v.pipe(
-    v.number(),
-    v.integer(),
-    v.minValue(1, "Parent ID must be a positive integer"),
-  ),
-  seq: v.pipe(v.number(), v.integer()),
-  sortBy: v.optional(v.string()),
+	id: v.pipe(
+		v.number(),
+		v.integer(),
+		v.minValue(1, "Parent ID must be a positive integer"),
+	),
+	seq: v.pipe(v.number(), v.integer()),
+	sortBy: v.optional(v.string()),
 });
 
 export type Parent = v.InferOutput<typeof ParentSchema>;
@@ -23,25 +25,25 @@ export type Parent = v.InferOutput<typeof ParentSchema>;
  * Represents a page or menu item with comprehensive metadata
  */
 export const PageSchema = v.object({
-  create_date: v.optional(v.date()),
-  edit_date: v.optional(v.date()),
-  file: v.optional(v.boolean()),
-  id: v.pipe(
-    v.number(),
-    v.integer(),
-    v.minValue(1, "Page ID must be a positive integer"),
-  ),
-  issue: v.optional(v.string()),
-  line: v.optional(v.pipe(v.number(), v.integer())),
-  parentItems: v.optional(v.array(ParentSchema)),
-  readability_score: v.optional(v.string()),
-  reading_time: v.optional(v.string()),
-  text: v.optional(v.string()),
-  title: v.pipe(v.string(), v.minLength(1, "Title is required")),
-  to: v.optional(v.string()),
-  toComplete: v.optional(v.string()),
-  type: v.picklist(["page", "root", "menu"]),
-  url: v.optional(v.string()),
+	create_date: v.optional(v.date()),
+	edit_date: v.optional(v.date()),
+	file: v.optional(v.boolean()),
+	id: v.pipe(
+		v.number(),
+		v.integer(),
+		v.minValue(1, "Page ID must be a positive integer"),
+	),
+	issue: v.optional(v.string()),
+	line: v.optional(integerSchema),
+	parentItems: v.optional(v.array(ParentSchema)),
+	readability_score: v.optional(v.string()),
+	reading_time: v.optional(v.string()),
+	text: v.optional(v.string()),
+	title: v.pipe(v.string(), v.minLength(1, "Title is required")),
+	to: v.optional(v.string()),
+	toComplete: v.optional(v.string()),
+	type: v.picklist(["page", "root", "menu"]),
+	url: v.optional(v.string()),
 });
 
 export type Page = v.InferOutput<typeof PageSchema>;

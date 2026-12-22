@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 
 import App from './app/app';
 import { logError } from './lib/utils/errorHandler';
+import './styles/reset.css';
+import './styles/theme.css';
+import './styles/main.css';
 
 // Grab the root container (must match your index.html)
 const container = document.querySelector('#root');

@@ -1,67 +1,59 @@
 {
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "Node.js Configuration for 2025",
-  "compilerOptions": {
-    /* Language and Environment */
-    "lib": ["esnext"],
-    "target": "esnext",
+	"$schema": "https://json.schemastore.org/tsconfig",
+	"display": "Node.js Configuration for 2025",
+	"compilerOptions": {
+		/* Language and Environment */
+		// ES2025 is what Node 24 (package.json engines) fully supports. "esnext"
+		// let code use APIs Node 24 lacks, such as Map.prototype.getOrInsert.
+		"lib": ["ES2025"],
+		"target": "ES2025",
 
-    /* Modules */
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "resolveJsonModule": true,
-    "verbatimModuleSyntax": true,
+		/* Modules */
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"resolveJsonModule": true,
+		"verbatimModuleSyntax": true,
 
-    /* Emit */
-    "outDir": "dist",
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true,
-    "incremental": false,
-    "tsBuildInfoFile": "./dist/.tsbuildinfo",
-    "removeComments": false,
-    "importHelpers": true,
-    "newLine": "lf",
+		/* Emit */
+		"outDir": "dist",
+		"sourceMap": true,
+		"removeComments": false,
+		"newLine": "lf",
 
-    /* Interop Constraints */
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
+		/* Interop Constraints */
+		"esModuleInterop": true,
+		"allowSyntheticDefaultImports": true,
+		"forceConsistentCasingInFileNames": true,
+		"isolatedModules": true,
 
-    /* Type Checking */
-    "strict": true,
-    "erasableSyntaxOnly": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitOverride": true,
-    "allowUnusedLabels": false,
-    "allowUnreachableCode": false,
-    "noUncheckedSideEffectImports": true,
+		/* Type Checking */
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noImplicitOverride": true,
+		// too strict - requires item.[key] vs. item.key
+		// "noPropertyAccessFromIndexSignature": true,
+		"allowUnusedLabels": false,
+		"allowUnreachableCode": false,
+		"noUncheckedSideEffectImports": true,
+		// Too strict for existing codebase
+		// "exactOptionalPropertyTypes": true,
 
-    /* Completeness */
-    "skipLibCheck": true,
-    "types": ["node"],
+		/* Completeness */
+		"skipLibCheck": true,
 
-    /* Path Mapping */
-    "rootDir": "./src",
-    "paths": {
-      "#features/*": ["./src/features/*"],
-      "#lib/*": ["./src/lib/*"],
-      "#middleware/*": ["./src/middleware/*"],
-      "#routes/*": ["./src/app/routes/*"],
-      "#services/*": ["./src/services/*"],
-      "#utils/*": ["./src/utils/*"]
-    }
-  },
-  "include": ["src/**/*"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "coverage",
-    "**/*.test.ts",
-    "**/*.spec.ts"
-  ]
+		"rootDir": "./src"
+	},
+	"include": ["src/**/*"],
+	"exclude": [
+		"node_modules",
+		"dist",
+		"coverage",
+		"**/*.test.ts",
+		"**/*.spec.ts",
+		"**/*.fixture.ts"
+	]
 }

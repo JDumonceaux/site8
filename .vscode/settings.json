@@ -1,20 +1,32 @@
 {
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "biomejs.biome",
+  "[javascript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
   "editor.codeActionsOnSave": {
     "source.organizeImports": "never",
     "source.fixAll": "never",
-    "source.fixAll.eslint": "explicit",
+    "source.fixAll.biome": "explicit",
     "source.addMissingImports": "never"
   },
-  "eslint.useFlatConfig": true,
-  "eslint.workingDirectories": [
-    {
-      "directory": "client",
-      "changeProcessCWD": true
-    },
-    {
-      "directory": "server",
-      "changeProcessCWD": true
-    }
-  ],
-  "workbench.settings.openDefaultSettings": true
+  "biome.enabled": true,
+  "eslint.enable": false,
+  "workbench.settings.openDefaultSettings": true,
+  "chat.tools.terminal.autoApprove": {
+    "npm run typecheck": true,
+    "npm run lint": true
+  },
+  "files.exclude": {
+    "**/.git": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.build": true,
+    "**/.husky": true,
+    "**/.vitest": true
+  },
+  "prettier.enableDebugLogs": false
 }

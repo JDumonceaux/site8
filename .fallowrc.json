@@ -1,0 +1,11 @@
+{
+  "entry": [
+    "client/src/main.tsx"
+  ],
+  "ignoreDependencies": [
+    "eslint-import-resolver-typescript"
+  ],
+  "rules": {
+    "unused-class-members": "off"
+  }
+}

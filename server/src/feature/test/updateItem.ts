@@ -1,18 +1,13 @@
-import type { Test } from '@site8/shared';
-import type { Request, Response } from 'express';
+import type { Test } from "@site8/shared";
+import type { Request, Response } from "express";
 
 import {
-  badRequest,
-  internalError,
-  ok,
-} from '../../lib/http/ResponseHelper.js';
-import { Logger } from '../../utils/logger.js';
-import { getTestService } from '../../utils/ServiceFactory.js';
-
-type UpdateTestItemRequest = {
-  readonly groupId: number;
-  readonly item: Partial<Test>;
-};
+	badRequest,
+	internalError,
+	ok,
+} from "../../lib/http/ResponseHelper.js";
+import { Logger } from "../../utils/logger.js";
+import { getTestService } from "../../utils/ServiceFactory.js";
 
 /**
  * Handles PUT requests to update a single test item
@@ -22,43 +17,47 @@ type UpdateTestItemRequest = {
  * @param res - Express response with boolean result on success or error object
  */
 export const updateItem = async (
-  req: Request,
-  res: Response<boolean | { error: string }>,
+	req: Request,
+	res: Response<boolean | { error: string }>,
 ): Promise<void> => {
-  try {
-    const itemId = Number.parseInt(req.params.id as string, 10);
+	try {
+		const itemId = Number(req.params.id);
 
-    if (Number.isNaN(itemId)) {
-      badRequest(res, 'Invalid item ID');
-      return;
-    }
+		if (!Number.isSafeInteger(itemId)) {
+			badRequest(res, "Invalid item ID");
+			return;
+		}
 
-    Logger.info(
-      `Test:updateItem: Processing update request for item ${itemId}`,
-    );
+		Logger.info(
+			`Test:updateItem: Processing update request for item ${itemId}`,
+		);
 
-    const { groupId, item } = req.body as UpdateTestItemRequest;
+		type UpdateTestItemRequest = {
+			readonly groupId: number;
+			readonly item: Partial<Test>;
+		};
+		const { groupId, item } = req.body as UpdateTestItemRequest;
 
-    if (!groupId || typeof groupId !== 'number') {
-      badRequest(res, 'Invalid request: groupId is required');
-      return;
-    }
+		if (!groupId || typeof groupId !== "number") {
+			badRequest(res, "Invalid request: groupId is required");
+			return;
+		}
 
-    if (!item || typeof item !== 'object') {
-      badRequest(res, 'Invalid request: item data is required');
-      return;
-    }
+		if (!item || typeof item !== "object") {
+			badRequest(res, "Invalid request: item data is required");
+			return;
+		}
 
-    const service = getTestService();
-    const success = await service.updateItem(itemId, item, groupId);
+		const service = getTestService();
+		const success = await service.updateItem(itemId, item, groupId);
 
-    if (success) {
-      Logger.info(`Test:updateItem: Successfully updated item ${itemId}`);
-      ok(res, true, 'Test: Update Item');
-    } else {
-      badRequest(res, 'Failed to update item');
-    }
-  } catch (error) {
-    internalError(res, 'Test:updateItem', error);
-  }
+		if (success) {
+			Logger.info(`Test:updateItem: Successfully updated item ${itemId}`);
+			ok(res, true, "Test: Update Item");
+		} else {
+			badRequest(res, "Failed to update item");
+		}
+	} catch (error) {
+		internalError(res, "Test:updateItem", error);
+	}
 };

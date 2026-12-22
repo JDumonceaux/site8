@@ -1,14 +1,17 @@
-import type { JSX } from 'react';
+import type { JSX } from "react";
 
-import type { InputBaseProps } from '../base/input-base/InputBase';
-import InputBase from '../base/input-base/InputBase';
+import InputBase, {
+	type InputBaseProps as InputBaseProperties,
+} from "../base/input-base/InputBase";
 
-type InputFileProps = Omit<
-  InputBaseProps,
-  'autocapitalize' | 'height' | 'pattern' | 'src' | 'step' | 'type' | 'width'
+type InputFileProperties = Omit<
+	InputBaseProperties,
+	"autocapitalize" | "height" | "pattern" | "src" | "step" | "type" | "width"
 > & {
-  /** Always "file" for this input */
-  type?: 'file';
+	/**
+  Always "file" for this input
+  */
+	type?: "file";
 };
 
 // Remove: 'autocapitalize', 'height', 'pattern', 'src', 'step', 'width'
@@ -19,15 +22,8 @@ type InputFileProps = Omit<
 //           microphone, video, or camera
 // multiple - email, file - Boolean. Whether to allow multiple values
 
-export const InputFile = (props: InputFileProps): JSX.Element | null => {
-  const { type = 'file', ...rest } = props;
-  return (
-    <InputBase
-      type={type}
-      {...rest}
-    />
-  );
+const InputFile = (properties: InputFileProperties): JSX.Element | null => {
+	const { type = "file", ...rest } = properties;
+	return <InputBase type={type} {...rest} />;
 };
-
-InputFile.displayName = 'InputFile';
 export default InputFile;

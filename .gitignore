@@ -1,1 +1,4 @@
+local.log
 node_modules/
+.claude/settings.local.json
+graphify-out/

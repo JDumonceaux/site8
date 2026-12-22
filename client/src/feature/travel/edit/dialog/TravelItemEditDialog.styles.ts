@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export const ScrollableContent = styled.div`
   max-height: calc(100dvh - 200px);
@@ -20,9 +20,9 @@ export const FormField = styled.div`
 `;
 
 export const Label = styled.label`
-  font-size: 0.875rem;
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary-color);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
 `;
 
 export const FooterButtons = styled.div`

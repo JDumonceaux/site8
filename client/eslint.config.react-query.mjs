@@ -1,14 +1,14 @@
 // eslint.config.react-query.mjs
-import pluginReactQuery from '@tanstack/eslint-plugin-query';
+import pluginReactQuery from "@tanstack/eslint-plugin-query";
 
 const config = {
-    name: 'Site8-react-query',
-    plugins: {
-        '@tanstack/query': pluginReactQuery,
-    },
-    rules: {
-        ...pluginReactQuery.configs.recommended.rules,
-    },
+	name: "Site8-react-query",
+	plugins: {
+		"@tanstack/query": pluginReactQuery,
+	},
+	rules: {
+		...pluginReactQuery.configs.recommended.rules,
+	},
 };
 
 export default config;

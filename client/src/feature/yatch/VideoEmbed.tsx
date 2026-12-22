@@ -1,29 +1,28 @@
-import type { JSX } from 'react';
-
-import type { Video } from '@types';
-import styled from 'styled-components';
+import type { Video } from "@types";
+import type { JSX } from "react";
+import styled from "styled-components";
 
 /** Responsive video embed with title */
 const VideoEmbed = ({
-  iframeTitle,
-  title,
-  videoSrc,
+	iframeTitle,
+	title,
+	videoSrc,
 }: Video): JSX.Element | null => (
-  <Section>
-    <Heading>{title}</Heading>
-    <VideoWrapper>
-      <StyledIframe
-        allow="autoplay; fullscreen; picture-in-picture"
-        allowFullScreen
-        sandbox="allow-same-origin allow-scripts"
-        src={videoSrc}
-        title={iframeTitle ?? title}
-      />
-    </VideoWrapper>
-  </Section>
+	<Section>
+		<Heading>{title}</Heading>
+		<VideoWrapper>
+			<StyledIframe
+				allow="autoplay; fullscreen; picture-in-picture"
+				allowFullScreen={true}
+				sandbox="allow-same-origin allow-scripts"
+				src={videoSrc}
+				title={iframeTitle ?? title}
+			/>
+		</VideoWrapper>
+	</Section>
 );
 
-VideoEmbed.displayName = 'VideoEmbed';
+VideoEmbed.displayName = "VideoEmbed";
 export default VideoEmbed;
 
 const Section = styled.div`
@@ -31,16 +30,17 @@ const Section = styled.div`
 `;
 
 const Heading = styled.div`
-  color: var(--text-inverted-color);
-  background: var(--text-secondary-color);
-  padding: 12px 16px 6px;
-  text-align: center;
-  margin-top: 2px;
+  padding: 0 0 8px;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-small-size);
+  font-weight: var(--md-sys-typescale-title-small-weight);
 `;
 
 const VideoWrapper = styled.div`
   position: relative;
+  overflow: hidden;
   padding-top: 56.25%; /* 16:9 aspect ratio */
+  border-radius: var(--md-sys-shape-corner-medium);
 `;
 
 const StyledIframe = styled.iframe`

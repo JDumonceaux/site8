@@ -1,69 +1,48 @@
-import type { JSX } from 'react';
-
-import styled, { keyframes } from 'styled-components';
+import SkeletonBlock from "@common/fallback/SkeletonBlock";
+import type { JSX } from "react";
+import styled from "styled-components";
 
 /**
  * Skeleton loading component for Items
  * Displays placeholder cards while travel data is loading
  */
+const CARD_KEYS = ["card-1", "card-2", "card-3"];
+
 const Skeleton = (): JSX.Element => {
-  return (
-    <>
-      {Array.from({ length: 3 }).map((_, index) => (
-        // eslint-disable-next-line react/no-array-index-key
-        <SkeletonCard key={index}>
-          <SkeletonCardContent>
-            <SkeletonTextContent>
-              <SkeletonHeading />
-              <SkeletonLocation />
-              <SkeletonParagraph />
-              <SkeletonParagraph width="80%" />
-              <SkeletonTags>
-                <SkeletonTag />
-                <SkeletonTag />
-                <SkeletonTag />
-              </SkeletonTags>
-            </SkeletonTextContent>
-            <SkeletonImagePlaceholder />
-          </SkeletonCardContent>
-        </SkeletonCard>
-      ))}
-    </>
-  );
+	return (
+		<>
+			{CARD_KEYS.map((cardKey) => (
+				<SkeletonCard key={cardKey}>
+					<SkeletonCardContent>
+						<SkeletonTextContent>
+							<SkeletonHeading />
+							<SkeletonLocation />
+							<SkeletonParagraph />
+							<SkeletonParagraph width="80%" />
+							<SkeletonTags>
+								<SkeletonTag />
+								<SkeletonTag />
+								<SkeletonTag />
+							</SkeletonTags>
+						</SkeletonTextContent>
+						<SkeletonImagePlaceholder />
+					</SkeletonCardContent>
+				</SkeletonCard>
+			))}
+		</>
+	);
 };
 
-Skeleton.displayName = 'Skeleton';
+Skeleton.displayName = "Skeleton";
 
 export default Skeleton;
-
-// Animation
-const shimmer = keyframes`
-  0% {
-    background-position: -468px 0;
-  }
-  100% {
-    background-position: 468px 0;
-  }
-`;
-
-const SkeletonBase = styled.div`
-  background: linear-gradient(
-    to right,
-    var(--hover-background) 8%,
-    var(--border-light) 18%,
-    var(--hover-background) 33%
-  );
-  background-size: 800px 104px;
-  animation: ${shimmer} 1.5s ease-in-out infinite;
-  border-radius: 4px;
-`;
 
 const SkeletonCard = styled.div`
   margin-bottom: 1.5rem;
   padding: 1rem;
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
-  background-color: var(--surface-background-color);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--md-sys-color-surface-container-low);
 `;
 
 const SkeletonCardContent = styled.div`
@@ -77,28 +56,28 @@ const SkeletonTextContent = styled.div`
   min-width: 0;
 `;
 
-const SkeletonImagePlaceholder = styled(SkeletonBase)`
+const SkeletonImagePlaceholder = styled(SkeletonBlock)`
   width: 200px;
   height: 150px;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
 `;
 
-const SkeletonHeading = styled(SkeletonBase)`
+const SkeletonHeading = styled(SkeletonBlock)`
   height: 1.5rem;
   width: 60%;
   margin-bottom: 0.5rem;
 `;
 
-const SkeletonLocation = styled(SkeletonBase)`
+const SkeletonLocation = styled(SkeletonBlock)`
   height: 1rem;
   width: 40%;
   margin-bottom: 0.75rem;
 `;
 
-const SkeletonParagraph = styled(SkeletonBase)<{ width?: string }>`
+const SkeletonParagraph = styled(SkeletonBlock)<{ width?: string }>`
   height: 1rem;
-  width: ${(props) => props.width ?? '100%'};
+  width: ${(props) => props.width ?? "100%"};
   margin-bottom: 0.5rem;
 `;
 
@@ -109,7 +88,7 @@ const SkeletonTags = styled.div`
   margin-top: 0.75rem;
 `;
 
-const SkeletonTag = styled(SkeletonBase)`
+const SkeletonTag = styled(SkeletonBlock)`
   height: 1.5rem;
   width: 4rem;
 `;

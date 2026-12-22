@@ -1,210 +1,218 @@
-import type { JSX } from 'react';
-
-import IconButton from '@common/button/icon-button/IconButton';
-import { FilterIcon } from '@common/icons';
-import StickyMenuWrapper from '@common/layout/StickyMenuWrapper';
-import LoadingWrapper from '@common/loading/LoadingWrapper';
-import Meta from '@common/meta/Meta';
-import PageTitle from '@common/page/PageTitle';
-import Layout from '@feature/layouts/layout/Layout';
-import ImageEditDialog from './edit/dialog/ImageEditDialog';
-import ImageFiltersDialog from './ImageFiltersDialog';
-import Items from './Items';
-import useImagesPageController from './useImagesPageController';
-import styled from 'styled-components';
+import FilterButton from "@common/button/filter/FilterButton";
+import DataState from "@common/data-state/DataState";
+import Layout from "@common/layout/Layout";
+import WithSideMenu from "@common/layout/WithSideMenu";
+import Meta from "@common/meta/Meta";
+import { SectionHeading } from "@common/typography/Typography";
+import type { JSX } from "react";
+import styled from "styled-components";
+import ImageEditDialog from "./edit/dialog/ImageEditDialog";
+import ImageFiltersDialog from "./ImageFiltersDialog";
+import Items from "./Items";
+import useImagesPageController from "./useImagesPageController";
 
 const ImagesPage = (): JSX.Element => {
-  const {
-    availableFolders,
-    count,
-    dragOverFolder,
-    editingImage,
-    error,
-    folderFilter,
-    foldersError,
-    handleCardDragStart,
-    handleCardSelect,
-    handleCloseDialog,
-    handleDeleteImage,
-    handleFolderDragLeave,
-    handleFolderDragOver,
-    handleFolderDrop,
-    handleOpenEdit,
-    handleSaveImage,
-    imageItems,
-    isDeletePending,
-    isDialogOpen,
-    isError,
-    isFiltersOpen,
-    isFoldersError,
-    isFoldersLoading,
-    isLoading,
-    isMovePending,
-    isUpdatePending,
-    matchedFilter,
-    saveError,
-    selectedCount,
-    selectedImageIds,
-    setFolderFilter,
-    setIsFiltersOpen,
-    setMatchedFilter,
-  } = useImagesPageController();
+	const {
+		availableFolders,
+		count,
+		dragOverFolder,
+		editingImage,
+		error,
+		folderFilter,
+		foldersError,
+		handleCardDragStart,
+		handleCardSelect,
+		handleCloseDialog,
+		handleDeleteImage,
+		handleFolderDragLeave,
+		handleFolderDragOver,
+		handleFolderDrop,
+		handleOpenEdit,
+		handleSaveImage,
+		imageItems,
+		isDeletePending,
+		isDialogOpen,
+		isError,
+		isFiltersOpen,
+		isFoldersError,
+		isFoldersLoading,
+		isLoading,
+		isMovePending,
+		isUpdatePending,
+		matchedFilter,
+		saveError,
+		selectedCount,
+		selectedImageIds,
+		setFolderFilter,
+		setIsFiltersOpen,
+		setMatchedFilter,
+	} = useImagesPageController();
 
-  const title = 'Images';
+	const title = "Images";
 
-  return (
-    <>
-      <Meta
-        description="Browse image files and unmatched image entries."
-        title={title}
-      />
-      <Layout.TwoColumn>
-        <Layout.Menu>
-          <StickyMenuWrapper>
-            <MenuPanel aria-label="Image folders">
-              <IconButton
-                aria-label="Open filters"
-                onClick={() => {
-                  setIsFiltersOpen(true);
-                }}
-              >
-                <FilterIcon />
-              </IconButton>
-              <Count>{count} items</Count>
-              <Count>{selectedCount} selected</Count>
-              <FolderSection>
-                <FolderTitle>Folders (2025)</FolderTitle>
-                <LoadingWrapper
-                  error={foldersError}
-                  isError={isFoldersError}
-                  isLoading={isFoldersLoading}
-                >
-                  <FolderList>
-                    {availableFolders.map((folder) => (
-                      <FolderItem
-                        $isDropTarget={dragOverFolder === folder}
-                        key={folder}
-                        onDragLeave={handleFolderDragLeave}
-                        onDragOver={(event) => {
-                          handleFolderDragOver(event, folder);
-                        }}
-                        onDrop={(event) => {
-                          handleFolderDrop(event, folder);
-                        }}
-                      >
-                        {folder}
-                      </FolderItem>
-                    ))}
-                  </FolderList>
-                </LoadingWrapper>
-              </FolderSection>
-            </MenuPanel>
-          </StickyMenuWrapper>
-        </Layout.Menu>
-        <Layout.Content>
-          <Layout.Article>
-            <PageTitle title={title} />
-            <Layout.Section>
-              <LoadingWrapper
-                error={error}
-                isError={isError}
-                isLoading={
-                  isLoading ||
-                  isMovePending ||
-                  isDeletePending ||
-                  isUpdatePending
-                }
-              >
-                <Items
-                  items={imageItems}
-                  onCardDragStart={handleCardDragStart}
-                  onCardEdit={handleOpenEdit}
-                  onCardSelect={handleCardSelect}
-                  selectedImageIds={selectedImageIds}
-                />
-              </LoadingWrapper>
-            </Layout.Section>
-          </Layout.Article>
-        </Layout.Content>
-      </Layout.TwoColumn>
-      <ImageEditDialog
-        availableFolders={availableFolders}
-        image={editingImage}
-        isDeleting={isDeletePending}
-        isOpen={isDialogOpen}
-        isSaving={isUpdatePending}
-        key={editingImage?.src ?? ''}
-        onClose={handleCloseDialog}
-        onDelete={handleDeleteImage}
-        onSave={handleSaveImage}
-        saveError={saveError}
-      />
-      <ImageFiltersDialog
-        availableFolders={availableFolders}
-        folderFilter={folderFilter}
-        isOpen={isFiltersOpen}
-        matchedFilter={matchedFilter}
-        onClose={() => {
-          setIsFiltersOpen(false);
-        }}
-        setFolderFilter={setFolderFilter}
-        setMatchedFilter={setMatchedFilter}
-      />
-    </>
-  );
+	return (
+		<>
+			<Meta
+				description="Browse image files and unmatched image entries."
+				title={title}
+			/>
+			<Layout.Main hasLeftMargin={true} hasRightMargin={true}>
+				<WithSideMenu
+					menu={
+						<MenuPanel aria-labelledby="image-folders">
+							<FolderTitle id="image-folders">Folders (2025)</FolderTitle>
+							<Hint>Drag images onto a folder to move them.</Hint>
+							<DataState
+								error={foldersError}
+								errorMessage="Unable to load folders."
+								isError={isFoldersError}
+								isLoading={isFoldersLoading}
+								loadingLines={6}
+							>
+								<FolderList>
+									{availableFolders.map((folder) => (
+										<FolderItem
+											$isDropTarget={dragOverFolder === folder}
+											key={folder}
+											onDragLeave={handleFolderDragLeave}
+											onDragOver={(event) => {
+												handleFolderDragOver(event, folder);
+											}}
+											onDrop={(event) => {
+												handleFolderDrop(event, folder);
+											}}
+										>
+											{folder}
+										</FolderItem>
+									))}
+								</FolderList>
+							</DataState>
+						</MenuPanel>
+					}
+				>
+					<Layout.PageHeader title={title}>
+						<Counts aria-live="polite">
+							{count} items · {selectedCount} selected
+						</Counts>
+						<FilterButton
+							aria-label="Filters"
+							isActive={folderFilter !== "" || matchedFilter !== "all"}
+							onClick={() => {
+								setIsFiltersOpen(true);
+							}}
+						/>
+					</Layout.PageHeader>
+					<DataState
+						error={error}
+						errorMessage="Unable to load images."
+						isError={isError}
+						isLoading={
+							isLoading || isMovePending || isDeletePending || isUpdatePending
+						}
+					>
+						<Items
+							items={imageItems}
+							onCardDragStart={handleCardDragStart}
+							onCardEdit={handleOpenEdit}
+							onCardSelect={handleCardSelect}
+							selectedImageIds={selectedImageIds}
+						/>
+					</DataState>
+				</WithSideMenu>
+			</Layout.Main>
+			<ImageEditDialog
+				availableFolders={availableFolders}
+				image={editingImage}
+				isDeleting={isDeletePending}
+				isOpen={isDialogOpen}
+				isSaving={isUpdatePending}
+				key={editingImage?.src ?? ""}
+				onClose={handleCloseDialog}
+				onDelete={handleDeleteImage}
+				onSave={handleSaveImage}
+				saveError={saveError}
+			/>
+			<ImageFiltersDialog
+				availableFolders={availableFolders}
+				folderFilter={folderFilter}
+				isOpen={isFiltersOpen}
+				matchedFilter={matchedFilter}
+				onClose={() => {
+					setIsFiltersOpen(false);
+				}}
+				setFolderFilter={setFolderFilter}
+				setMatchedFilter={setMatchedFilter}
+			/>
+		</>
+	);
 };
 
 export default ImagesPage;
 
-const MenuPanel = styled.aside`
+const MenuPanel = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 8px;
+  padding: 16px 12px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
 `;
 
-const Count = styled.div`
-  color: var(--text-secondary-color);
-  font-size: var(--font-size-sm);
+const FolderTitle = styled(SectionHeading)`
+  margin: 0 4px;
 `;
 
-const FolderSection = styled.div`
-  margin-top: 1rem;
+const Hint = styled.div`
+  margin: 0 4px 8px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
 `;
 
-const FolderTitle = styled.div`
-  color: var(--text-primary-color);
-  font-size: var(--font-size-base);
-  margin: 0 0 0.5rem;
+const Counts = styled.span`
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
 `;
 
 const FolderList = styled.ul`
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
   padding: 0;
+  list-style: none;
 `;
 
 const FolderItem = styled.li<{ $isDropTarget: boolean }>`
-  color: ${({ $isDropTarget }) =>
-    $isDropTarget
-      ? 'var(--text-primary-color)'
-      : 'var(--text-secondary-color)'};
-  font-size: var(--font-size-sm);
-  padding: 0.375rem 0.5rem;
-  border-radius: var(--border-radius-sm);
-  border: 1px solid
+  min-height: 40px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px dashed
     ${({ $isDropTarget }) =>
-      $isDropTarget ? 'var(--status-info)' : 'transparent'};
+			$isDropTarget ? "var(--md-sys-color-primary)" : "transparent"};
+  border-radius: var(--md-sys-shape-corner-full);
   background-color: ${({ $isDropTarget }) =>
-    $isDropTarget ? 'var(--status-info-light)' : 'transparent'};
-  cursor: pointer;
+		$isDropTarget ? "var(--md-sys-color-secondary-container)" : "transparent"};
+  color: ${({ $isDropTarget }) =>
+		$isDropTarget
+			? "var(--md-sys-color-on-secondary-container)"
+			: "var(--md-sys-color-on-surface-variant)"};
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
+    background-color var(--md-sys-motion-duration-short-3)
+      var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short-3)
+      var(--md-sys-motion-easing-standard);
 
-  &:hover {
-    color: var(--text-primary-color);
-    background-color: var(--surface-elevated-color);
-    border-color: var(--border-light);
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    border-color: ${({ $isDropTarget }) =>
+			$isDropTarget ? "Highlight" : "transparent"};
   }
 `;

@@ -1,6 +1,4 @@
-import type { MenuItem , PageMenu , Parent } from '@site8/shared';
-
-
+import type { MenuItem, PageMenu, Parent } from "@site8/shared";
 
 /**
  * Transforms a PageMenu object into a MenuItem for navigation rendering
@@ -10,16 +8,16 @@ import type { MenuItem , PageMenu , Parent } from '@site8/shared';
  * @returns MenuItem object ready for menu rendering
  */
 export const mapPageMenuToMenuItem = (
-  item: PageMenu,
-  currentParent: Parent,
-  url?: string,
+	item: PageMenu,
+	currentParent: Parent,
+	url?: string,
 ): MenuItem => {
-  return {
-    id: item.id,
-    label: item.title,
-    parentItem: currentParent,
-    title: item.title,
-    type: item.type,
-    url: url ?? item.url,
-  };
+	return {
+		id: item.id,
+		label: item.title,
+		parentItem: currentParent,
+		title: item.title,
+		type: item.type,
+		url: url ?? item.url,
+	};
 };

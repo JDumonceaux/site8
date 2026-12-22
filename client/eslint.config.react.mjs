@@ -1,21 +1,20 @@
 // eslint.config.react.mjs
-import eslintReact from '@eslint-react/eslint-plugin';
-import pluginHooks from 'eslint-plugin-react-hooks';
-import pluginRedux from 'eslint-plugin-react-redux';
+import eslintReact from "@eslint-react/eslint-plugin";
+import pluginHooks from "eslint-plugin-react-hooks";
 
-export default [
-    eslintReact.configs['recommended-typescript'],
-    {
-        plugins: {
-            'react-hooks': pluginHooks,
-            'react-redux': pluginRedux,
-        },
-        rules: {
-            ...pluginHooks.configs.recommended.rules,
-            'react-hooks/exhaustive-deps': 'error',
-            ...pluginRedux.configs.recommended.rules,
-            // react-redux/no-unused-prop-types uses context.getSourceCode() removed in ESLint 10
-            'react-redux/no-unused-prop-types': 'off',
-        },
-    },
-];
+const { plugins: eslintReactPlugins, rules: eslintReactRules } =
+	eslintReact.configs["recommended-typescript"];
+
+const config = {
+	name: "Site8-react",
+	plugins: {
+		...eslintReactPlugins,
+		"react-hooks": pluginHooks,
+	},
+	rules: {
+		...eslintReactRules,
+		...pluginHooks.configs.recommended.rules,
+	},
+};
+
+export default config;

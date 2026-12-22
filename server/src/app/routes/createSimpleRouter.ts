@@ -1,12 +1,16 @@
-import express, { type Request, type Response, type Router } from 'express';
+import express, { type Request, type Response, type Router } from "express";
 
-import { asyncHandler } from '../../utils/routerUtils.js';
+import { asyncHandler } from "../../utils/routerUtils.js";
 
 type SimpleRouterConfig = {
-  /** The handler function to call for GET / */
-  getItemsHandler: (req: Request, res: Response) => Promise<void>;
-  /** Name for the router (used for logging) */
-  routerName?: string;
+	/**
+	The handler function to call for GET /
+	*/
+	getItemsHandler: (req: Request, res: Response) => Promise<void>;
+	/**
+	Name for the router (used for logging)
+	*/
+	routerName?: string;
 };
 
 /**
@@ -25,7 +29,7 @@ type SimpleRouterConfig = {
  * ```
  */
 export const createSimpleRouter = (config: SimpleRouterConfig): Router => {
-  const router = express.Router();
-  router.get('/', asyncHandler(config.getItemsHandler));
-  return router;
+	const router = express.Router();
+	router.get("/", asyncHandler(config.getItemsHandler));
+	return router;
 };

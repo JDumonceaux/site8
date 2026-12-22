@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `boolean-checks` module provides utility functions for explicit boolean checks that comply with
+The `booleanChecks` module provides utility functions for explicit boolean checks that comply with
 the `@typescript-eslint/strict-boolean-expressions` ESLint rule.
 
 ## Why Use These Helpers?
@@ -223,7 +223,7 @@ const filteredImages = useMemo(() => {
 ### Step 1: Import the Helper
 
 ```typescript
-import { isNonEmptyString, isPositive, hasItems } from '@lib/utils/boolean-checks';
+import { isNonEmptyString, isPositive, hasItems } from '@lib/utils/booleanChecks';
 ```
 
 ### Step 2: Replace Implicit Checks
@@ -264,7 +264,7 @@ These helpers are designed to work with:
 ## Testing
 
 All helpers include comprehensive test coverage. See
-[boolean-checks.test.ts](./boolean-checks.test.ts).
+[booleanChecks.test.ts](./booleanChecks.test.ts).
 
 ## Benefits
 

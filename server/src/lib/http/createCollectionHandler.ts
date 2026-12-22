@@ -1,20 +1,28 @@
-import type { Collection } from '@site8/shared';
+import type { Collection } from "@site8/shared";
 
-import { createGetHandler } from './genericHandlers.js';
+import { createGetHandler } from "./genericHandlers.js";
 
 type CollectionServiceGetter<T> = () => {
-  getItems: () => Promise<Collection<T> | undefined>;
+	getItems: () => Promise<Collection<T> | undefined>;
 };
 
 type SimpleCollectionHandlerConfig<T> = {
-  /** Default title for metadata when no data exists */
-  defaultTitle: string;
-  /** Service getter function */
-  getService: CollectionServiceGetter<T>;
-  /** Handler name for logging */
-  handlerName: string;
-  /** Whether to return 204 when no items found (default: false) */
-  return204OnEmpty?: boolean;
+	/**
+	Default title for metadata when no data exists
+	*/
+	defaultTitle: string;
+	/**
+	Service getter function
+	*/
+	getService: CollectionServiceGetter<T>;
+	/**
+	Handler name for logging
+	*/
+	handlerName: string;
+	/**
+	Whether to return 204 when no items found (default: false)
+	*/
+	return204OnEmpty?: boolean;
 };
 
 /**
@@ -36,21 +44,21 @@ type SimpleCollectionHandlerConfig<T> = {
  * ```
  */
 export const createCollectionHandler = <T>(
-  config: SimpleCollectionHandlerConfig<T>,
+	config: SimpleCollectionHandlerConfig<T>,
 ) => {
-  const defaultResponse: Collection<T> = {
-    items: undefined,
-    metadata: { title: config.defaultTitle },
-  };
+	const defaultResponse: Collection<T> = {
+		items: undefined,
+		metadata: { title: config.defaultTitle },
+	};
 
-  return createGetHandler<Collection<T>>({
-    errorResponse: defaultResponse,
-    getData: async () => {
-      const data = await config.getService().getItems();
-      return data ?? defaultResponse;
-    },
-    getItemCount: (data) => data.items?.length ?? 0,
-    handlerName: config.handlerName,
-    return204OnEmpty: config.return204OnEmpty ?? false,
-  });
+	return createGetHandler<Collection<T>>({
+		errorResponse: defaultResponse,
+		getData: async () => {
+			const data = await config.getService().getItems();
+			return data ?? defaultResponse;
+		},
+		getItemCount: (data) => data.items?.length ?? 0,
+		handlerName: config.handlerName,
+		return204OnEmpty: config.return204OnEmpty ?? false,
+	});
 };

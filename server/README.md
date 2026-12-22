@@ -22,7 +22,7 @@ Existing runtime variables still apply (`PORT`, `BASE_URL`, `NODE_ENV`, `USE_AUT
 
 ```json
 {
-  "src": "/images/2025/some-folder/photo.jpg"
+	"src": "/images/2025/some-folder/photo.jpg"
 }
 ```
 
@@ -30,11 +30,11 @@ Existing runtime variables still apply (`PORT`, `BASE_URL`, `NODE_ENV`, `USE_AUT
 
 ```json
 {
-  "ok": true,
-  "status": "returned",
-  "result": "Title\n...\n\nDescription\n...",
-  "title": "...",
-  "description": "..."
+	"ok": true,
+	"status": "returned",
+	"result": "Title\n...\n\nDescription\n...",
+	"title": "...",
+	"description": "..."
 }
 ```
 

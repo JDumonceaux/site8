@@ -1,13 +1,24 @@
-import type { JSX } from 'react';
+import type { JSX } from "react";
 
-import type { InputBaseProps } from '../base/input-base/InputBase';
-import InputBase from '../base/input-base/InputBase';
+import InputBase, {
+	type InputBaseProps as InputBaseProperties,
+} from "../base/input-base/InputBase";
 
-type Props = {
-  readonly type?: 'text';
+type Properties = {
+	readonly type?: "text";
 } & Omit<
-  InputBaseProps,
-  'height' | 'max' | 'min' | 'mozactionhint' | 'src' | 'step' | 'type' | 'width'
+	InputBaseProperties,
+	| "height"
+	| "labelAlign"
+	| "labelPlacement"
+	| "labelWidth"
+	| "max"
+	| "min"
+	| "mozactionhint"
+	| "src"
+	| "step"
+	| "type"
+	| "width"
 >;
 
 // Remove: 'height', max, min, mozactionhint, 'src', 'step', 'width'
@@ -19,15 +30,8 @@ type Props = {
 // No aria-role is required. The default, inferred type is 'textbox'.
 // With a list, 'combobox' is inferred.
 
-export const InputText = ({
-  type = 'text',
-  ...rest
-}: Props): JSX.Element | null => (
-  <InputBase
-    type={type}
-    {...rest}
-  />
-);
-
-InputText.displayName = 'InputText';
+const InputText = ({
+	type = "text",
+	...rest
+}: Properties): JSX.Element | null => <InputBase type={type} {...rest} />;
 export default InputText;

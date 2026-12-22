@@ -1,30 +1,36 @@
-import type { Request } from 'express';
-import type { BaseIssue, BaseSchema } from 'valibot';
+import type { Request } from "express";
+import { type BaseIssue, type BaseSchema, safeParse } from "valibot";
 
-import { safeParse } from 'valibot';
-
-/** Formats valibot issues into a comma-separated human-readable string. */
+/**
+Formats valibot issues into a comma-separated human-readable string.
+*/
 const formatIssues = (issues: BaseIssue<unknown>[]): string =>
-  issues
-    .map((err) => {
-      const path =
-        'path' in err && Array.isArray(err.path)
-          ? err.path.map((p) => p.key).join('.')
-          : '';
-      return `${path}: ${err.message}`;
-    })
-    .join(', ');
+	issues
+		.map((err) => {
+			const path =
+				"path" in err && Array.isArray(err.path)
+					? err.path.map((p) => p.key).join(".")
+					: "";
+			return `${path}: ${err.message}`;
+		})
+		.join(", ");
 
 /**
  * Result of request validation
  */
-export type ValidationResult<T> = {
-  /** Validated data if successful */
-  data?: T;
-  /** Error message if validation failed */
-  errorMessage?: string;
-  /** Whether validation was successful */
-  isValid: boolean;
+type ValidationResult<T> = {
+	/**
+	Validated data if successful
+	*/
+	data?: T;
+	/**
+	Error message if validation failed
+	*/
+	errorMessage?: string;
+	/**
+	Whether validation was successful
+	*/
+	isValid: boolean;
 };
 
 /**
@@ -34,28 +40,31 @@ export type ValidationResult<T> = {
  * @returns Result with converted data or error message
  */
 export const convertIdsToNumbers = <T extends Record<string, unknown>>(
-  data: T,
-  idFields: string[] = ['id', 'itemId'],
+	data: T,
+	idFields: string[] = ["id", "itemId"],
 ): ValidationResult<T> => {
-  const converted = { ...data } as Record<string, unknown>;
+	const converted = { ...data } as Record<string, unknown>;
 
-  for (const field of idFields) {
-    if (converted[field] && typeof converted[field] === 'string') {
-      const number_ = Number(converted[field]);
-      if (Number.isNaN(number_)) {
-        return {
-          errorMessage: `${field} must be a valid number`,
-          isValid: false,
-        };
-      }
-      converted[field] = number_;
-    }
-  }
+	for (const field of idFields) {
+		const value = converted[field];
+		if (typeof value !== "string" || value === "") {
+			continue;
+		}
 
-  return {
-    data: converted as T,
-    isValid: true,
-  };
+		const numericValue = Number(value);
+		if (Number.isNaN(numericValue)) {
+			return {
+				errorMessage: `${field} must be a valid number`,
+				isValid: false,
+			};
+		}
+		converted[field] = numericValue;
+	}
+
+	return {
+		data: converted as T,
+		isValid: true,
+	};
 };
 
 /**
@@ -65,22 +74,22 @@ export const convertIdsToNumbers = <T extends Record<string, unknown>>(
  * @returns Validation result with data or error message
  */
 export const validateBody = <T>(
-  req: Request,
-  schema: BaseSchema<unknown, T, BaseIssue<unknown>>,
+	req: Request,
+	schema: BaseSchema<unknown, T, BaseIssue<unknown>>,
 ): ValidationResult<T> => {
-  const validationResult = safeParse(schema, req.body);
+	const validationResult = safeParse(schema, req.body);
 
-  if (!validationResult.success) {
-    return {
-      errorMessage: `Validation error: ${formatIssues(validationResult.issues)}`,
-      isValid: false,
-    };
-  }
+	if (!validationResult.success) {
+		return {
+			errorMessage: `Validation error: ${formatIssues(validationResult.issues)}`,
+			isValid: false,
+		};
+	}
 
-  return {
-    data: validationResult.output,
-    isValid: true,
-  };
+	return {
+		data: validationResult.output,
+		isValid: true,
+	};
 };
 
 /**
@@ -91,27 +100,27 @@ export const validateBody = <T>(
  * @returns Validation result with data or error message
  */
 export const validateBodyWithData = <T>(
-  req: Request,
-  schema: BaseSchema<unknown, T, BaseIssue<unknown>>,
-  additionalData: Record<string, unknown>,
+	req: Request,
+	schema: BaseSchema<unknown, T, BaseIssue<unknown>>,
+	additionalData: Record<string, unknown>,
 ): ValidationResult<T> => {
-  const requestData = {
-    ...(req.body as Record<string, unknown>),
-    ...additionalData,
-  };
-  const validationResult = safeParse(schema, requestData);
+	const requestData = {
+		...(req.body as Record<string, unknown>),
+		...additionalData,
+	};
+	const validationResult = safeParse(schema, requestData);
 
-  if (!validationResult.success) {
-    return {
-      errorMessage: `Validation error: ${formatIssues(validationResult.issues)}`,
-      isValid: false,
-    };
-  }
+	if (!validationResult.success) {
+		return {
+			errorMessage: `Validation error: ${formatIssues(validationResult.issues)}`,
+			isValid: false,
+		};
+	}
 
-  return {
-    data: validationResult.output,
-    isValid: true,
-  };
+	return {
+		data: validationResult.output,
+		isValid: true,
+	};
 };
 
 /**
@@ -120,36 +129,36 @@ export const validateBodyWithData = <T>(
  * @returns Validation result with parsed ID number or error message
  */
 export const validateId = (
-  body: unknown,
+	body: unknown,
 ): ValidationResult<void> & { id?: number } => {
-  if (!body || typeof body !== 'object' || !('id' in body)) {
-    return {
-      errorMessage: 'Invalid ID',
-      isValid: false,
-    };
-  }
+	if (!body || typeof body !== "object" || !("id" in body)) {
+		return {
+			errorMessage: "Invalid ID",
+			isValid: false,
+		};
+	}
 
-  const { id } = body;
+	const { id } = body;
 
-  if (!id) {
-    return {
-      errorMessage: 'Invalid ID',
-      isValid: false,
-    };
-  }
+	if (!id) {
+		return {
+			errorMessage: "Invalid ID",
+			isValid: false,
+		};
+	}
 
-  const idNumber = Number(id);
-  if (Number.isNaN(idNumber) || idNumber <= 0) {
-    return {
-      errorMessage: 'Invalid ID',
-      isValid: false,
-    };
-  }
+	const idNumber = Number(id);
+	if (Number.isNaN(idNumber) || idNumber <= 0) {
+		return {
+			errorMessage: "Invalid ID",
+			isValid: false,
+		};
+	}
 
-  return {
-    id: idNumber,
-    isValid: true,
-  };
+	return {
+		id: idNumber,
+		isValid: true,
+	};
 };
 
 /**
@@ -159,27 +168,27 @@ export const validateId = (
  * @returns Validation result
  */
 export const validateIdConsistency = (
-  urlId: string,
-  bodyId?: string | number,
+	urlId: string,
+	bodyId?: string | number,
 ): ValidationResult<void> => {
-  if (bodyId == null) {
-    return { isValid: true };
-  }
+	if (bodyId == null) {
+		return { isValid: true };
+	}
 
-  const numberUrl = Number(urlId);
-  const numberBody = Number(bodyId);
-  if (
-    Number.isFinite(numberUrl) &&
-    Number.isFinite(numberBody) &&
-    numberUrl === numberBody
-  ) {
-    return { isValid: true };
-  }
+	const numberUrl = Number(urlId);
+	const numberBody = Number(bodyId);
+	if (
+		numberUrl === numberBody &&
+		Number.isFinite(numberUrl) &&
+		Number.isFinite(numberBody)
+	) {
+		return { isValid: true };
+	}
 
-  return {
-    errorMessage: 'ID in request body must match ID in URL',
-    isValid: false,
-  };
+	return {
+		errorMessage: "ID in request body must match ID in URL",
+		isValid: false,
+	};
 };
 
 /**
@@ -188,17 +197,17 @@ export const validateIdConsistency = (
  * @returns Validation result with ID or error message
  */
 export const validateIdParam = (req: Request): ValidationResult<string> => {
-  const { id } = req.params;
+	const { id } = req.params;
 
-  if (!id) {
-    return {
-      errorMessage: 'ID parameter is required',
-      isValid: false,
-    };
-  }
+	if (!id) {
+		return {
+			errorMessage: "ID parameter is required",
+			isValid: false,
+		};
+	}
 
-  return {
-    data: id,
-    isValid: true,
-  };
+	return {
+		data: id,
+		isValid: true,
+	};
 };

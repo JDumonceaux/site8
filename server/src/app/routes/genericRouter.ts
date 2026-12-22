@@ -1,12 +1,12 @@
-import express from 'express';
+import express from "express";
 
-import { getItemByName } from '../../lib/generic/getItem.js';
-import { requireName } from '../../middleware/requireName.js';
-import { asyncHandler } from '../../utils/routerUtils.js';
+import { getItemByName } from "../../lib/generic/getItem.js";
+import { requireName } from "../../middleware/requireName.js";
+import { asyncHandler } from "../../utils/routerUtils.js";
 
 const VALIDATION_MIDDLEWARE = [requireName];
 
-export const routeConfig = { path: '/api/generic' } as const;
+export const routeConfig = { path: "/api/generic" } as const;
 
 /**
  * Router for generic page retrieval endpoints
@@ -19,7 +19,7 @@ export const genericRouter = express.Router();
  * Retrieves a page item by name without parent context
  * Example: GET /api/generic/accessibility
  */
-genericRouter.get('/:name', VALIDATION_MIDDLEWARE, asyncHandler(getItemByName));
+genericRouter.get("/:name", VALIDATION_MIDDLEWARE, asyncHandler(getItemByName));
 
 /**
  * GET /:parent/:name
@@ -27,7 +27,7 @@ genericRouter.get('/:name', VALIDATION_MIDDLEWARE, asyncHandler(getItemByName));
  * Example: GET /api/generic/react/hooks
  */
 genericRouter.get(
-  '/:parent/:name',
-  VALIDATION_MIDDLEWARE,
-  asyncHandler(getItemByName),
+	"/:parent/:name",
+	VALIDATION_MIDDLEWARE,
+	asyncHandler(getItemByName),
 );

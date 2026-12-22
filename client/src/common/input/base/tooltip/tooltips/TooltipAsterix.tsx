@@ -1,15 +1,10 @@
-import type { JSX } from 'react';
+import Tooltip, { type TooltipProps } from "@common/tooltip/Tooltip";
+import type { JSX } from "react";
 
-import Tooltip, { type TooltipBaseProps } from '../TooltipBase';
-
-/** Renders an asterisk trigger tooltip for required fields */
-const TooltipAsterix = ({ ...rest }: TooltipBaseProps): JSX.Element => {
-  return (
-    <Tooltip
-      trigger="*"
-      {...rest}
-    />
-  );
+/**
+Renders an asterisk trigger tooltip for required fields
+*/
+const TooltipAsterix = ({ ...rest }: TooltipProps): JSX.Element => {
+	return <Tooltip trigger="*" {...rest} />;
 };
-TooltipAsterix.displayName = 'TooltipAsterix';
 export default TooltipAsterix;

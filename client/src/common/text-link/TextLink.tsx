@@ -1,74 +1,79 @@
-import type { JSX, MouseEventHandler } from 'react';
-import { Link } from 'react-router-dom';
+import type { JSX, MouseEventHandler } from "react";
+import { Link } from "react-router-dom";
 
-import styled from 'styled-components';
+import styled from "styled-components";
 
-type FontSize = 'lg' | 'md' | 'sm';
+type FontSize = "lg" | "md" | "sm";
 
 const FONT_SIZES: Record<FontSize, string> = {
-  lg: '16px',
-  md: '14px',
-  sm: '12px',
+	lg: "var(--font-size-md)",
+	md: "var(--font-size-sm)",
+	sm: "var(--font-size-xs)",
 };
 
-export type TextLinkProps = {
-  readonly className?: string;
-  readonly href?: string;
-  readonly icon?: string;
-  readonly isDisabled?: boolean;
-  readonly onClick?: MouseEventHandler;
-  readonly size?: FontSize;
-  readonly target?: string;
-  readonly text: string;
-  readonly to?: string;
-  readonly tooltip?: string;
+type TextLinkProps = {
+	readonly className?: string;
+	readonly href?: string;
+	readonly icon?: string;
+	readonly isDisabled?: boolean;
+	readonly onClick?: MouseEventHandler;
+	readonly size?: FontSize;
+	readonly target?: string;
+	readonly text: string;
+	readonly to?: string;
+	readonly tooltip?: string;
 };
 
 const TextLink = ({
-  className,
-  href,
-  icon,
-  isDisabled = false,
-  onClick,
-  size,
-  target,
-  text,
-  to,
-  tooltip,
+	className,
+	href,
+	icon,
+	isDisabled = false,
+	onClick,
+	size,
+	target,
+	text,
+	to,
+	tooltip,
 }: TextLinkProps): JSX.Element => {
-  let as: React.ElementType = 'a';
-  const extraProps: Record<string, string> = {};
+	let as: React.ElementType = "a";
+	const extraProperties: Record<string, boolean | string> = {};
 
-  if (to) {
-    as = Link;
-    extraProps.to = to;
-  } else if (href) {
-    extraProps.href = href;
-    if (target) {
-      extraProps.target = target;
-      if (target === '_blank') {
-        extraProps.rel = 'noopener noreferrer';
-      }
-    }
-  } else {
-    as = 'span';
-    extraProps.role = 'button';
-  }
+	if (isDisabled && (to || href)) {
+		// An anchor without an href cannot navigate or take focus
+		extraProperties.role = "link";
+		extraProperties["aria-disabled"] = true;
+	} else if (to) {
+		as = Link;
+		extraProperties.to = to;
+	} else if (href) {
+		extraProperties.href = href;
+		if (target) {
+			extraProperties.target = target;
+			if (target === "_blank") {
+				extraProperties.rel = "noopener noreferrer";
+			}
+		}
+	} else {
+		as = "button";
+		extraProperties.type = "button";
+		extraProperties.disabled = isDisabled;
+	}
 
-  return (
-    <Anchor
-      $isDisabled={isDisabled}
-      $size={size}
-      as={as}
-      className={className}
-      onClick={isDisabled ? undefined : onClick}
-      title={tooltip}
-      {...extraProps}
-    >
-      {icon ? <i className={icon} /> : null}
-      {text}
-    </Anchor>
-  );
+	return (
+		<Anchor
+			$isDisabled={isDisabled}
+			$size={size}
+			as={as}
+			className={className}
+			onClick={isDisabled ? undefined : onClick}
+			title={tooltip}
+			{...extraProperties}
+		>
+			{icon ? <i className={icon} /> : null}
+			{text}
+		</Anchor>
+	);
 };
 
 export default TextLink;
@@ -77,11 +82,24 @@ const Anchor = styled.a<{ $isDisabled: boolean; $size?: FontSize }>`
   display: inline-flex;
   align-items: center;
   color: ${({ $isDisabled }) =>
-    $isDisabled ? 'var(--text-primary-muted-color)' : 'var(--link-color)'};
-  font-size: ${({ $size }) => ($size ? FONT_SIZES[$size] : 'inherit')};
-  cursor: ${({ $isDisabled }) => ($isDisabled ? 'not-allowed' : 'pointer')};
+		$isDisabled
+			? "var(--md-sys-color-on-surface-variant)"
+			: "var(--md-sys-color-primary)"};
+  font-size: ${({ $size }) => ($size ? FONT_SIZES[$size] : "inherit")};
+  cursor: ${({ $isDisabled }) => ($isDisabled ? "not-allowed" : "pointer")};
   text-decoration: none;
   position: relative;
+
+  &:where(button) {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
   > i {
     margin-right: 8px;
   }
@@ -97,13 +115,13 @@ const Anchor = styled.a<{ $isDisabled: boolean; $size?: FontSize }>`
     transform: scaleX(0);
     transform-origin: center;
     transition: transform 0.4s ease;
+    @media (prefers-reduced-motion: reduce) { transition: none; }
   }
 
   ${({ $isDisabled }) =>
-    !$isDisabled &&
-    `
+		!$isDisabled &&
+		`
     &:hover {
-      color: var(--link-hover);
       text-decoration: none;
     }
     &:hover::after {

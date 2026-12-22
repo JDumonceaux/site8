@@ -1,106 +1,59 @@
-import { defineConfig, type Plugin } from 'vite';
-import react from '@vitejs/plugin-react';
-import { analyzer } from 'vite-bundle-analyzer';
+import react from "@vitejs/plugin-react";
+import { defineConfig, type Plugin } from "vite";
+import { analyzer } from "vite-bundle-analyzer";
 
 // Using vite-bundle-analyzer for bundle analysis
 const analyzePlugin: Plugin | undefined =
-  process.env.ANALYZE === 'true'
-    ? analyzer({
-        analyzerMode: 'static',
-        openAnalyzer: false,
-      })
-    : undefined;
+	process.env.ANALYZE === "true"
+		? analyzer({
+				analyzerMode: "static",
+				openAnalyzer: false,
+			})
+		: undefined;
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), analyzePlugin].filter((p): p is Plugin => !!p),
-  resolve: {
-    tsconfigPaths: true,
-    dedupe: ['react', 'react-dom', 'react-router-dom'],
-    alias: {
-      '@app': '/src/app',
-      '@common': '/src/common',
-      '@content': '/src/content',
-      '@feature': '/src/feature',
-      '@hooks': '/src/hooks',
-      '@lib': '/src/lib',
-      '@providers': '/src/app/providers',
-      '@store': '/src/store',
-      '@styles': '/src/styles',
-      '@types': '/src/types',
-    },
-  },
-  build: {
-    outDir: 'dist',
-    assetsDir: 'assets',
-    sourcemap: mode === 'development',
-    minify: 'esbuild',
-    target: 'es2024',
-    cssCodeSplit: true,
-    chunkSizeWarningLimit: 1000,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          // Vendor chunking for better caching
-          if (id.includes('node_modules')) {
-            // React must stay together to avoid multiple instances
-            if (
-              id.includes('react') ||
-              id.includes('react-dom') ||
-              id.includes('react-router')
-            ) {
-              return 'vendor-react';
-            }
-            // Large libraries get their own chunks
-            if (id.includes('@aws-amplify')) {
-              return 'vendor-amplify';
-            }
-            if (id.includes('@radix-ui')) {
-              return 'vendor-radix';
-            }
-            if (id.includes('@tanstack/react-query')) {
-              return 'vendor-react-query';
-            }
-            if (id.includes('styled-components')) {
-              return 'vendor-styled';
-            }
-            if (id.includes('date-fns')) {
-              return 'vendor-date';
-            }
-            if (id.includes('@reduxjs/toolkit') || id.includes('react-redux')) {
-              return 'vendor-redux';
-            }
-            // All other vendor code
-            return 'vendor';
-          }
-
-          // Code split large feature modules
-          if (id.includes('/src/features/')) {
-            const featureName = id.split('/features/')[1]?.split('/')[0];
-            if (featureName) {
-              return `feature-${featureName}`;
-            }
-          }
-        },
-        // Optimize asset names for caching
-        chunkFileNames: 'assets/js/[name]-[hash].js',
-        entryFileNames: 'assets/js/[name]-[hash].js',
-        assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
-      },
-    },
-  },
-  optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      'react-router-dom',
-      '@tanstack/react-query',
-      'styled-components',
-    ],
-    exclude: ['react-scan'],
-  },
-  preview: {
-    port: 4173,
-    strictPort: false,
-    open: false,
-  },
+	build: {
+		assetsDir: "assets",
+		chunkSizeWarningLimit: 500,
+		cssCodeSplit: true,
+		outDir: "dist",
+		// No manualChunks: the default split keeps route chunks lazy. A
+		// per-feature split pulled six feature chunks into the first load.
+		rolldownOptions: {
+			output: {
+				assetFileNames: "assets/[ext]/[name]-[hash].[ext]",
+				// Optimize asset names for caching
+				chunkFileNames: "assets/js/[name]-[hash].js",
+				entryFileNames: "assets/js/[name]-[hash].js",
+			},
+		},
+		sourcemap: mode === "development",
+		target: "es2025",
+	},
+	optimizeDeps: {
+		include: [
+			"react",
+			"react-dom",
+			"react-dom/client",
+			"react-router-dom",
+			"@tanstack/react-query",
+			"styled-components",
+		],
+	},
+	plugins: [react(), analyzePlugin].filter((p): p is Plugin => !!p),
+	preview: {
+		open: false,
+		port: 4173,
+		strictPort: false,
+	},
+	resolve: {
+		dedupe: ["react", "react-dom", "react-router-dom"],
+		// Path aliases (@app, @common, ...) come from tsconfig.json "paths".
+		tsconfigPaths: true,
+	},
+	server: {
+		proxy: {
+			"/api": "http://localhost:3005",
+		},
+	},
 }));

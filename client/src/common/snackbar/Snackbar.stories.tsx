@@ -1,252 +1,259 @@
-import { useEffect } from 'react';
-
-// Snackbar.stories.tsx
-import Button from '@common/button/Button';
-import type { Meta, StoryObj } from '@storybook/react';
-import Snackbar from './Snackbar';
-import useSnackbar from './useSnackbar';
-import styled from 'styled-components';
-
-const meta: Meta<typeof Snackbar> = {
-  component: Snackbar,
-  parameters: {
-    layout: 'fullscreen',
-  },
-  title: '@feature/Snackbar',
-};
-
-export default meta;
-
-type Story = StoryObj<typeof Snackbar>;
+import Button from "@common/button/Button";
+import type { Meta, StoryObj } from "@storybook/react";
+import { type JSX, useEffect } from "react";
+import { Provider } from "react-redux";
+import { expect, userEvent, within } from "storybook/test";
+import styled from "styled-components";
+import { hideSnackbar, showSnackbar } from "../../store/snackbarSlice";
+import { store } from "../../store/store";
+import Snackbar from "./Snackbar";
+import useSnackbar, { SnackbarVariants } from "./useSnackbar";
 
 const DemoContainer = styled.div`
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 600px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+	max-width: 600px;
 `;
 
 const ButtonGroup = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 `;
 
-/**
- * Interactive demo showing all Snackbar variants and features.
- * Click buttons to trigger different snackbar types.
- */
+const StateStack = styled.div`
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 16px;
+	min-height: 120px;
+`;
+
+const InteractiveDemo = (): JSX.Element => {
+	const { setErrorMessage, setMessage } = useSnackbar();
+
+	return (
+		<DemoContainer>
+			<ButtonGroup>
+				<Button
+					onClick={() => setMessage("Your changes were saved", 10_000)}
+					variant="filled"
+				>
+					Info
+				</Button>
+				<Button
+					onClick={() =>
+						setErrorMessage("The record could not be deleted", 10_000)
+					}
+					variant="outlined"
+				>
+					Error
+				</Button>
+				<Button
+					onClick={() =>
+						store.dispatch(
+							showSnackbar({
+								contents: "The place was added successfully",
+								isOpen: true,
+								openDurationMs: 10_000,
+								showCloseButton: true,
+								variant: SnackbarVariants.SUCCESS,
+							}),
+						)
+					}
+					variant="tonal"
+				>
+					Success
+				</Button>
+				<Button onClick={() => setMessage("Short", 10_000)} variant="text">
+					Short
+				</Button>
+				<Button
+					onClick={() =>
+						setMessage(
+							"The place details were updated. Review the coordinates before generating the report.",
+							10_000,
+						)
+					}
+					variant="text"
+				>
+					Two lines
+				</Button>
+			</ButtonGroup>
+			<Snackbar />
+		</DemoContainer>
+	);
+};
+
+const OpenMessage = ({
+	contents,
+	showCloseButton = true,
+	variant = SnackbarVariants.INFO,
+}: {
+	readonly contents: string;
+	readonly showCloseButton?: boolean;
+	readonly variant?: (typeof SnackbarVariants)[keyof typeof SnackbarVariants];
+}): JSX.Element => {
+	useEffect(() => {
+		store.dispatch(
+			showSnackbar({
+				contents,
+				isOpen: true,
+				openDurationMs: 10_000,
+				showCloseButton,
+				variant,
+			}),
+		);
+		return () => {
+			store.dispatch(hideSnackbar());
+		};
+	}, [contents, showCloseButton, variant]);
+
+	return <Snackbar />;
+};
+
+const meta = {
+	component: Snackbar,
+	decorators: [
+		(Story): JSX.Element => {
+			store.dispatch(hideSnackbar());
+			return (
+				<Provider store={store}>
+					<Story />
+				</Provider>
+			);
+		},
+	],
+	parameters: {
+		controls: { disable: true },
+		layout: "fullscreen",
+	},
+	title: "@common/Snackbar",
+} satisfies Meta<typeof Snackbar>;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
 export const Interactive: Story = {
-  render: () => {
-    const SnackbarDemo = () => {
-      const { setErrorMessage, setMessage } = useSnackbar();
-
-      return (
-        <>
-          <DemoContainer>
-            <h2>Snackbar Demo</h2>
-            <p>Click buttons below to see different snackbar variants:</p>
-            <ButtonGroup>
-              <Button
-                onClick={() => {
-                  setMessage('This is an info message', 3000);
-                }}
-                variant="primary"
-              >
-                Show Info
-              </Button>
-              <Button
-                onClick={() => {
-                  setErrorMessage('This is an error message', 3000);
-                }}
-                variant="secondary"
-              >
-                Show Error
-              </Button>
-            </ButtonGroup>
-            <h3>Message Length Tests</h3>
-            <ButtonGroup>
-              <Button
-                onClick={() => {
-                  setMessage('Short', 3000);
-                }}
-                variant="ghost"
-              >
-                Short Message
-              </Button>
-              <Button
-                onClick={() => {
-                  setMessage(
-                    'This is a medium length message that provides more context',
-                    3000,
-                  );
-                }}
-                variant="ghost"
-              >
-                Medium Message
-              </Button>
-              <Button
-                onClick={() => {
-                  setMessage(
-                    'This is a very long message that demonstrates how the snackbar handles extensive text content and whether it truncates properly with ellipsis or wraps to multiple lines',
-                    3000,
-                  );
-                }}
-                variant="ghost"
-              >
-                Long Message
-              </Button>
-            </ButtonGroup>
-            <h3>Duration Tests</h3>
-            <ButtonGroup>
-              <Button
-                onClick={() => {
-                  setMessage('Shows for 1 second', 1000);
-                }}
-                variant="discreet"
-              >
-                1s Duration
-              </Button>
-              <Button
-                onClick={() => {
-                  setMessage('Shows for 3 seconds', 3000);
-                }}
-                variant="discreet"
-              >
-                3s Duration
-              </Button>
-              <Button
-                onClick={() => {
-                  setMessage('Shows for 10 seconds', 10_000);
-                }}
-                variant="discreet"
-              >
-                10s Duration
-              </Button>
-            </ButtonGroup>
-            <p>
-              <strong>Keyboard Shortcut:</strong>Press <code>Escape</code>to
-              close the snackbar
-            </p>
-          </DemoContainer>
-          <Snackbar />
-        </>
-      );
-    };
-
-    return <SnackbarDemo />;
-  },
+	render: () => <InteractiveDemo />,
 };
 
-/**
- * Info variant - default notification style for general information
- */
-export const InfoVariant: Story = {
-  render: () => {
-    const InfoDemo = () => {
-      const { setMessage } = useSnackbar();
-
-      useEffect(() => {
-        setMessage('This is an informational message', 10_000);
-      }, [setMessage]);
-
-      return <Snackbar />;
-    };
-
-    return <InfoDemo />;
-  },
+export const Info: Story = {
+	render: () => <OpenMessage contents="Your changes were saved" />,
 };
 
-/**
- * Error variant - used for error messages and failures
- */
 export const ErrorVariant: Story = {
-  render: () => {
-    const ErrorDemo = () => {
-      const { setErrorMessage } = useSnackbar();
-
-      useEffect(() => {
-        setErrorMessage('An error occurred during the operation', 10_000);
-      }, [setErrorMessage]);
-
-      return <Snackbar />;
-    };
-
-    return <ErrorDemo />;
-  },
+	render: () => (
+		<OpenMessage
+			contents="The record could not be deleted"
+			variant={SnackbarVariants.ERROR}
+		/>
+	),
 };
 
-/**
- * Short message demonstration
- */
+export const Success: Story = {
+	render: () => (
+		<OpenMessage
+			contents="The place was added successfully"
+			variant={SnackbarVariants.SUCCESS}
+		/>
+	),
+};
+
+export const Warning: Story = {
+	render: () => (
+		<OpenMessage
+			contents="The coordinate may need review"
+			variant={SnackbarVariants.WARNING}
+		/>
+	),
+};
+
 export const ShortMessage: Story = {
-  render: () => {
-    const ShortMessageDemo = () => {
-      const { setMessage } = useSnackbar();
-
-      useEffect(() => {
-        setMessage('Saved!', 10_000);
-      }, [setMessage]);
-
-      return <Snackbar />;
-    };
-
-    return <ShortMessageDemo />;
-  },
+	render: () => <OpenMessage contents="Saved" />,
 };
 
-/**
- * Long message demonstration - shows text truncation with ellipsis
- */
-export const LongMessage: Story = {
-  render: () => {
-    const LongMessageDemo = () => {
-      const { setMessage } = useSnackbar();
-
-      useEffect(() => {
-        setMessage(
-          'This is a very long message that demonstrates how the snackbar component handles extensive text content. The message should truncate with an ellipsis to maintain the single-line layout and prevent overflow issues in the UI.',
-          10_000,
-        );
-      }, [setMessage]);
-
-      return <Snackbar />;
-    };
-
-    return <LongMessageDemo />;
-  },
+export const TwoLineMessage: Story = {
+	render: () => (
+		<OpenMessage contents="The place details were updated. Review the coordinates before generating the report." />
+	),
 };
 
-/**
- * Auto-dismiss behavior with 3 second duration
- */
-export const AutoDismiss: Story = {
-  render: () => {
-    const AutoDismissDemo = () => {
-      const { setMessage } = useSnackbar();
-
-      useEffect(() => {
-        setMessage('This message will auto-dismiss in 3 seconds', 3000);
-      }, [setMessage]);
-
-      return (
-        <>
-          <DemoContainer>
-            <p>Watch the snackbar disappear automatically after 3 seconds</p>
-          </DemoContainer>
-          <Snackbar />
-        </>
-      );
-    };
-
-    return <AutoDismissDemo />;
-  },
+export const CopyableMessage: Story = {
+	render: () => (
+		<OpenMessage
+			contents="Family 2145 was moved to a different tree"
+			showCloseButton={false}
+		/>
+	),
 };
 
-/**
- * Closed state - shows that nothing renders when closed
- */
+export const StateMatrix: Story = {
+	parameters: { controls: { disable: true } },
+	render: () => (
+		<StateStack>
+			<Button
+				onClick={() =>
+					store.dispatch(
+						showSnackbar({
+							contents: "One-line status message",
+							isOpen: true,
+							openDurationMs: 10_000,
+							showCloseButton: false,
+							variant: SnackbarVariants.INFO,
+						}),
+					)
+				}
+				variant="outlined"
+			>
+				Show info without close
+			</Button>
+			<Button
+				onClick={() =>
+					store.dispatch(
+						showSnackbar({
+							contents:
+								"Two-line status message with enough context for the user to understand the result.",
+							isOpen: true,
+							openDurationMs: 10_000,
+							showCloseButton: true,
+							variant: SnackbarVariants.WARNING,
+						}),
+					)
+				}
+				variant="outlined"
+			>
+				Show warning with close
+			</Button>
+			<Snackbar />
+		</StateStack>
+	),
+};
+
+export const RightToLeft: Story = {
+	render: () => (
+		<div dir="rtl">
+			<OpenMessage
+				contents="تم حفظ المكان بنجاح"
+				variant={SnackbarVariants.SUCCESS}
+			/>
+		</div>
+	),
+};
+
 export const Closed: Story = {
-  render: () => <Snackbar />,
+	render: () => <Snackbar />,
+};
+
+export const KeyboardInteraction: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const snackbar = await canvas.findByRole("status");
+		await expect(snackbar).toHaveAttribute("aria-atomic", "true");
+		await userEvent.keyboard("{Escape}");
+		await expect(snackbar).toHaveAttribute("aria-hidden", "true");
+	},
+	render: () => <OpenMessage contents="Press Escape to dismiss" />,
 };

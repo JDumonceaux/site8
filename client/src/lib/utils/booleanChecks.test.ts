@@ -6,9 +6,9 @@ import {
   isNonEmptyString,
   isNonZero,
   isPositive,
-} from './boolean-checks';
+} from './booleanChecks';
 
-describe('boolean-checks', () => {
+describe('booleanChecks', () => {
   describe('isNonEmptyString', () => {
     it('returns true for non-empty strings', () => {
       expect(isNonEmptyString('hello')).toBe(true);

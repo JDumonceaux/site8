@@ -2,282 +2,266 @@
 
 ## Project Overview
 
-**Site8** is a full-stack web application built with React and Node.js, featuring a client-server architecture with AWS Amplify authentication.
+**site8** is a personal website monorepo with three packages:
 
-### Project Structure
-
-```
+```text
 site8/
-├── client/          # React TypeScript frontend
-│   ├── src/
-│   │   ├── app/           # App entry and setup
-│   │   ├── components/    # Reusable UI components
-│   │   ├── features/      # Feature-based modules
-│   │   ├── hooks/         # Custom React hooks
-│   │   ├── providers/     # Context providers (App, Redux, Router)
-│   │   ├── store/         # Redux store configuration
-│   │   ├── styles/        # Global styles
-│   │   └── types/         # TypeScript type definitions
-│   └── public/      # Static assets
-├── server/         # Node.js Express backend
-│   ├── src/
-│   │   ├── features/      # Feature modules
-│   │   ├── lib/           # Utilities and helpers
-│   │   ├── middleware/    # Express middleware
-│   │   ├── routes/        # API route handlers
-│   │   ├── services/      # Business logic services
-│   │   └── utils/         # Utility functions
-│   └── data/        # JSON data files
-└── .github/
-    └── instructions/      # Coding standards and guidelines
+├── client/   # React 19 + Vite SPA
+├── server/   # Express 5 REST API
+├── shared/   # Shared ESM types, Valibot schemas and utilities
+└── .github/  # Copilot instructions, hooks and skills
 ```
 
----
+The server stores its data as JSON files in `server/data/` (page bodies in `server/data/pages/*.txt`). Shared code is consumed through the local `@site8/shared` package.
 
-## Technology Stack
+## Project Rules
 
-### Client (Frontend)
+- **DO NOT USE JSDOM** in this project. Tests and frontend validation should use Vitest + browser-safe patterns, not JSDOM-based DOM emulation. Client tests run in Vitest browser mode (Chromium via Playwright, `client/vitest.config.ts`).
 
-- **Framework:** React 19 with TypeScript
-- **Build Tool:** Vite
-- **State Management:** Redux Toolkit + React Query (TanStack Query)
-- **Routing:** React Router v6
-- **Styling:** Styled Components
-- **UI Components:** Radix UI primitives
-- **Auth:** AWS Amplify
-- **Forms:** Custom hooks (useForm, useFormArray)
+## Current Stack
 
-### Server (Backend)
+### Client — React 19 SPA with Vite
 
-- **Runtime:** Node.js with TypeScript
-- **Framework:** Express.js
-- **Data Storage:** JSON files (file-based database)
-- **API:** RESTful endpoints
+- **React 19.2** with the React Compiler (`babel-plugin-react-compiler`)
+- **Vite 8** — Dev server and builds
+- **React Router 7** — Lazy-loaded pages; public, auth and protected route files
+- **Redux Toolkit** — UI state only (`appSettings`, `snackbar` slices)
+- **TanStack Query v5** — Server state & caching for API data
+- **styled-components 6** — CSS-in-JS with `$` transient props
+- **Radix UI** — Accessible primitives (dialog, tooltip, switch, label, …)
+- **AWS Amplify** — Authentication
+- **Valibot** — Schema validation for forms and API responses
+- **Vitest 4** + Testing Library; **Storybook 10** stories
 
----
+**Philosophy**: Functional arrow-function components, hook composition, data fetched through query hooks.
 
-## Coding Standards
+### Server — Express 5 REST API
 
-### General Rules
+- **Node 24+** (`engines`)
+- **Express 5** — Routing and middleware
+- **TypeScript 6** — Strict mode, ES2025 target
+- **JSON file store** — `BaseDataService` subclasses over `server/data/*.json`
+- **Valibot** — Env, request body and parameter validation
+- **Gemini** (`@google/genai`) — AI routes under `/api/gemini`
 
-All code must follow the guidelines in `.github/instructions/`:
+**Philosophy**: Thin routers → feature handlers/services, `asyncHandler` wrapping, validated input.
 
-- **general-coding.instructions.md** - Universal coding standards
-- **typescript-react.instructions.md** - TypeScript & React specific rules
+### Shared — ESM Type Library
 
-### Key Conventions
+- Root export `@site8/shared`: types, Valibot schemas and utilities (`shared/src/types/`, `shared/src/utils/`)
+- Built with `tsc` to `dist/` (ESM + declarations); Valibot is its only runtime dependency
 
-#### Naming
+## Lint & Format
 
-- **PascalCase:** Components, interfaces, type aliases
-- **camelCase:** Variables, functions, methods
-- **ALL_CAPS:** Constants
-- **Prefix private members:** `_privateMethod`
+- **Biome 2.6.11** is the formatter and primary linter (`biome.json` in each package; tabs, double quotes, CRLF, organizeImports). `npm run lint` = `biome check .`.
+- **ESLint** runs alongside for rules Biome lacks (perfectionist sorting, unicorn, sonarjs-style checks, React Compiler, TanStack Query…): `npm run eslint`, `npm run eslint:root`.
+- Lint exceptions (`eslint-disable`, `biome-ignore`, `@ts-*`) and lint config changes need user approval — see `.github/instructions/lint-policy.instructions.md`; `.github/hooks/lint-guard.cjs` enforces it.
 
-#### TypeScript
+## TypeScript 6 Configuration
 
-- Use TypeScript for all new code
-- Prefer `readonly` for immutability
-- Use optional chaining (`?.`) and nullish coalescing (`??`)
-- Define explicit types for props and state
-- Export types with `export type` for type-only exports
+### Client
 
-#### React
+- `moduleResolution: "Bundler"`, `noEmit: true`
+- `lib: ["DOM", "DOM.Iterable", "ES2025"]`
+- `verbatimModuleSyntax`, `erasableSyntaxOnly`, `noUncheckedIndexedAccess`
+- Path aliases in `tsconfig.json`; Vite reads them (`resolve.tsconfigPaths`)
+- `tsconfig.node.json` covers `vite.config.mts` / `vitest.config.ts`; `npm run typecheck` checks both
 
-- Use functional components with hooks
-- No conditional hook calls
-- Keep components focused and single-responsibility
-- Use `React.memo()` for expensive renders only
-- Lazy load routes and large components
+### Server
 
-#### File Organization
+- `module` / `moduleResolution: "NodeNext"` — all local imports require `.js` extensions
+- `lib` / `target: "ES2025"`
+- `verbatimModuleSyntax`, `erasableSyntaxOnly`
 
-- One component per file
-- Co-locate related files (component + styles + tests)
-- Use barrel exports (index.ts) for clean imports
-- Feature-based folder structure
+### Shared
 
----
+- `module` / `moduleResolution: "NodeNext"`, `target: "ES2025"`, emits declarations
 
-## Common Patterns
+### Resolution Notes (Critical)
 
-### Component Structure
-
-```tsx
-import type { JSX } from "react";
-import styled from "styled-components";
-
-type MyComponentProps = {
-  readonly title: string;
-  readonly onAction?: () => void;
-};
-
-export const MyComponent = ({
-  title,
-  onAction,
-}: MyComponentProps): JSX.Element => {
-  // Component logic
-  return <Wrapper>{title}</Wrapper>;
-};
-
-MyComponent.displayName = "MyComponent";
-
-const Wrapper = styled.div`
-  /* styles */
-`;
-```
-
-### Custom Hooks
-
-- Prefix with `use`
-- Return tuple or object based on complexity
-- Keep hooks focused on single responsibility
-
-### API Calls
-
-- Use React Query for data fetching
-- Use Redux for global app state (not server data)
-- Handle loading and error states explicitly
-
-### Type Definitions
-
-- Define in `client/src/types/`
-- Export via `types/index.ts`
-- Use `readonly` for immutable properties
-- Zod schemas for runtime validation
-
----
-
-## Important Do's and Don'ts
-
-### ✅ Do
-
-- **Use existing utilities** - Check `lib/utils/` before creating new helpers
-- **Follow the DRY principle** - Extract shared logic into hooks or utilities
-- **Type everything** - No implicit `any` types
-- **Error boundaries** - Wrap feature areas with error boundaries
-- **Accessibility** - Use semantic HTML and ARIA labels
-- **Performance** - Lazy load routes, memo expensive components
-- **Code splitting** - Use dynamic imports for large dependencies
-- **Consistent imports** - Use path aliases (`@common`, `@feature`, etc.)
-
-### ❌ Don't
-
-- **Don't duplicate code** - Reuse existing components and utilities
-- **Don't nest StrictMode** - Already wrapped at entry point
-- **Don't use class components** - Use functional components with hooks
-- **Don't ignore TypeScript errors** - Fix them, don't suppress with `any` or `@ts-ignore`
-- **Don't commit unused code** - Remove commented code and unused imports
-- **Don't hardcode values** - Use constants from `lib/utils/constants.ts`
-- **Don't skip error handling** - Always handle promise rejections
-- **Don't over-abstract** - Keep it simple until complexity is justified
-
----
-
-## Path Aliases
+| Package            | Setting                        | Requirement           | Impact                                         |
+| ------------------ | ------------------------------ | --------------------- | ---------------------------------------------- |
+| **Client**         | `moduleResolution: "Bundler"`  | Required for Vite     | Tree-shaking, fast HMR                         |
+| **Server**         | `moduleResolution: "NodeNext"` | Enables `.js` imports | ES modules without breaking imports            |
+| **Shared**         | `moduleResolution: "NodeNext"` | Standard ESM build    | Consumable by both client and server           |
+| **All**            | `verbatimModuleSyntax: true`   | Strict module syntax  | `import type` for type-only imports            |
 
 ```typescript
-@app/*          → src/app/*
-@common/*   → src/common/*
-@feature/*     → src/feature/*
-@hooks/*        → src/hooks/*
-@lib/*          → src/lib/*
-@providers/*    → src/providers/*
-@store/*        → src/store/*
-@types          → src/types/index.ts
+// server
+import { getItems } from "../../feature/menu/getItems.js"; // ✅ works
+import { getItems } from "../../feature/menu/getItems"; // ❌ module not found
 ```
 
----
+ES2026+ features (`Map.prototype.getOrInsert`, `Temporal`, `using`) are not in any package's `lib`; see the `c-modern-javascript` skill.
 
-## Common Tasks
+## Import Conventions
 
-### Adding a New Feature
+```typescript
+// ✅ Shared code: from the package root
+import { type PageMenu, cleanUpData } from "@site8/shared";
 
-1. Create folder in `client/src/features/feature-name/`
-2. Create page component (e.g., `FeaturePage.tsx`)
-3. Add route in `providers/RouterProvider.tsx`
-4. Add types in `types/FeatureType.ts` and export in `types/index.ts`
-5. Create API endpoints in `server/src/features/feature-name/`
+// ✅ Client app-local: path aliases
+import { apiClient } from "@lib/api";
+import { createQueryHook } from "@hooks/createQueryHook";
 
-### Adding a New Component
+// ✅ Server: relative imports with .js (no aliases or subpath imports)
+import { asyncHandler } from "../../utils/routerUtils.js";
+```
 
-1. Create in appropriate folder (`components/core/` or `components/custom/`)
-2. Define TypeScript props type
-3. Export via parent `index.ts`
-4. Add Storybook story if reusable
+Client aliases: `@app/*`, `@common/*`, `@content/*` (folder not created yet), `@feature/*`, `@hooks/*`, `@lib/*`, `@providers/*` (→ `src/app/providers`), `@store/*`, `@styles/*`, `@types`.
 
-### Adding a Type
+## Validation Rules
 
-1. Create file in `client/src/types/TypeName.ts`
-2. Export via `types/index.ts` using `export type *`
-3. For Zod schemas, also export the schema value: `export { SchemaName }`
+**Never** trust `JSON.parse(...) as TypeName`. Parse and validate:
 
----
+```typescript
+// ❌ WRONG
+const data = JSON.parse(json) as Page;
 
-## Testing & Quality
+// ✅ CORRECT
+import { PageSchema } from "@site8/shared";
+import * as v from "valibot";
 
-### Available Scripts (Client)
+const result = v.safeParse(PageSchema, JSON.parse(json));
+```
+
+Pattern: define the schema in `shared/src/types/`, export it and derive the type (`v.InferOutput<typeof Schema>`), export both from `shared/src/types/index.ts`.
+
+Note: `v.object` strips unlisted keys. Before passing a schema as a service's `validationSchema`, check it against the real data file — several current shared schemas do not match their files (see `c-json-data`).
+
+## Data Patterns
+
+- **Services**: Extend `BaseDataService<T>` (`server/src/services/BaseDataService.ts`) with `filePath: FilePath.getDataDir("<file>.json")`; get singletons from `server/src/utils/ServiceFactory.ts`.
+- **File access**: `FileService` (`server/src/lib/filesystem/FileService.ts`) guards paths to `server/data`; `FilePath` builds them.
+- **Writes overwrite the whole file with no lock** — avoid concurrent writers to one file; read-modify-write in one service call.
+- **IDs**: `getNextId()` is max + 1; check `listDuplicates()` — some files already contain duplicate IDs.
+- **Pages**: metadata in `pages.json`, bodies in `pages/<id>.txt` via `PageFileService`.
+
+Full reference: the `c-json-data` skill.
+
+## Server Architecture
+
+- **Route registration**: `server/src/lib/RouterRegistry.ts` auto-loads `server/src/app/routes/*Router.js`. Each router file exports `routeConfig = { path, mutations? }` and a router named after the file (`menuRouter` in `menuRouter.ts`). `createSimpleRouter` covers single-GET routers.
+- **Handlers**: in `server/src/feature/<domain>/`, wrapped with `asyncHandler` (`server/src/utils/routerUtils.ts`); shared HTTP helpers and handler factories in `server/src/lib/http/`.
+- **Rate limiting**: `mutationLimiter` is applied to a router when `routeConfig.mutations` is `true`.
+- **Timeouts**: `SERVER_CONFIG.REQUEST_TIMEOUT_MS` per request; `/api/gemini` is exempt.
+- **Security**: No Helmet — headers (HSTS, nosniff, frame-deny, referrer, permissions) set in `server/src/server.ts`; CORS allowlist there too.
+- **Env**: validated with Valibot in `server/src/utils/env.ts`; logging via `Logger` (`server/src/utils/logger.ts`).
+
+## Client Architecture
+
+- **StrictMode**: only in `client/src/main.tsx`
+- **Suspense**: in `client/src/app/app.tsx` for lazy routes; providers in `client/src/app/providers/`
+- **Routes**: `client/src/app/routes/{publicRoutes,authRoutes,protectedContentRoutes}.tsx`, `ProtectedRoute` for auth
+- **Icons**: shared `IconProps` from `client/src/common/icons/types.ts`
+- **Data fetching**: `createQueryHook` / `createParameterizedQueryHook` (`client/src/hooks/createQueryHook.ts`), `apiClient` (`client/src/lib/api/`), endpoints in `ServiceUrl` (`client/src/lib/utils/constants.ts`); QueryClient defaults in `client/src/app/providers/AppProvider.tsx`
+- **Redux**: `createSimpleSlice<T>()` (`client/src/store/sliceFactory.ts`) for simple slices; notifications via `useSnackbar` from `@app/snackbar`
+- **Type exports**: `export type *` in barrels; runtime schemas exported explicitly
+
+## Development Workflow
+
+- **Dev env file**: `server/.env.dev` (not in source control)
+- **No npm workspaces**: packages are independent with `file:../shared`
+- **Installs**: `npm i --legacy-peer-deps` in client/server/shared (eslint-plugin-import vs ESLint 10); the `c-build` skill runs the full sequence
 
 ```bash
-npm run dev          # Start dev server
-npm run build        # Type-check and build
-npm run type-check   # Run TypeScript compiler
-npm run lint         # Run ESLint
-npm run lint:fix     # Fix ESLint issues
-npm test            # Run Jest tests
-npm run knip        # Find unused exports
+# Root
+npm run start:server     # build server + run with server/.env.dev
+npm run start:client     # Vite dev server
+npm run build:shared     # tsc in shared/
+npm run lint             # Biome in client, server, shared
+npm run eslint           # ESLint in client, server, shared
+npm run typecheck        # tsc in client, server, shared
+
+# client/
+npm run dev | build | test | storybook | typecheck | lint | eslint | eslint:root
+# server/
+npm run dev              # tsx src/server.ts
+npm run build | typecheck | lint | eslint
+# shared/
+npm run build | typecheck | lint | eslint
 ```
 
-### Before Committing
+- **After editing shared/**: rebuild shared, then type-check client and server
+- **Before finishing**: `npm run typecheck` and `npx biome check <touched files>` in each touched package
 
-- Run `npm run type-check` - No TypeScript errors
-- Run `npm run lint` - No linting errors
-- Test your changes in browser
-- Remove unused imports and code
+## Key Paths
+
+- `client/src/main.tsx` — entry; `client/src/app/app.tsx` — root component
+- `client/src/app/RouterProvider.tsx` — route tree
+- `client/src/lib/api/` — `apiClient`
+- `client/src/hooks/createQueryHook.ts` — query hook factory
+- `client/src/common/` — shared Material 3 UI components (see `c-material-ui`)
+- `client/src/styles/main.css` — CSS custom properties (tokens)
+- `server/src/server.ts` — middleware stack, CORS, headers, rate limiter
+- `server/src/lib/RouterRegistry.ts` — route auto-registration
+- `server/src/app/routes/` — routers; `server/src/feature/` — handlers and services
+- `server/src/services/BaseDataService.ts` — JSON data service base
+- `server/data/` — JSON data files
+- `shared/src/types/index.ts`, `shared/src/utils/index.ts` — shared barrels
+
+## Guardrails & Protected Files
+
+### Never Introduce
+
+- **Axios** (use `apiClient`)
+- **Zod** (use Valibot)
+- **Font Awesome** (use the icon components in `client/src/common/icons/`)
+- **JSDOM**
+
+### Protected Files
+
+**Never read, modify, or delete any `.env*` files.** If a task needs an environment variable change, describe it and let the user edit the file.
+
+### Cross-Package Changes
+
+- Touch as few packages as possible
+- Rebuild `shared/` before validating `client/` or `server/`
+- Import shared code from `@site8/shared`
+
+## Quick Reference
+
+1. **Check existing code** — reuse components, hooks, services before creating new ones
+2. **Validate early** — Valibot for JSON and input, not type casts
+3. **Rebuild shared first** after shared changes
+4. **Read instructions** — `.github/instructions/` holds the coding standards
+
+## Claude Skills
+
+| Skill                 | Use for                                                    |
+| --------------------- | ---------------------------------------------------------- |
+| `c-build`             | Install/build all packages in order                        |
+| `c-debug`             | Type, lint, build, test and runtime errors                 |
+| `c-new-feature`       | New pages, endpoints or multi-file features                |
+| `c-json-data`         | `server/data` files and data services                      |
+| `c-material-ui`       | Building, restyling or reviewing UI (Material 3)           |
+| `tanstack-query`      | Query hooks, keys, mutations, invalidation                 |
+| `c-modern-react`      | React 19 API adoption                                      |
+| `c-modern-typescript` | Utility types and ES2022–ES2025 built-ins                  |
+| `c-modern-javascript` | ES2026+ features and what is usable                        |
+| `c-modern-css`        | New CSS features                                           |
+| `c-sort`              | perfectionist sort fixes only                              |
+| `c-review-all`        | Recurring whole-repo reviews                               |
+| `c-update-packages`   | Dependency bumps                                           |
+| `karpathy-guidelines` | Surgical, verifiable changes                               |
+| `caveman`             | Terse mode, on request only                                |
+
+Agent: `c-code-reviewer` — read-only code/PR review.
+
+## Model Routing Policy
+
+- **Planning tasks**: use the current session model; no specific planning model is required
+  - Scope: discovery, decomposition, sequencing, and risk checks
+  - Output: concise plan with assumptions, constraints, and acceptance criteria
+
+- **Coding tasks**: use the current session model; no specific coding model is required
+  - Scope: implementation, refactors, debugging, and code-review edits
+  - Output: production-ready changes aligned with repository conventions
+
+- **Handoff rule**
+  - Planning output should be translated into concrete file-level edits
+  - Validate touched files with lint/type-check before finishing
 
 ---
 
-## Key Files Reference
-
-### Configuration
-
-- `client/tsconfig.json` - TypeScript configuration
-- `client/vite.config.mts` - Vite build configuration
-- `client/eslint.config.*.mjs` - ESLint rules (multiple files)
-- `.github/instructions/*.md` - Coding standards
-
-### Entry Points
-
-- `client/src/main.tsx` - React app entry
-- `client/src/app/App.tsx` - Root component
-- `server/src/server.ts` - Express server entry
-
-### Core Providers
-
-- `client/src/providers/AppProvider.tsx` - Error boundary, Query client, Redux
-- `client/src/providers/RouterProvider.tsx` - React Router configuration
-- `client/src/providers/ReduxProvider.tsx` - Redux store provider
-
----
-
-## Notes
-
-- **Icon components** use shared `IconProps` from `components/icons/types.ts`
-- **StrictMode** is only in `main.tsx` - don't wrap again
-- **Suspense boundaries** in `App.tsx` handle lazy loading
-- **Type exports** use `export type *` pattern for consistency
-- **Form hooks** (`useForm`, `useFormArray`) provide form state management
-
----
-
-## Getting Help
-
-1. Check existing components in `components/` for patterns
-2. Review similar features in `features/` for architecture examples
-3. Consult type definitions in `types/` for data structures
-4. Read coding standards in `.github/instructions/`
-5. Search codebase for similar implementations before creating new patterns
-
----
-
-_Last Updated: December 24, 2025_
+_Last Updated: December 22, 2026_

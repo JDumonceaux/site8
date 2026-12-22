@@ -1,319 +1,373 @@
+@layer reset, base;
+
 /* ----------------------------------------------------------------------------
-   CSS Cascade Layers for Better Organization
+   Fonts
+   Variable fonts covering weights 400 to 700, served from public/fonts.
    ---------------------------------------------------------------------------- */
-@layer reset, base, components, utilities;
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Inter";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/fonts/inter-latin.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/fonts/open-sans-latin-ext.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Open Sans";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/fonts/open-sans-latin.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "Roboto Slab";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/fonts/roboto-slab-latin-ext.woff2") format("woff2");
+	unicode-range:
+		U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "Roboto Slab";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/fonts/roboto-slab-latin.woff2") format("woff2");
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Installed fonts scaled to the width of the real ones, so text barely moves when those load. */
+@font-face {
+	font-family: "Inter Fallback";
+	font-weight: 400 500;
+	src: local("Arial"), local("ArialMT");
+	size-adjust: 106%;
+}
+
+@font-face {
+	font-family: "Inter Fallback";
+	font-weight: 600 700;
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	size-adjust: 102%;
+}
+
+@font-face {
+	font-family: "Open Sans Fallback";
+	font-weight: 400 500;
+	src: local("Arial"), local("ArialMT");
+	size-adjust: 104%;
+}
+
+@font-face {
+	font-family: "Open Sans Fallback";
+	font-weight: 600 700;
+	src: local("Arial Bold"), local("Arial-BoldMT");
+	size-adjust: 102%;
+}
+
+@font-face {
+	font-family: "Roboto Slab Fallback";
+	font-weight: 400 500;
+	src: local("Times New Roman"), local("TimesNewRomanPSMT");
+	size-adjust: 115%;
+}
+
+@font-face {
+	font-family: "Roboto Slab Fallback";
+	font-weight: 600 700;
+	src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT");
+	size-adjust: 110%;
+}
 
 /* ----------------------------------------------------------------------------
    Global CSS Variables & Custom Properties
    ---------------------------------------------------------------------------- */
 :root {
-  /* Color Scheme Support */
-  color-scheme: light dark;
+	/* Color Scheme Support */
+	color-scheme: light dark;
 
-  /* Rendering and Font Smoothing */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+	/* Font Smoothing */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 
-  /* Core Colors */
-  --color-error: #ff0000;
-  --color-required: #be3455;
-  --color-white: light-dark(#ffffff, #1f1f29);
-  --color-black: light-dark(#000000, #f5f5fa);
+	/* Layout Offsets */
+	--layout-header-height: max(64px, 4rem);
+	--layout-footer-height: 3.5rem;
+	--layout-fixed-footer-space: 0px;
 
-  /* Input Styles */
-  --input-background-color: #e7e7e7;
-  --input-background-focus-color: #f5f5f5;
-  --input-color: #212121;
-  --input-error-color: var(--color-error);
-  --input-border-radius: 4px;
-  --input-border-color: light-dark(#bebebe, #5a5a5a);
-  --input-border-required-color: var(--color-required);
-  --input-border-focus-color: light-dark(#5d5d5d, #a0a0a0);
-  --input-border-hover-color: light-dark(#7f7f7f, #8a8a8a);
-  --input-label-color: light-dark(#212121, #e0e0e0);
-  --input-placeholder-color: light-dark(#b7b7b7, #6a6a6a);
-  --input-adornment-color: light-dark(#838383, #a0a0a0);
-  --input-helper-font-size: 0.75rem;
-  --input-helper-font-color: light-dark(#5d5d5d, #a0a0a0);
-  --input-helper-error-color: var(--color-error);
-  --input-icon-color: light-dark(#5d5d5d, #a0a0a0);
-  /* Status Colors */
-  --status-info: light-dark(#2196f3, #64b5f6);
-  --status-success: light-dark(#21a67a, #4caf50);
-  --status-warning: light-dark(#ff6f00, #ffa726);
-  --status-error: var(--color-error);
+	/* Layering (z-index) */
+	--z-index-app-header: 100;
 
-  /* Text & Background */
-  --text-primary-color: light-dark(#1f1f1f, #e0e0e0);
-  --text-secondary-color: light-dark(#5d5d5d, #a0a0a0);
-  --text-tertiary-color: light-dark(#838383, #888888);
-  --text-primary-muted-color: light-dark(#5d5d5d, #a0a0a0);
-  --text-inverted-color: light-dark(#ffffff, #1f1f29);
-  --page-background-color: light-dark(#f5f5f5, #1a1a1a);
-  --surface-background-color: light-dark(#ffffff, #2a2a2a);
-  --surface-elevated-color: light-dark(#fafafa, #2f2f2f);
+	/* Material shape; legacy names remain aliases for existing consumers. */
+	--md-sys-shape-corner-extra-small: 4px;
+	--md-sys-shape-corner-small: 8px;
+	--md-sys-shape-corner-medium: 12px;
+	--md-sys-shape-corner-large: 16px;
+	--md-sys-shape-corner-extra-large: 28px;
+	--md-sys-shape-corner-full: 9999px;
+	--border-radius-sm: var(--md-sys-shape-corner-extra-small);
+	--border-radius-md: var(--md-sys-shape-corner-extra-small);
+	--border-radius-circle: var(--md-sys-shape-corner-full);
+	--border-radius-pill: var(--md-sys-shape-corner-full);
 
-  /* Palette */
-  --palette-text: light-dark(#1f1f29, #e0e0e0);
-  --palette-dark-text: light-dark(#f2f3f4, #2a2a2a);
-  --palette-background: light-dark(#f2f3f4, #1a1a1a);
-  --palette-main-color: #be3455;
-  --palette-error: #751c31;
-  --palette-border: light-dark(#181818, #e0e0e0);
-  --palette-page-title: #be3455;
-  --palette-dark-background: light-dark(#181818, #2a2a2a);
-  --palette-var: #0ab4b4;
-  --palette-samp: #a8a8a8;
-  --palette-kbd: #888888;
-  --palette-code: #a8a8a8;
-  --palette-grey-10: #d8d8d8;
-  --palette-grey-20: #e8e8e8;
-  --palette-grey-100: #585858;
-  --palette-white: #f5f5fa;
-  --palette-black: #1f1f29;
+	/* Design Tokens - Box Shadows */
+	--md-sys-elevation-level-1:
+		0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
+		0 1px 3px 1px
+		color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+	--md-sys-elevation-level-2:
+		0 1px 2px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
+		0 2px 6px 2px
+		color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+	--md-sys-elevation-level-3:
+		0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent),
+		0 4px 8px 3px
+		color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
+	--shadow-elevated: var(--md-sys-elevation-level-3);
+	--shadow-level-2: var(--md-sys-elevation-level-2);
 
-  /* Alpha Colors */
-  --black-a3: rgb(0 0 0 / 0.03);
-  --black-a7: rgb(0 0 0 / 0.07);
+	--md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+	--md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+	/* Sampled mass-1 spring: damping ratio 0.9, stiffness 1400. */
+	--md-sys-motion-easing-shape-spring: linear(
+		0,
+		0.11276,
+		0.32524,
+		0.53297,
+		0.69885,
+		0.81743,
+		0.89588,
+		0.94456,
+		0.973,
+		0.98857,
+		0.99645,
+		1,
+		1.0013,
+		1.00152,
+		1.0013,
+		1.00098,
+		1.00067,
+		1.00043,
+		1.00026,
+		1.00014,
+		1
+	);
+	--md-sys-motion-duration-short-2: 100ms;
+	--md-sys-motion-duration-short-3: 150ms;
+	--md-sys-motion-duration-short-4: 200ms;
+	--md-sys-motion-duration-medium-2: 300ms;
 
-  /* Navbar */
-  --navbar-width: 256px;
-  --navbar-width-min: 80px;
-  --navbar-text: light-dark(#f2f3f4, #f2f3f4);
-  --navbar-background: light-dark(#ffffff, #18283b);
-  --navbar-dark-primary: light-dark(#f5f6fa, #18283b);
-  --navbar-dark-secondary: light-dark(#8392a5, #465262);
-  --navbar-dark-3: light-dark(#5d5d5d, #747e89);
-  --navbar-light-primary: light-dark(#f5f6fa, #2a2a2a);
-  --navbar-light-secondary: light-dark(#8392a5, #a0a0a0);
-  --navbar-hover: light-dark(#f5f5f5, #2a3542);
-  --navbar-active: light-dark(#e8e8e8, #364555);
+	--md-sys-typescale-font: "Inter", "Inter Fallback", sans-serif;
+	--font-family-heading: "Roboto Slab", "Roboto Slab Fallback", serif;
+	--font-family-prose: "Open Sans", "Open Sans Fallback", sans-serif;
+	--md-sys-typescale-headline-small-size: 1.5rem;
+	--md-sys-typescale-headline-small-weight: 400;
+	--md-sys-typescale-headline-small-line-height: 2rem;
+	--md-sys-typescale-headline-small-tracking: 0;
+	--md-sys-typescale-title-small-size: 0.875rem;
+	--md-sys-typescale-title-small-weight: 500;
+	--md-sys-typescale-title-small-line-height: 1.25rem;
+	--md-sys-typescale-title-small-tracking: 0.00625rem;
+	--md-sys-typescale-title-medium-size: 1rem;
+	--md-sys-typescale-title-medium-weight: 500;
+	--md-sys-typescale-title-medium-line-height: 1.5rem;
+	--md-sys-typescale-title-medium-tracking: 0.009375rem;
+	--md-sys-typescale-title-large-size: 1.375rem;
+	--md-sys-typescale-title-large-weight: 400;
+	--md-sys-typescale-title-large-line-height: 1.75rem;
+	--md-sys-typescale-title-large-tracking: 0;
+	--md-sys-typescale-body-large-size: 1rem;
+	--md-sys-typescale-body-large-line-height: 1.5rem;
+	--md-sys-typescale-body-medium-size: 0.875rem;
+	--md-sys-typescale-body-medium-weight: 400;
+	--md-sys-typescale-body-medium-line-height: 1.25rem;
+	--md-sys-typescale-body-medium-tracking: 0.015625rem;
+	--md-sys-typescale-body-small-size: 0.75rem;
+	--md-sys-typescale-body-small-line-height: 1rem;
+	--md-sys-typescale-label-large-size: 0.875rem;
+	--md-sys-typescale-label-large-weight: 500;
+	/* Unitless so enlarged button labels retain their 20:14 line-height ratio. */
+	--md-sys-typescale-label-large-line-height: 1.428571;
+	--md-sys-typescale-label-large-tracking: 0.00625rem;
+	--md-sys-typescale-label-small-size: 0.6875rem;
+	--md-sys-typescale-label-small-weight: 500;
+	--md-sys-typescale-label-small-line-height: 1rem;
+	--md-sys-typescale-label-small-tracking: 0.03125rem;
 
-  /* Layout Offsets */
-  --layout-header-height: 3.5rem;
-  --layout-sticky-top: calc(var(--layout-header-height) + 0.25rem);
+	/* Design Tokens - Typography Scale */
+	--font-size-xs: 0.75rem; /* 12px */
+	--font-size-sm: 0.875rem; /* 14px */
+	--font-size-md: 1rem; /* 16px */
+	--font-size-lg: 1.125rem; /* 18px */
+	--font-size-3xl: 2.25rem; /* 36px */
 
-  /* Tooltip Styles */
-  --tooltip-label-color: light-dark(#0f456e, #64b5f6);
-  --tooltip-background-color: light-dark(#e5e5e5, #2a2a2a);
-  --tooltip-border-color: light-dark(#0f456e, #64b5f6);
-  --tooltip-arrow-color: light-dark(#0f456e, #64b5f6);
+	/* Design Tokens - Font Weights */
+	--font-weight-semibold: 600;
 
-  /* Snackbar */
-  --snackbar-background: light-dark(#465262, #2a3542);
-  --snackbar-color: light-dark(#f2f3f4, #e0e0e0);
+	/* Design Tokens - Focus */
+	--focus-outline-width: 2px;
+	--focus-outline-offset: 2px;
 
-  /* Divider & Separator */
-  --divider-color: light-dark(#e0e0e0, #3a3a3a);
+	/* RootsMagic Database Colors (keys 1–14) */
+	--rm-color-1: #ff0000; /* Red */
+	--rm-color-2: #00ff00; /* Lime */
+	--rm-color-3: #0000ff; /* Blue */
+	--rm-color-4: #ff00ff; /* Fuchsia */
+	--rm-color-5: #ffff00; /* Yellow */
+	--rm-color-6: #00ffff; /* Aqua */
+	--rm-color-7: #c0c0c0; /* Silver */
+	--rm-color-8: #800000; /* Maroon */
+	--rm-color-9: #008000; /* Green */
+	--rm-color-10: #000080; /* Navy */
+	--rm-color-11: #800080; /* Purple */
+	--rm-color-12: #a52a2a; /* Brown */
+	--rm-color-13: #008080; /* Teal */
+	--rm-color-14: #808080; /* Gray */
 
-  /* Link Colors */
-  --link-color: light-dark(#0000ee, #6699ff);
-  --link-hover: light-dark(#0000cc, #5588ee);
+	--left-margin: 1rem;
+	--right-margin: 1rem;
+	--column-gap: 2rem;
+}
 
-  /* Interactive Element Colors */
-  --hover-background: light-dark(#f5f5f5, #2f2f2f);
-  --disabled-background: light-dark(#f5f5f5, #1f1f1f);
-  --disabled-text: light-dark(#b0b0b0, #606060);
-
-  /* Backdrop */
-  --backdrop-color: light-dark(rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.6));
-  /* Design Tokens - Border Radius */
-  --border-radius-sm: 3px;
-  --border-radius-md: 4px;
-  --border-radius-lg: 8px;
-  --border-radius-xl: 18px;
-  --border-radius-circle: 50%;
-  --border-radius-pill: 9999px;
-
-  /* Design Tokens - Box Shadows */
-  --shadow-sm: 0 2px 2px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 2px 8px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 2px 10px rgb(0 0 0 / 0.15);
-  --shadow-elevated: 0 4px 20px rgb(0 0 0 / 0.15);
-
-  /* Design Tokens - Typography Scale */
-  --font-size-xs: 0.75rem; /* 12px */
-  --font-size-sm: 0.875rem; /* 14px */
-  --font-size-base: 1rem; /* 16px */
-  --font-size-lg: 1.125rem; /* 18px */
-  --font-size-xl: 1.25rem; /* 20px */
-
-  /* Design Tokens - Font Weights */
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-
-  /* Design Tokens - Borders */
-  --border-light: light-dark(#e0e0e0, #3a3a3a);
-  --border-medium: light-dark(#bebebe, #5a5a5a);
-  --border-dark: light-dark(#ccc, #666);
-
-  /* Design Tokens - Focus */
-  --focus-outline-color: light-dark(var(--palette-black), var(--palette-white));
-  --focus-outline-width: 2px;
-  --focus-outline-offset: 2px;
-
-  /* Aliases — bridge names used in components to canonical tokens */
-  --focus-ring-color: var(--focus-outline-color);
-  --background-color: var(--page-background-color);
-  --background-secondary: var(--surface-background-color);
-  --surface-hover-color: var(--hover-background);
-  --primary-color: var(--palette-main-color);
-  --status-info-light: color-mix(in srgb, var(--status-info) 15%, transparent);
+/* Pages with a fixed footer reserve this much space for it. */
+:root:has([data-has-footer]) {
+	--layout-fixed-footer-space: calc(var(--layout-footer-height) + 0.5rem);
 }
 
 /* ----------------------------------------------------------------------------
-     CSS @property Declarations for Custom Properties
-     ---------------------------------------------------------------------------- */
+ Anchor Positioning Fallbacks
+ ---------------------------------------------------------------------------- */
+/* Scrolls inside the space available, using the full width, when a menu fits on no side. */
+@position-try --fit-height {
+	position-area: self-block-end span-all;
+	min-height: 12rem;
+	max-height: calc(100% - 8px);
+}
+
+/* Covers the anchor when a panel fits neither above nor below it. */
+@position-try --pin-to-bottom {
+	top: auto;
+	bottom: 0;
+}
+
 @layer base {
-  @property --color-error {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: red;
-  }
-  @property --color-required {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: red;
-  }
-  @property --color-white {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: white;
-  }
-  @property --color-black {
-    syntax: "<color>";
-    inherits: false;
-    initial-value: black;
-  }
-}
+	/* ----------------------------------------------------------------------------
+	 Base Styles
+	 ---------------------------------------------------------------------------- */
+	html,
+	body {
+		font-family: var(--md-sys-typescale-font);
+		font-size: 1rem; /* default browser font size (16px) */
+		margin: 0;
+		padding: 0;
+		color: var(--md-sys-color-on-surface);
+	}
 
-/* ----------------------------------------------------------------------------
-     Base Styles
-     ---------------------------------------------------------------------------- */
-@layer base {
-  html,
-  body {
-    font-family: "Inter", sans-serif;
-    font-size: 1rem; /* default browser font size (16px) */
-    margin: 0;
-    padding: 0;
-  }
+	html {
+		/* Keeps focused and linked elements clear of the sticky app bar. */
+		scroll-padding-top: var(--layout-header-height);
+		scroll-padding-bottom: var(--layout-fixed-footer-space);
+		accent-color: var(--md-sys-color-primary);
+	}
 
-  /* Global Focus Styles */
-  *:focus-visible {
-    outline: var(--focus-outline-width) solid var(--focus-outline-color);
-    outline-offset: var(--focus-outline-offset);
-  }
+	body {
+		background-color: var(--md-sys-color-surface);
+	}
 
-  /* Reset focus for elements that handle it themselves */
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
-    outline: none;
-  }
+	button,
+	input {
+		font: inherit;
+	}
 
-  a:link,
-  a:visited {
-    color: var(--link-color);
-    background-color: transparent;
-    text-decoration: none;
-  }
+	button {
+		font-size: var(--md-sys-typescale-label-large-size);
+		font-weight: var(--md-sys-typescale-label-large-weight);
+		line-height: var(--md-sys-typescale-label-large-line-height);
+		letter-spacing: var(--md-sys-typescale-label-large-tracking);
+	}
 
-  a:hover,
-  a:active {
-    color: var(--link-hover);
-    text-decoration: underline;
-    text-underline-position: under;
-    /* text-underline-offset: 0.2em; */
-  }
+	/* Global Focus Styles */
+	*:focus-visible {
+		outline: var(--focus-outline-width) solid var(--md-sys-color-primary);
+		outline-offset: var(--focus-outline-offset);
+	}
 
-  hr {
-    border: 1px solid light-dark(#585858, #4a4a4a);
-  }
+	/* Reset focus for elements that handle it themselves */
+	input:not([type="checkbox"], [type="radio"]):focus-visible,
+	textarea:focus-visible,
+	select:focus-visible {
+		outline: none;
+	}
 
-  ol,
-  ul {
-    margin-block-start: 1em;
-    margin-block-end: 1em;
-    padding-inline-start: 20px;
-  }
+	a:link,
+	a:visited {
+		color: var(--md-sys-color-primary);
+		background-color: transparent;
+		text-decoration: none;
+	}
 
-  em {
-    font-weight: 700;
-    color: var(--palette-main-color);
-  }
+	a:hover,
+	a:active {
+		color: var(--md-sys-color-secondary);
+		text-decoration: underline;
+		text-underline-position: under;
+	}
 
-  h1 {
-    font-family: "Roboto Slab", serif;
-    font-size: 2rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: light-dark(#000, #e0e0e0);
-    /* Use appropriate properties or vendor prefixes if necessary */
-  }
+	hr {
+		border-top: 1px solid var(--md-sys-color-outline-variant);
+	}
 
-  h2 {
-    font-family: "Roboto Slab", serif;
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin-bottom: 0.5rem;
-    color: light-dark(#585858, #a0a0a0);
-  }
+	ol,
+	ul {
+		margin-block-start: 1em;
+		margin-block-end: 1em;
+		padding-inline-start: 20px;
+	}
 
-  p {
-    font-family: "Open Sans", sans-serif;
-    line-height: 1.3em;
-    margin-bottom: 1rem;
-    color: light-dark(#383838, #b0b0b0);
-  }
+	em {
+		font-weight: 700;
+		color: var(--md-sys-color-primary);
+	}
 
-  img {
-    display: block;
-    max-width: 100%;
-  }
-}
+	h1 {
+		font-family: var(--font-family-heading);
+		font-size: 2rem;
+		font-weight: 700;
+		margin-bottom: 1rem;
+		color: var(--md-sys-color-on-surface);
+		text-wrap: balance;
+	}
 
-/* ----------------------------------------------------------------------------
-     Table Styles
-     ---------------------------------------------------------------------------- */
-@layer components {
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 25px 0;
-    font-size: 0.9em;
-    font-family: sans-serif;
-    min-width: 400px;
-    box-shadow: 0 0 20px rgb(0 0 0 / 0.15);
-  }
-
-  table thead tr {
-    background-color: light-dark(#009879, #00644f);
-    color: #ffffff;
-    text-align: left;
-  }
-
-  table th,
-  table td {
-    padding: 12px 15px;
-  }
-
-  table tbody tr {
-    border-bottom: 1px solid light-dark(#dddddd, #3a3a3a);
-  }
-
-  table tbody tr:nth-of-type(even) {
-    background-color: light-dark(#f3f3f3, #2a2a2a);
-  }
-
-  table tbody tr:last-of-type {
-    border-bottom: 2px solid light-dark(#009879, #00644f);
-  }
-
-  table tbody tr.active-row {
-    font-weight: bold;
-    color: light-dark(#009879, #4caf50);
-  }
+	img {
+		display: block;
+		max-width: 100%;
+	}
 }

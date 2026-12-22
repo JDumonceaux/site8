@@ -1,17 +1,21 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, Response } from "express";
 
-import { Logger } from '../utils/logger.js';
+import { Logger } from "../utils/logger.js";
 
-type ValidationResult = {
-  errorMessage?: string;
-  isValid: boolean;
+type ParamValidationResult = {
+	errorMessage?: string;
+	isValid: boolean;
 };
 
-type ValidatorConfig = {
-  /** Name of the parameter to validate (from req.params) */
-  paramName: string;
-  /** Custom validation function */
-  validate: (value: string) => ValidationResult;
+type ParamValidatorConfig = {
+	/**
+	Name of the parameter to validate (from req.params)
+	*/
+	paramName: string;
+	/**
+	Custom validation function
+	*/
+	validate: (value: string) => ParamValidationResult;
 };
 
 /**
@@ -34,26 +38,26 @@ type ValidatorConfig = {
  * });
  * ```
  */
-export const createValidator = (config: ValidatorConfig) => {
-  return (req: Request, res: Response, next: NextFunction): void => {
-    const value = req.params[config.paramName] ?? '';
+export const createValidator = (config: ParamValidatorConfig) => {
+	return (req: Request, res: Response, next: NextFunction): void => {
+		const value = req.params[config.paramName] ?? "";
 
-    Logger.debug(
-      `Require ${config.paramName} middleware received value=${value}`,
-    );
+		Logger.debug(
+			`Require ${config.paramName} middleware received value=${value}`,
+		);
 
-    const result = config.validate(value);
+		const result = config.validate(value);
 
-    if (!result.isValid) {
-      Logger.warn(
-        `Validation failed for ${config.paramName}: ${result.errorMessage}`,
-      );
-      res.status(400).json({
-        error: result.errorMessage ?? `${config.paramName} validation failed`,
-      });
-      return;
-    }
+		if (!result.isValid) {
+			Logger.warn(
+				`Validation failed for ${config.paramName}: ${result.errorMessage}`,
+			);
+			res.status(400).json({
+				error: result.errorMessage ?? `${config.paramName} validation failed`,
+			});
+			return;
+		}
 
-    next();
-  };
+		next();
+	};
 };

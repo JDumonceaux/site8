@@ -1,10 +1,24 @@
-import { type JSX, type TextareaHTMLAttributes, useMemo, useRef } from 'react';
-
-import useGetId from '@hooks/useGetId';
-import FieldWrapper, {
-  type FieldWrapperProps,
-} from '../base/field-wrapper/FieldWrapper';
-import styled from 'styled-components';
+import useGetId from "@hooks/useGetId";
+import {
+	type ChangeEvent,
+	type JSX,
+	type TextareaHTMLAttributes,
+	useCallback,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
+import styled, { css } from "styled-components";
+import ClearAdornment from "../base/adornments/ClearAdornment";
+import { createValueChangeEvent } from "../base/createValueChangeEvent";
+import type { FieldWrapperProps as FieldWrapperProperties } from "../base/field-wrapper/FieldWrapper";
+import TextFieldWrapper, {
+	type TextFieldVariant,
+} from "../base/field-wrapper/TextFieldWrapper";
+import {
+	getFieldFeedback,
+	withRequiredHint,
+} from "../base/footer-row/fieldFeedback";
 
 // Most attributes have an effect on only
 // a specific subset of input types. In addition, the way some
@@ -15,83 +29,230 @@ import styled from 'styled-components';
 //
 // ACCESSIBILITY: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-readonly
 
-type TextAreaRootProps = Omit<
-  TextareaHTMLAttributes<HTMLTextAreaElement>,
-  'name' | 'ref' | 'rows'
+type TextAreaRootProperties = Omit<
+	TextareaHTMLAttributes<HTMLTextAreaElement>,
+	"name" | "ref" | "rows"
 >;
 
-type TextAreaAddProps = {
-  readonly ref?: React.RefObject<HTMLTextAreaElement>;
-  readonly rows: number;
+type TextAreaAddProperties = {
+	readonly fillAvailableHeight?: boolean;
+	readonly isClearable?: boolean;
+	readonly ref?: React.RefObject<HTMLTextAreaElement>;
+	readonly rows: number;
+	readonly variant?: TextFieldVariant;
 };
 
-type TextAreaProps = TextAreaRootProps & TextAreaAddProps & FieldWrapperProps;
+type TextAreaProperties = TextAreaRootProperties &
+	TextAreaAddProperties &
+	FieldWrapperProperties;
 
 /**
  * A textarea with integrated label, error display, and adornments.
  */
-export const TextArea = ({
-  id,
-  isRequired: propertyIsRequired,
-  label,
-  labelProps,
-  onChange,
-  ref,
-  required,
-  rows,
-  // All remaining props
-  ...restProps
-}: TextAreaProps): JSX.Element | null => {
-  const currentId = useGetId(id);
-  const tempRef = useRef<HTMLTextAreaElement>(null);
-  const localRef = ref ?? tempRef;
+const TextArea = ({
+	compact,
+	endAdornment,
+	endAdornmentProps,
+	errors,
+	fillAvailableHeight = false,
+	footerEndAdornment,
+	id,
+	isClearable = false,
+	isRequired: propertyIsRequired,
+	isShowCounter,
+	label,
+	labelProps,
+	maxLength,
+	messageAdornment,
+	messages,
+	onChange,
+	ref,
+	required,
+	rows,
+	secondaryLabel,
+	startAdornment,
+	startAdornmentProps,
+	variant = "outlined",
+	// All remaining props
+	...restProperties
+}: TextAreaProperties): JSX.Element | null => {
+	const currentId = useGetId(id);
+	const temporaryRef = useRef<HTMLTextAreaElement>(null);
+	const localRef = ref ?? temporaryRef;
+	const [uncontrolledInputValue, setUncontrolledInputValue] = useState(
+		String(restProperties.defaultValue ?? ""),
+	);
+	const isControlled = restProperties.value !== undefined;
+	const textAreaValue = String(
+		isControlled ? (restProperties.value ?? "") : uncontrolledInputValue,
+	);
+	const hasValue = textAreaValue.length > 0;
+	if (isControlled && uncontrolledInputValue !== textAreaValue) {
+		setUncontrolledInputValue(textAreaValue);
+	}
 
-  // Use explicitly passed isRequired, fall back to required HTML attribute
-  const isRequired = propertyIsRequired ?? required;
+	// Use explicitly passed isRequired, fall back to required HTML attribute
+	const isRequired = propertyIsRequired === true || required === true;
+	const fieldMessages = withRequiredHint(messages, isRequired);
+	const feedback = getFieldFeedback(
+		{ compact, errors, isShowCounter, messages: fieldMessages },
+		currentId,
+		restProperties["aria-describedby"],
+	);
+	const handleChange = useCallback(
+		(event: ChangeEvent<HTMLTextAreaElement>): void => {
+			if (!isControlled) {
+				setUncontrolledInputValue(event.target.value);
+			}
 
-  const resolvedLabelProps = useMemo(
-    () => ({
-      ...labelProps,
-      htmlFor: currentId,
-      id: `${currentId}-label`,
-    }),
-    [currentId, labelProps],
-  );
+			onChange?.(event);
+		},
+		[isControlled, onChange],
+	);
 
-  return (
-    <FieldWrapper
-      label={label}
-      labelProps={resolvedLabelProps}
-      {...(isRequired !== undefined && { isRequired })}
-      {...restProps}
-    >
-      <StyledTextArea
-        id={currentId}
-        name={currentId}
-        onChange={onChange}
-        ref={localRef}
-        rows={rows}
-        {...restProps}
-      />
-    </FieldWrapper>
-  );
+	const handleClear = useCallback((): void => {
+		if (!isControlled && localRef.current) {
+			localRef.current.value = "";
+		}
+
+		if (!isControlled) {
+			setUncontrolledInputValue("");
+		}
+
+		onChange?.(createValueChangeEvent<HTMLTextAreaElement>(""));
+		localRef.current?.focus();
+	}, [isControlled, localRef, onChange]);
+
+	const resolvedLabelProperties = useMemo(
+		() => ({
+			...labelProps,
+			endAdornment:
+				isClearable &&
+				hasValue &&
+				!restProperties.disabled &&
+				!restProperties.readOnly ? (
+					<>
+						<ClearAdornment onClick={handleClear} />
+						{labelProps?.endAdornment}
+					</>
+				) : (
+					labelProps?.endAdornment
+				),
+			htmlFor: currentId,
+			id: `${currentId}-label`,
+		}),
+		[
+			currentId,
+			handleClear,
+			hasValue,
+			isClearable,
+			labelProps,
+			restProperties.disabled,
+			restProperties.readOnly,
+		],
+	);
+
+	return (
+		<TextFieldWrapper
+			counterId={feedback.counterId}
+			disabled={restProperties.disabled}
+			endAdornment={endAdornment}
+			endAdornmentProps={endAdornmentProps}
+			errors={errors}
+			fieldLength={textAreaValue.length}
+			fillAvailableHeight={fillAvailableHeight}
+			footerEndAdornment={footerEndAdornment}
+			isRequired={isRequired}
+			isShowCounter={isShowCounter}
+			label={label}
+			labelProps={resolvedLabelProperties}
+			maxLength={maxLength}
+			messageAdornment={messageAdornment}
+			messageId={feedback.messageId}
+			messages={fieldMessages}
+			secondaryLabel={[
+				secondaryLabel,
+				restProperties.readOnly ? "(Read only)" : undefined,
+			]
+				.filter(Boolean)
+				.join(" ")}
+			startAdornment={startAdornment}
+			startAdornmentProps={startAdornmentProps}
+			{...(compact !== undefined && { compact })}
+			{...restProperties}
+			hasPlaceholder={Boolean(restProperties.placeholder)}
+			variant={variant}
+		>
+			<StyledTextArea
+				$fillAvailableHeight={fillAvailableHeight}
+				$rows={rows}
+				$variant={variant}
+				id={currentId}
+				name={currentId}
+				onChange={handleChange}
+				ref={localRef}
+				rows={rows}
+				{...restProperties}
+				aria-describedby={feedback.describedBy}
+				aria-invalid={feedback.hasError || restProperties["aria-invalid"]}
+				maxLength={maxLength}
+				required={isRequired}
+			/>
+		</TextFieldWrapper>
+	);
 };
 export default TextArea;
 
-const StyledTextArea = styled.textarea`
-  color: var(--input-color);
-  font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  background-color: var(--input-background-color);
-  letter-spacing: 0.5px;
-  line-height: 20px;
-  padding: 6px;
-  border: 1px solid var(--input-border-color, #ccc);
-  border-radius: var(--border-radius-md);
+const autoGrowStyles = css<{
+	readonly $rows: number;
+	readonly $variant: TextFieldVariant;
+}>`
+  @supports (field-sizing: content) {
+    --text-area-min-height: calc(
+      ${({ $rows }) => $rows} * 1lh + ${({ $variant }) => ($variant === "filled" ? "2.75rem" : "2rem")}
+    );
+    min-height: var(--text-area-min-height);
+    max-height: max(var(--text-area-min-height), 60dvh);
+    field-sizing: content;
+  }
+`;
+
+const StyledTextArea = styled.textarea<{
+	readonly $fillAvailableHeight: boolean;
+	readonly $rows: number;
+	readonly $variant: TextFieldVariant;
+}>`
+  box-sizing: border-box;
+  color: var(--md-sys-color-on-surface);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  background-color: transparent;
+  letter-spacing: 0.03125rem;
+  line-height: 1.5rem;
+  padding: 1rem;
+  border: none;
+  border-radius: 0;
   width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: ${({ $fillAvailableHeight }) =>
+		$fillAvailableHeight ? "100%" : "auto"};
+  min-height: 3.5rem;
+  resize: vertical;
+
+  ${({ $fillAvailableHeight }) => !$fillAvailableHeight && autoGrowStyles}
+
+  &::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+  }
 
   &:focus,
   &:focus-visible {
     outline: none;
+  }
+
+  &:disabled {
+    color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    cursor: not-allowed;
   }
 `;

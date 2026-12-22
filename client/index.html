@@ -25,9 +25,16 @@
       name="author"
       content="J Dumonceaux"
     />
+    <!-- Match --md-sys-color-surface in src/styles/theme.css -->
     <meta
       name="theme-color"
-      content="#000000"
+      content="#f5fbf6"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0f1512"
+      media="(prefers-color-scheme: dark)"
     />
 
     <!-- Canonical URL -->
@@ -43,25 +50,26 @@
       type="image/x-icon"
     />
 
-    <!-- 
-      Note: Stylesheets and preconnects are managed by React 19's preinit/preconnect APIs
-      in usePreloadResources hook for better control and precedence management.
-      Keeping Google Fonts link here as fallback, but React will deduplicate it.
-    -->
     <link
       rel="stylesheet"
       href="/src/styles/reset.css"
     />
     <link
       rel="stylesheet"
+      href="/src/styles/theme.css"
+    />
+    <link
+      rel="stylesheet"
       href="/src/styles/main.css"
     />
 
-    <!-- Google Fonts Stylesheet -->
+    <!-- The body font. main.css declares it; this starts the download sooner. -->
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter&family=Open+Sans&family=Roboto+Slab&family=Shadows+Into+Light&display=swap"
-      crossorigin="anonymous"
+      rel="preload"
+      href="/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
   </head>
   <body>

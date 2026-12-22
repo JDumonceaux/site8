@@ -3,10 +3,10 @@
  * Shared between client and server.
  */
 export type ImageItem = {
-  readonly currentFolder: string;
-  readonly description?: string;
-  readonly isMatched: boolean;
-  readonly seq: number;
-  readonly src: string;
-  readonly title: string;
+	readonly currentFolder: string;
+	readonly description?: string;
+	readonly isMatched: boolean;
+	readonly seq: number;
+	readonly src: string;
+	readonly title: string;
 };

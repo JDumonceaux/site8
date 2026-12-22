@@ -4,112 +4,193 @@ applyTo: "**"
 
 # Instructions for Copilot
 
-This monorepo contains three packages: `client/` (Vite + React 19), `server/` (Express + TypeScript), and `shared/` (types/utilities consumed by both). Make minimal, focused edits that preserve existing patterns.
-
-## Protected Files
-
-**Never modify, overwrite, or delete any `.env*` files** (e.g. `server/.env.dev`, `server/.env.production`, `client/.env*`). These files contain secrets and environment-specific configuration. If env changes are needed, describe what to add and let the user edit them manually.
+**site8** is a personal website (ReactTotal.io) — a hand-rolled monorepo with three packages: `client/` (React SPA), `server/` (Express REST API over JSON data files), and `shared/` (compiled types, Valibot schemas and utilities). Prioritize minimal, focused edits that preserve existing patterns.
 
 ## Tech Stack Guardrails
 
-- **Do NOT introduce Zod, Axios, or Font Awesome** — they are banned unless user explicitly requests them.
-- Validation: use **Valibot** (already present in both client and server).
-- HTTP client: use `client/src/lib/api/` (fetch-based `apiClient` with `.get()/.post()/.patch()` etc.) + React Query.
-- Icons: use existing components under `client/src/components/icons/`.
+- **Do not introduce** Zod, Axios, or Font Awesome unless explicitly requested.
+- **Validation**: use Valibot (schemas in `shared/src/types/`, env checks in `server/src/utils/env.ts` and `client/src/lib/env.ts`).
+- **HTTP client**: use the fetch-based `apiClient` in `client/src/lib/api/` with React Query v5.
+- **UI**: Radix UI primitives styled with styled-components 6; reuse the components in `client/src/common/`.
+- **Icons**: use existing icon components under `client/src/common/icons/`.
+- **Tests**: never use jsdom.
 
-## Developer Commands
+## File Naming
 
-| Task                     | Command                                                               |
-| ------------------------ | --------------------------------------------------------------------- |
-| Frontend dev             | `cd client && npm run dev`                                            |
-| Frontend build           | `cd client && npm run build` (runs `tsc` then `vite build`)           |
-| Frontend type-check only | `cd client && npm run type-check`                                     |
-| Frontend tests           | `cd client && npm run test`                                           |
-| Frontend Storybook       | `cd client && npm run storybook`                                      |
-| Server build + start     | `cd server && npm run build && npm start` (loads `.env.dev`)          |
-| Server debug             | `cd server && npm run debug`                                          |
-| Lint / format            | `npm run lint` / `npm run format` (run from the package you modified) |
-| Rebuild shared           | `cd shared && npm run build`                                          |
+Follow each package's ESLint `check-file` config and the files around you.
+Client components use PascalCase (`TravelPage.tsx`); hooks and most client `.ts` modules use camelCase (`useTravel.ts`).
+Server filenames use PascalCase for classes and services (`TravelService.ts`) and
+camelCase for function files (`getItems.ts`); routers end in `Router.ts`.
+Shared filenames use PascalCase in `src/types/` and camelCase in `src/utils/`. Preserve `.test`, `.spec`, `.stories`, `.styles`, and `.d` suffixes.
+Folders are kebab-case in `client/` and `shared/`, camelCase under `server/src/`.
+Do not infer filename casing from URL casing or impose kebab-case on source files.
+A passing Biome check does not verify ESLint filename conventions.
+
+## Protected Files
+
+**Never read, modify, or delete any `.env*` files** (`.env`, `.env.dev`, `.env.production`, `client/.env*`, etc.). These files may contain secrets. If a task requires environment variable changes, describe what variable needs to be added/changed and let the user edit the file manually.
 
 ## Architecture
 
-**Client** (`client/src/`):
+| Package   | Role                       | Key entry point        |
+| --------- | -------------------------- | ---------------------- |
+| `client/` | Vite 8 + React 19 SPA      | `client/src/main.tsx`  |
+| `server/` | Express 5 REST API         | `server/src/server.ts` |
+| `shared/` | Compiled ESM types + utils | `shared/src/index.ts`  |
 
-- `app/` — routing (public, auth, protected content routes), providers, `App.tsx`
-- `features/` — self-contained feature folders (auth, home, images, menu, site, tests, travel, yatch, generic, layouts, file-upload)
-- `components/` — reusable UI components and icons
-- `hooks/` — shared custom hooks
-- `lib/api/` — centralized fetch client (`client.ts`, `request-builder.ts`, `response-parser.ts`, `retry-policy.ts`)
-- `store/` — Redux Toolkit store; two slices: `appSettings` and `snackbar`. **React Query handles server state; Redux only for UI state.**
-- `types/` — client-side types (Auth, AppSettings, FormState, etc.)
+There are **no npm workspaces** — packages are independent, and client and server depend on `@site8/shared` through `file:../shared`. **Rebuild `shared/` before client/server consume new types** (`cd shared && npm run build`).
 
-**Server** (`server/src/`):
+**Data**: there is no database. Content lives in JSON files under `server/data/` (`pages.json`, `places.json`, `tests.json`, `images.json`, ...), read and written by `BaseDataService` subclasses through `FileService`. Images are served from `client/public/images/`. AI features call Google Gemini (`@google/genai`) under `/api/gemini` and `/api/image/identify`.
 
-- `server.ts` — Express entry; mounts all routers; configures helmet, compression, CORS, rate limiting
-- `app/routes/` — small focused routers registered under `/api/*`
-- `features/`, `services/`, `middleware/`, `utils/`
+## Developer Workflows
 
-**Shared** (`shared/src/`):
+### Terminal Execution Rules
 
-- Exported as `@site8/shared` (file:../shared dep). Contains entity types (`Page`, `MenuItem`, `Image`, `Place`, `Test`, etc.), validation schemas, and utility functions.
-- **Always rebuild** after changes: `cd shared && npm run build`, then rebuild consumer packages.
+- Before running any package manager commands, scripts, or tests, you MUST inspect the project's monorepo structure.
+- Always prefix terminal execution strings with `cd <appropriate-subdirectory-path> && ...` to ensure you are operating inside the intended app or package folder. Never assume the shell is already located there.
 
-## Key Conventions
+```bash
+# Root-level convenience scripts
+npm run start:server     # build server + run with server/.env.dev
+npm run start:client     # vite dev server for client
+npm run build:shared     # also build:server, build:client
+npm run lint             # Biome in client, server and shared
+npm run eslint           # ESLint in client, server and shared
+npm run typecheck        # tsc --noEmit in client, server and shared
 
-**Path aliases (client only — server uses `@/*` alias and `#`-prefixed subpath imports):**
+# Per-package (run inside each folder)
+# client/
+npm run dev              # Vite dev server
+npm run build            # typecheck + vite build
+npm run test             # Vitest
+npm run storybook        # Storybook on port 6006
+npm run typecheck        # tsc --noEmit only
 
-- `@app/*`, `@common/*`, `@feature/*`, `@hooks/*`, `@lib/*`, `@providers/*`, `@store/*`, `@types`
-- Server new code: prefer `#utils/logger.js`, `#features/...`, `#services/...` over `@/utils/...` (subpath imports via `package.json` `imports` field)
+# server/
+npm run dev              # tsx --env-file=.env.dev src/server.ts (no build step; restart to pick up changes)
+npm run build            # tsc into dist/
+npm run start            # build + node dist/server.js with .env.dev
+npm run typecheck        # tsc --noEmit
 
-**TypeScript:** All packages use `strict: true` and `erasableSyntaxOnly: true` (zero tolerance for non-erasable syntax — no enums, no namespaces, no parameter properties). Client targets ES2024 lib (`["DOM", "DOM.Iterable", "ES2024"]`), server targets ESNext/NodeNext, shared targets ES2024/NodeNext — all with `verbatimModuleSyntax: true`. Note: TypeScript 6.0.2 ships with ES2024 as the highest available lib; ES2025 lib files do not exist yet.
+# shared/
+npm run build            # tsc — rebuild before client/server consume new types
+```
 
-**Modern idioms (preferred over legacy equivalents):**
+**Linting: Biome runs on everything, ESLint on the files you change.**
 
-- `[...iterator]` over `Array.from(iterator)` — use spread for any iterable
-- `[...arr].toSorted(fn)` over `arr.sort(fn)` — immutable sort (ES2023, available in ES2024 lib)
-- `Map.getOrInsert` / `Map.getOrInsertComputed` — NOT yet available in TypeScript 6.0.2 lib; use `get ?? []; push; set` pattern instead
-- `RegExp.escape(userInput)` — NOT yet available in TypeScript 6.0.2 lib; use `str.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`)` instead
+- `npm run lint` / `npm run lint:fix` in `client/`, `server/` and `shared/` run **Biome** (`biome check .`); `npm run format` runs `biome format --write .`. For one file, use `npx biome check --write <file>`.
+- **ESLint** (per-package `eslint.config.*.mjs`) covers rules Biome does not, such as filename casing, complexity, `perfectionist` sorting, React Compiler and type aliases over interfaces. Before finishing, run `npx eslint <files you changed>` inside the package and fix any errors you introduced. Do not expect `npm run eslint` to pass for a whole package, and do not fix unrelated errors unasked. Sort-only findings: use the `c-sort` skill.
+- `npm run eslint:root` checks the config files at the package root. The editor's ESLint extension is turned off in this workspace.
 
-**Valibot schemas:** Shared types in `shared/src/types/` now co-locate Valibot schemas alongside types. Use `v.safeParse(Schema, JSON.parse(data))` instead of `JSON.parse(data) as Type`. When calling `FileService.readFile`, pass the schema argument for runtime-validated reads.
+If the Biome extension reports **"Unable to find the Biome binary"**, run `npm install` at the repository root to restore `node_modules/.bin/biome`.
 
-**Authentication:** AWS Amplify (`@aws-amplify/ui-react`). Toggled by `VITE_USE_AUTH` / `USE_AUTH` env var validated via Valibot. Auth is client-side only (route guards via `ProtectedRoute`); server routes have no centralized auth middleware currently.
+Dev env file for server: `server/.env.dev` (not in source control). Only `GEMINI_API_KEY` is required; `BASE_URL`, `PORT`, `NODE_ENV` and `GEMINI_MODEL` have defaults — see `server/src/utils/env.ts`.
 
-**Server rate limiting:** Read routes use standard limiter; mutation routes (POST/PUT/PATCH/DELETE) use stricter `mutationLimiter`. The Gemini route (`/api/gemini`) has a 30+ second timeout override. Respect these when adding endpoints.
+### Lint Loop-Breaker and Bulk-Change Policy (Always-On)
 
-**Error handling:** `client/src/main.tsx` wraps `createRoot` with `logError` callbacks — preserve this pattern.
+- If the same `file + rule` lint failure appears twice in one session, stop direct code edits and switch to diagnose mode.
+- In diagnose mode, provide:
+  1. Root-cause hypothesis
+  2. Whether a rule/config conflict is likely
+  3. An explicit decision question before further edits
+- For broad requests like "fix all files" or "apply to all", always use staged batches (3-5 files per batch), run lint after each batch, and stop if new failures appear.
+- For large lint/error pastes, request targeted input (`file path`, `rule id`, and 5-15 relevant lines). If a large log is already provided, summarize it first and confirm the subset to fix before editing.
+- Lint exceptions and rule conflicts: follow `.github/instructions/lint-policy.instructions.md`. Both need the user's decision.
+- If the same file is targeted 3+ times in one session, run a focused root-cause pass for that file before additional style/refactor edits.
 
-**Feature structure:** Each feature is self-contained: `FeaturePage.tsx`, custom hooks, `types.ts`. Follow this pattern when adding features.
+## Server Patterns
 
-**ESLint:** Client uses 14+ ESLint plugins in separate config files (`eslint.config.*.mjs`). Run `npm run lint:fix` to auto-fix where possible.
+**Routing**: thin routers in `server/src/app/routes/` → feature handlers and services in `server/src/feature/<domain>/`. Routers are **auto-registered** by `server/src/lib/RouterRegistry.ts`. Add a new route by:
 
-## Files to Read Before Changing Code
+1. Create `server/src/app/routes/<name>Router.ts`, export `<name>Router`, and export `routeConfig = { path: "/api/<name>", mutations: true } as const` (`mutations` only if it writes).
+2. Wrap each handler in `asyncHandler` from `server/src/utils/routerUtils.ts`.
+3. Add handler functions under `server/src/feature/<name>/`, using the factories in `server/src/lib/http/` where they fit.
 
-- Server entry: `server/src/server.ts`
-- Frontend entry: `client/src/main.tsx`
-- Shared exports: `shared/src/index.ts`
-- Client tsconfig (aliases): `client/tsconfig.json`
+Do not edit `server.ts` to register routes.
 
-## Common Tasks
+**Data**: services extend `BaseDataService<T>` with `FilePath.getDataDir("<file>.json")` and are created only through `server/src/utils/ServiceFactory.ts`. Responses go through `server/src/lib/http/ResponseHelper.ts` (`ok`, `created`, `badRequest`, `notFound`, `internalError`, ...).
 
-**Add a server route (read):**
+**Security**: The server does **not** use Helmet — security headers (HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy) are set manually in `server.ts`. Do not add Helmet. `mutationLimiter` rate-limits routers whose `routeConfig` sets `mutations: true`; `geminiRouter.ts` adds its own stricter limiter.
 
-1. Create `server/src/app/routes/myRoute.ts`, export `Router`
-2. Register in `server/src/server.ts`: `app.use('/api/my', myRouter)`
+**Timeouts**: 2 s per request by default; `/api/gemini` is exempt. For one long-running handler, call `req.setTimeout(ms)` and `res.setTimeout(ms)` inside it (see `feature/image/identifyItem.ts`).
 
-**Add a server route (mutation):**
+**TypeScript (server)**: `moduleResolution: NodeNext` + `verbatimModuleSyntax: true` — **all local imports must include the `.js` extension** even when the source file is `.ts`.
 
-- Same as above but: `app.use('/api/my', mutationLimiter, myRouter)`
+```ts
+import { something } from "./myModule.js"; // correct
+import { something } from "./myModule"; // wrong — will fail
+```
 
-**Add a shared type:**
+Use relative imports; the server has no path aliases or subpath imports.
 
-1. Add schema + type to the appropriate file in `shared/src/types/` (use Valibot `v.object()` to define schema, derive type with `v.InferOutput<typeof Schema>`)
-2. Export schema and type from `shared/src/types/index.ts`
-3. `cd shared && npm run build`
-4. Update imports in client/server and run their builds
+## Client Patterns
 
-**Add a client feature:**
+**Routing**: React Router 7 (`createBrowserRouter` in `client/src/app/RouterProvider.tsx`), imported from `react-router-dom`. Pages are **lazy-loaded** via `React.lazy` in `client/src/app/routes/` (`publicRoutes.tsx`, `authRoutes.tsx`, `protectedContentRoutes.tsx`).
 
-- Create `client/src/features/my-feature/` with `MyFeaturePage.tsx`, hook(s), and `types.ts`
-- Register route in `client/src/app/routes/`
+**Data fetching**: React Query v5 via the `createQueryHook<TData>()` factory in `client/src/hooks/createQueryHook.ts`. Use this factory for new GET endpoints — it standardizes the hook shape. Endpoints live in `ServiceUrl` in `client/src/lib/utils/constants.ts`.
 
-Ask the user before making breaking changes to cross-package types or altering existing API route behavior.
+**State**: Redux Toolkit with typed hooks (`useAppDispatch`, `useAppSelector`) from `client/src/store/store.ts`, for UI state only (`appSettings`, `snackbar`). Use `createSimpleSlice<T>()` from `sliceFactory.ts` for simple `data: T` slices. Global notifications: `useSnackbar` from `@app/snackbar/useSnackbar`.
+
+**Auth**: AWS Amplify, switched on by `VITE_USE_AUTH`. Route guarding is client-side only, through `ProtectedRoute`.
+
+**TypeScript (client)**: `moduleResolution: Bundler`, `noEmit: true`, `verbatimModuleSyntax: true` — use `import type` for type-only imports.
+
+**Path aliases** (resolved from `client/src`):
+
+| Alias          | Resolves to                    |
+| -------------- | ------------------------------ |
+| `@app/*`       | `app/*`                        |
+| `@common/*`    | `common/*`                     |
+| `@feature/*`   | `feature/*`                    |
+| `@hooks/*`     | `hooks/*`                      |
+| `@lib/*`       | `lib/*`                        |
+| `@providers/*` | `app/providers/*`              |
+| `@store/*`     | `store/*`                      |
+| `@styles/*`    | `styles/*`                     |
+| `@types`       | `types` (barrel — no wildcard) |
+
+`@content/*` is also declared (as in magic) but points at a folder that does not exist yet.
+
+**Error handling**: `client/src/main.tsx` wires `onCaughtError`, `onRecoverableError`, and `onUncaughtError` to `logError`. Do not replace or remove these hooks when modifying `createRoot`. `StrictMode` lives only in `main.tsx`.
+
+**React 19**: prefer `useActionState`, `useOptimistic`, `startTransition`/`useTransition`, `useDeferredValue`. Page-level components are lazy-loaded and Suspense-compatible. ESLint's React Compiler rule is on.
+
+## Shared Package
+
+- Define a Valibot schema with `v.object()` and derive the type with `v.InferOutput<typeof Schema>`, in `shared/src/types/`. Export both from `shared/src/types/index.ts` (`export type` for types).
+- Add utilities to `shared/src/utils/` and export from `shared/src/utils/index.ts`.
+- Barrel re-exports use `.js` extensions (`./types/index.js`) — required for ESM NodeNext resolution.
+- After any change: `cd shared && npm run build`, then rebuild all consumers.
+
+## Files to Read Before Editing
+
+| File                                         | Why                                                      |
+| -------------------------------------------- | -------------------------------------------------------- |
+| `server/src/server.ts`                       | Middleware stack, security headers, timeout, rate limits |
+| `server/src/lib/RouterRegistry.ts`           | How routers are discovered and mounted                   |
+| `server/src/utils/ServiceFactory.ts`         | Service singletons                                       |
+| `server/src/services/BaseDataService.ts`     | JSON data file read/write, cache, validation             |
+| `client/src/app/RouterProvider.tsx`          | Route tree root; route groups in `app/routes/`           |
+| `client/src/lib/utils/constants.ts`          | `ServiceUrl` and endpoint builders                       |
+| `client/src/hooks/createQueryHook.ts`        | Query hook factory pattern                               |
+| `client/src/app/providers/AppProvider.tsx`   | QueryClient defaults, error boundary, providers          |
+
+## Skills
+
+Project skills live in `.claude/skills/`: `c-build`, `c-debug`, `c-new-feature`, `c-review-all`, `c-sort`, `c-update-packages`, `c-material-ui` (Material 3 UI on Radix + styled-components), `c-json-data` (JSON data store), `c-modern-css`, `c-modern-javascript`, `c-modern-react`, `c-modern-typescript`, `tanstack-query`, `karpathy-guidelines`, and `caveman`. The `c-code-reviewer` agent is in `.claude/agents/`. Copilot skills: `.github/skills/lint-fixes` and `.github/skills/review-guidelines`.
+
+## Testing
+
+- **Never use `jsdom`** in tests or test configuration.
+- **Client**: Vitest (`npm run test` in `client/`) with React Testing Library. Vitest globals are available without explicit imports. Storybook for UI components.
+- **Server and shared**: no test runner is set up yet. Type-check with `npm run typecheck`.
+
+## Cross-Package Changes
+
+When a change touches both `client` and `server`, update shared types first:
+
+1. Edit `shared/src/types/` or `shared/src/utils/`.
+2. Run `cd shared && npm run build`.
+3. Update imports in `client` and/or `server` and run their builds.
+
+Always read the existing route/feature before adding a new one — many domain patterns (handler factories, service layers, query hooks) are already established and should be followed. Ask the user before making breaking changes to cross-package types or altering existing API route behavior.

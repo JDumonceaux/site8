@@ -1,12 +1,11 @@
-import { useState } from 'react';
-
-import type { DragEndEvent } from '@dnd-kit/core';
-import { arrayMove } from '@dnd-kit/sortable';
+import type { DragEndEvent } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
+import { useState } from "react";
 
 type UseTestsDragAndDropResult = {
-  handleDragEnd: (event: DragEndEvent) => void;
-  items: number[];
-  setItems: React.Dispatch<React.SetStateAction<number[]>>;
+	handleDragEnd: (event: DragEndEvent) => void;
+	items: number[];
+	setItems: React.Dispatch<React.SetStateAction<number[]>>;
 };
 
 /**
@@ -14,21 +13,21 @@ type UseTestsDragAndDropResult = {
  * Handles reordering of items based on drag events.
  */
 const useTestsDragAndDrop = (): UseTestsDragAndDropResult => {
-  const [items, setItems] = useState([1, 2, 3]);
+	const [items, setItems] = useState([1, 2, 3]);
 
-  const handleDragEnd = (event: DragEndEvent): void => {
-    const { active, over } = event;
+	const handleDragEnd = (event: DragEndEvent): void => {
+		const { active, over } = event;
 
-    if (active.id !== over?.id) {
-      setItems((itemsList) => {
-        const oldIndex = itemsList.indexOf(active.id as number);
-        const newIndex = itemsList.indexOf(over?.id as number);
-        return arrayMove(itemsList, oldIndex, newIndex);
-      });
-    }
-  };
+		if (active.id !== over?.id) {
+			setItems((itemsList) => {
+				const oldIndex = itemsList.indexOf(active.id as number);
+				const newIndex = itemsList.indexOf(over?.id as number);
+				return arrayMove(itemsList, oldIndex, newIndex);
+			});
+		}
+	};
 
-  return { handleDragEnd, items, setItems };
+	return { handleDragEnd, items, setItems };
 };
 
 export default useTestsDragAndDrop;

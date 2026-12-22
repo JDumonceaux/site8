@@ -27,19 +27,6 @@ export const QueryTimeComputed = {
   STALE_TIME_PREFETCH: 1000 * 60, // 1 minute
 } as const satisfies Record<string, number>;
 
-export type QueryTimeValue = (typeof QueryTime)[keyof typeof QueryTime];
-export type QueryTimeComputedValue =
-  (typeof QueryTimeComputed)[keyof typeof QueryTimeComputed];
-
-/* -------------------------------------------------------------------------- */
-/*                             Request Headers                                */
-/* -------------------------------------------------------------------------- */
-// Moved to @site8/shared
-export { AcceptHeader, PreferHeader } from '@site8/shared';
-export type {
-  AcceptHeader as AcceptHeaderType,
-  PreferHeader as PreferHeaderType,
-} from '@site8/shared';
 
 /* -------------------------------------------------------------------------- */
 /*                          API and Route Constants                           */
@@ -76,7 +63,6 @@ export const ServiceUrl = {
   ENDPOINT_TRAVEL: `${API_ROOT}/travel`,
 } as const satisfies Record<string, string>;
 
-export type ServiceUrlValue = (typeof ServiceUrl)[keyof typeof ServiceUrl];
 
 // Dynamic endpoint helpers
 export const ENDPOINT_TEST = (id: number): string => `${API_ROOT}/tests/${id}`;
@@ -138,4 +124,3 @@ export const USEQUERY_DEFAULT_OPTIONS = {
   staleTime: QueryTimeComputed.STALE_TIME,
 };
 
-export type UseQueryDefaultOptions = typeof USEQUERY_DEFAULT_OPTIONS;

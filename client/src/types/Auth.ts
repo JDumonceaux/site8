@@ -52,7 +52,6 @@ export const ChangePasswordSchema = v.pipe(
 export type ChangePassword = v.InferOutput<typeof ChangePasswordSchema>;
 export type Password = v.InferOutput<typeof password>;
 export type EmailAddress = v.InferOutput<typeof emailAddress>;
-export type DeleteCode = v.InferOutput<typeof deleteCode>;
 export type SignIn = {
   emailAddress: EmailAddress;
   password: Password;

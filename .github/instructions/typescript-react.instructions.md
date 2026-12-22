@@ -2,30 +2,24 @@
 applyTo: "**/*.ts,**/*.tsx"
 ---
 
-# Project coding standards for TypeScript and React
+# TypeScript and React Standards
 
-Apply the [general coding guidelines](./general-coding.instructions.md) to all code.
+These add to `general-coding.instructions.md`, which covers naming, types, imports, and the React version.
 
-## Library Guardrails
+## TypeScript
 
-- Do **not** suggest or introduce **Zod**, **Axios**, or **Font Awesome** unless explicitly requested by the user.
-- Use existing project validation patterns, the fetch-based API client, and existing icon components.
+- Use TypeScript for all new code.
+- Use `import type` for type-only imports (`verbatimModuleSyntax: true` in every package).
+- `erasableSyntaxOnly: true` in every package: no enums, no namespaces, no constructor parameter properties.
+- **Server and shared** (`moduleResolution: NodeNext`): local imports **must** include the `.js` extension, even for `.ts` source files.
+- **Client** (`moduleResolution: Bundler`): extensions are optional; Vite resolves them.
+- Prefer immutable data (`const`, `readonly`) and functional style where it reads well.
+- Do not introduce deprecated APIs, functions, or types. Check the installed library's declarations and use its supported replacement. For React form submissions, use `SubmitEvent<HTMLFormElement>` rather than deprecated `FormEvent`.
 
-## TypeScript Guidelines
+## React
 
-- Use TypeScript for all new code
-- Follow functional programming principles where possible
-- Use types for data structures and type definitions
-- Prefer immutable data (const, readonly)
-- Use optional chaining (?.) and nullish coalescing (??) operators
-
-## React Guidelines
-
-- Target **React 19.24** as the default version for implementation guidance
-- Use functional components with hooks
-- Follow the React hooks rules (no conditional hooks)
-- Use React.FC type for components with children
-- Keep components small and focused
-- Prefer modern React patterns: feature-level `Suspense`, composable custom hooks, and explicit state ownership
-- Prefer React 19 APIs when beneficial: `useActionState`, `useOptimistic`, `startTransition`/`useTransition`, `useDeferredValue`
-- Experimental features (including `use()`) are acceptable when supported by project tooling and when they improve readability or user experience
+- Type props with a `type` alias and annotate the return type (`: JSX.Element`). Do not use `React.FC`; add `readonly children: ReactNode` to the props when a component takes children.
+- Write components as arrow-function expressions (`func-style: expression`).
+- Follow the rules of hooks (no conditional hooks). `eslint-plugin-react-compiler` reports code the React Compiler cannot optimize; fix it rather than suppress it.
+- Keep components small and focused, with explicit state ownership and composable custom hooks.
+- Place `Suspense` at feature level, and keep `StrictMode` only in `client/src/main.tsx`.

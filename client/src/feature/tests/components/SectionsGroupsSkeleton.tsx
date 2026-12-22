@@ -1,62 +1,42 @@
-import type { JSX } from 'react';
+import SkeletonBlock from "@common/fallback/SkeletonBlock";
+import type { JSX } from "react";
+import styled from "styled-components";
 
-import StickyMenuWrapper from '@common/layout/StickyMenuWrapper';
-import styled, { keyframes } from 'styled-components';
+const SECTION_KEYS = ["section-1", "section-2", "section-3"];
+const GROUP_KEYS = ["group-1", "group-2", "group-3", "group-4"];
 
 const SectionsGroupsSkeleton = (): JSX.Element => {
-  return (
-    <Container>
-      <SkeletonTitle />
-      <List>
-        {Array.from({ length: 3 }).map((_section, sectionIndex) => (
-          // eslint-disable-next-line react/no-array-index-key
-          <SectionItem key={sectionIndex}>
-            <SkeletonSectionName />
-            <GroupList>
-              {Array.from({ length: 4 }).map((_group, groupIndex) => (
-                // eslint-disable-next-line react/no-array-index-key
-                <SkeletonGroupItem key={groupIndex}>
-                  <SkeletonGroupName />
-                  <SkeletonItemCount />
-                </SkeletonGroupItem>
-              ))}
-            </GroupList>
-          </SectionItem>
-        ))}
-      </List>
-    </Container>
-  );
+	return (
+		<Container>
+			<SkeletonTitle />
+			<List>
+				{SECTION_KEYS.map((sectionKey) => (
+					<SectionItem key={sectionKey}>
+						<SkeletonSectionName />
+						<GroupList>
+							{GROUP_KEYS.map((groupKey) => (
+								<SkeletonGroupItem key={groupKey}>
+									<SkeletonGroupName />
+									<SkeletonItemCount />
+								</SkeletonGroupItem>
+							))}
+						</GroupList>
+					</SectionItem>
+				))}
+			</List>
+		</Container>
+	);
 };
 
 export default SectionsGroupsSkeleton;
 
-const shimmer = keyframes`
-  0% {
-    background-position: -468px 0;
-  }
-  100% {
-    background-position: 468px 0;
-  }
+const Container = styled.div`
+  padding: 16px;
+  border-radius: var(--md-sys-shape-corner-large);
+  background: var(--md-sys-color-surface-container-low);
 `;
 
-const SkeletonBase = styled.div`
-  background: linear-gradient(
-    to right,
-    var(--hover-background) 8%,
-    var(--border-light) 18%,
-    var(--hover-background) 33%
-  );
-  background-size: 800px 104px;
-  animation: ${shimmer} 1.5s ease-in-out infinite;
-  border-radius: 0.25rem;
-`;
-
-const Container = styled(StickyMenuWrapper)`
-  max-height: calc(100vh - 5rem);
-  overflow-y: auto;
-`;
-
-const SkeletonTitle = styled(SkeletonBase)`
+const SkeletonTitle = styled(SkeletonBlock)`
   height: 1rem;
   width: 8rem;
   margin-bottom: 0.5rem;
@@ -76,7 +56,7 @@ const SectionItem = styled.li`
   }
 `;
 
-const SkeletonSectionName = styled(SkeletonBase)`
+const SkeletonSectionName = styled(SkeletonBlock)`
   height: 0.875rem;
   width: 6rem;
   margin-bottom: 0.25rem;
@@ -96,13 +76,13 @@ const SkeletonGroupItem = styled.li`
   margin: 0.0625rem 0;
 `;
 
-const SkeletonGroupName = styled(SkeletonBase)`
+const SkeletonGroupName = styled(SkeletonBlock)`
   flex: 1;
   height: 0.75rem;
   width: 4rem;
 `;
 
-const SkeletonItemCount = styled(SkeletonBase)`
+const SkeletonItemCount = styled(SkeletonBlock)`
   height: 0.625rem;
   width: 1.5rem;
 `;

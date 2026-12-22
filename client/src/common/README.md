@@ -1,143 +1,95 @@
-# Components Directory Structure
+# Shared components
 
-This directory contains all React components organized by their purpose and reusability level.
+Material 3 components used across the client. Each folder holds one component or a small family, with its tests (`.test.tsx`) and Storybook stories (`.stories.tsx`) beside it.
 
-## Directory Organization
+The components come from the magic project's Material 3 library. site8 has no Storybook config yet, so the stories are kept but do not run.
 
-### `/ui` - UI Primitives
+## Folders
 
-Reusable, presentational components that form the building blocks of the application. These are
-generic components with no business logic or feature-specific dependencies.
+### Actions and navigation
 
-**Contents:**
+| Folder                                               | Contents                                                                                                                               |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `button/`                                            | `Button`, `ButtonGroup`, `FabMenu`, `FloatingActionButton`, `PillButton`, `SplitButton`, and `SubmitButton` for forms that use actions |
+| `button/icon-button/`                                | `IconButton`, the base for icon-only buttons                                                                                           |
+| `button/calendar/`, `favorite/`, `filter/`, `globe/` | Ready-made icon buttons for common actions                                                                                             |
+| `link/`                                              | `LinkButton`, `StyledLink`, `StyledNavLink`, `StyledPlainButton`                                                                       |
+| `text-link/`                                         | `TextLink`, which renders a route link, an external link or a button                                                                   |
+| `menus/`                                             | `Menu` for lists of actions, `PopoverPanel` for custom content                                                                         |
+| `toolbar/`                                           | `Toolbar`, docked or floating                                                                                                          |
+| `appbar/`                                            | The app bar and its navigation menu                                                                                                    |
+| `navigation/`                                        | `NavigationDrawer`, `NavigationRail`                                                                                                   |
 
-- **`button/`** - Button components (Button, IconButton)
-- **`divider/`** - Visual divider component
-- **`icons/`** - SVG icon components
-- **`input/`** - Form input components (text, email, password, select, etc.)
-- **`link/`** - Link and navigation components
-- **`loading/`** - Loading state components
-- **`switch/`** - Toggle switch component
+### Forms
 
-**Exports:** All UI primitives are exported from `ui/index.ts` for convenient importing:
+| Folder         | Contents                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input/`       | `Input` and its types: `Input.Text`, `Input.Select`, `Input.Checkbox`, `Input.Radio`, `Input.TextArea`, `Input.Email`, `Input.Password` and others |
+| `input/base/`  | Labels, wrappers, adornments and feedback shared by the inputs                                                                                     |
+| `date-picker/` | `DatePicker` and `DatePickerAdornment`                                                                                                             |
+| `switch/`      | `Switch`                                                                                                                                           |
 
-```typescript
-import { Input, Button, LoadingWrapper } from '@common/ui';
+### Content and layout
+
+| Folder        | Contents                                                                                                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout/`     | `Layout` (the page shell), `PageHeader`, `PageTitle`, `Main`, `Content`, `Footer`, `StickyMenuWrapper`, and `WithSideMenu`, which puts a subject menu beside the page content                                                   |
+| `typography/` | `SectionHeading` and `Paragraph`, used instead of `h2`–`h6` and `p`                                                                                                                                                             |
+| `table/`      | `Table` with `Table.TH`, `Table.TD`, `Table.SortableHeader` and `Table.SelectableRow`; `scrolledHeaderShadow` for sticky headers; `VirtualTable` for long selectable lists, and `VirtualSpacerRow` for other virtualized tables |
+| `list/`       | `List`, including sortable lists                                                                                                                                                                                                |
+| `card/`       | `Card` and its parts, and `CardAction` for a card that is one action                                                                                                                                                            |
+| `chip/`       | `InputChip` and `ChipSet`                                                                                                                                                                                                       |
+| `badge/`      | `Badge` and `NewBadge`                                                                                                                                                                                                          |
+| `avatar/`     | `Avatar`                                                                                                                                                                                                                        |
+| `icons/`      | All icons (lucide, plus Amazon, Facebook and Google as local SVGs), and the shared `IconProps` type                                                                                                                             |
+| `meta/`       | `Meta`, which sets a page's title and meta tags                                                                                                                                                                                 |
+
+### Dialogs and feedback
+
+| Folder          | Contents                                                                             |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `dialog/`       | `Dialog`, `ConfirmationDialog`, and the `useDialog` and `useDialogFocus` hooks       |
+| `side-sheet/`   | `SideSheet`, modal or standard                                                       |
+| `bottom-sheet/` | `BottomSheet`, modal or standard                                                     |
+| `data-state/`   | `DataState`, which shows loading, error (with retry) and empty states                |
+| `fallback/`     | `Fallback`, the loading placeholder, and `SkeletonBlock` for page-specific skeletons |
+| `messages/`     | `Message` for inline loading, error and no-data text                                 |
+| `snackbar/`     | `Snackbar` and the `useSnackbar` hook that shows notifications                       |
+| `tooltip/`      | `Tooltip`                                                                            |
+
+`MainErrorFallback.tsx` is the app's top-level error screen.
+
+### site8 only
+
+| Folder            | Contents                                                                |
+| ----------------- | ----------------------------------------------------------------------- |
+| `custom/`         | `ImageSelector` (image grid for the images editor) and `PantoneColor`   |
+| `error-boundary/` | `ErrorBoundary` and `FeatureErrorFallback`, for errors inside a feature |
+
+## Importing
+
+Use the `@common` alias and import each component from its own file:
+
+```tsx
+import Button from "@common/button/Button";
+import Input from "@common/input/Input";
+import PageHeader from "@common/layout/PageHeader";
+import { SectionHeading } from "@common/typography/Typography";
 ```
 
-### `/core` - Core Application Components
+Only `badge`, `data-state`, `error-boundary` and `icons` have an `index.ts`. Always import icons from theirs, never from individual files:
 
-Application-specific components that provide core functionality and layout structure. These may have
-business logic and feature dependencies.
-
-**Contents:**
-
-- **`avatar/`** - User avatar component
-- **`dialog/`** - Dialog/modal components and hooks
-- **`fallback/`** - Error fallback components
-- **`footer/`** - Application footer
-- **`header/`** - Application header and navigation
-- **`meta/`** - SEO meta tags component
-- **`page/`** - Page layout components
-- **`MainErrorFallback.tsx`** - Top-level error boundary fallback
-
-### `/custom` - Custom Feature Components
-
-Specialized components for specific features that don't fit into the primitive or core categories.
-
-**Contents:**
-
-- **`image-selector/`** - Image selection component
-- **`pantone-color/`** - Pantone color display component
-
-### `/icon-menu` - Icon Menu Components
-
-Feature-specific menu components using icons.
-
-**Contents:**
-
-- **`IconMenu.tsx`** - Icon-based menu container
-- **`IconMenuItem.tsx`** - Individual menu item component
-
-## Import Guidelines
-
-### Using UI Primitives
-
-UI primitives can be imported from the barrel export:
-
-```typescript
-import { Input, Button, Switch, LoadingWrapper } from '@common/ui';
+```tsx
+import Badge, { NewBadge } from "@common/badge";
+import DataState from "@common/data-state";
+import { CloseIcon, EditIcon } from "@common/icons";
 ```
 
-Or directly:
+## Adding or changing a component
 
-```typescript
-import Input from '@common/ui/input/Input';
-import Button from '@common/ui/button/Button';
-```
-
-### Using Core Components
-
-Core components should be imported directly:
-
-```typescript
-import Meta from '@common/core/meta/Meta';
-import PageTitle from '@common/core/page/PageTitle';
-import Header from '@common/core/header/Header';
-```
-
-### Using Custom Components
-
-Custom components are imported directly:
-
-```typescript
-import ImageSelector from '@common/custom/image-selector/ImageSelector';
-import PantoneColor from '@common/custom/pantone-color/PantoneColor';
-```
-
-## Component Categories
-
-### UI Primitives ✅
-
-- No business logic
-- Highly reusable
-- Generic styling
-- Prop-driven behavior
-- No feature dependencies
-
-### Core Components ⚙️
-
-- Application-specific
-- May contain business logic
-- Layout and structure
-- Can depend on features
-
-### Custom Components 🎨
-
-- Feature-specific
-- Specialized use cases
-- May have complex logic
-- Limited reusability
-
-## Best Practices
-
-1. **Keep primitives generic** - UI primitives should not contain feature-specific logic
-2. **Use composition** - Build complex components from simple primitives
-3. **Follow naming conventions** - Use descriptive, consistent names
-4. **Export properly** - Add new primitives to `ui/index.ts` for convenient access
-5. **Document props** - Use TypeScript for prop types and JSDoc for descriptions
-6. **Test components** - Include unit tests and stories where appropriate
-
-## Path Aliases
-
-Use the `@common` alias for cleaner imports:
-
-```typescript
-// ✅ Good
-import { Input } from '@common/ui';
-import Meta from '@common/core/meta/Meta';
-
-// ❌ Avoid
-import { Input } from '../../components/ui';
-import Meta from '../../../components/core/meta/Meta';
-```
+- Check that nothing here already does the job. Extend an existing component if other callers would benefit.
+- Add a component here only when several features need it. Otherwise keep it in `client/src/feature/<name>/`.
+- Keep it free of feature logic and data fetching.
+- Use a kebab-case folder and a PascalCase `.tsx` file.
+- Style with the `--md-sys-*` tokens from `client/src/styles/`, not literal colors.
+- Add tests and stories that cover variants, disabled and error states, and long text. Title stories `@common/<Name>`, or `@common/input/<Name>` for inputs.

@@ -1,22 +1,13 @@
-import type { TestFile } from '@site8/shared';
-import type { Request, Response } from 'express';
+import type { TestFileItem } from "@site8/shared";
+import type { Request, Response } from "express";
 
 import {
-  badRequest,
-  internalError,
-  ok,
-} from '../../lib/http/ResponseHelper.js';
-import { Logger } from '../../utils/logger.js';
-import { getTestService } from '../../utils/ServiceFactory.js';
-
-type FileTestItem = Omit<TestFile['items'][number], 'groupId'> & {
-  readonly groupId: number;
-};
-
-type AddTestItemRequest = {
-  readonly groupId: number;
-  readonly item: Omit<FileTestItem, 'groupId' | 'id'>;
-};
+	badRequest,
+	internalError,
+	ok,
+} from "../../lib/http/ResponseHelper.js";
+import { Logger } from "../../utils/logger.js";
+import { getTestService } from "../../utils/ServiceFactory.js";
 
 /**
  * Handles POST requests to add a new test item
@@ -25,40 +16,44 @@ type AddTestItemRequest = {
  * @param res - Express response with new item ID or error object
  */
 export const addItem = async (
-  req: Request,
-  res: Response<{ id: number } | { error: string }>,
+	req: Request,
+	res: Response<{ id: number } | { error: string }>,
 ): Promise<void> => {
-  try {
-    Logger.info('Test:addItem: Processing add request');
+	try {
+		Logger.info("Test:addItem: Processing add request");
 
-    const { groupId, item } = req.body as AddTestItemRequest;
+		type AddTestItemRequest = {
+			readonly groupId: number;
+			readonly item: Omit<TestFileItem, "groupId" | "id">;
+		};
+		const { groupId, item } = req.body as AddTestItemRequest;
 
-    if (!groupId || typeof groupId !== 'number') {
-      badRequest(res, 'Invalid request: groupId is required');
-      return;
-    }
+		if (!groupId || typeof groupId !== "number") {
+			badRequest(res, "Invalid request: groupId is required");
+			return;
+		}
 
-    if (!item || typeof item !== 'object') {
-      badRequest(res, 'Invalid request: item data is required');
-      return;
-    }
+		if (!item || typeof item !== "object") {
+			badRequest(res, "Invalid request: item data is required");
+			return;
+		}
 
-    if (!item.name || typeof item.name !== 'string') {
-      badRequest(res, 'Invalid request: item name is required');
-      return;
-    }
+		if (!item.name || typeof item.name !== "string") {
+			badRequest(res, "Invalid request: item name is required");
+			return;
+		}
 
-    const service = getTestService();
-    const newId = await service.addItem(item, groupId);
+		const service = getTestService();
+		const newId = await service.addItem(item, groupId);
 
-    if (newId === null) {
-      badRequest(res, 'Failed to add item');
-      return;
-    }
+		if (newId === null) {
+			badRequest(res, "Failed to add item");
+			return;
+		}
 
-    Logger.info(`Test:addItem: Successfully added item ${newId}`);
-    ok(res, { id: newId }, 'Test: Add Item');
-  } catch (error) {
-    internalError(res, 'Test:addItem', error);
-  }
+		Logger.info(`Test:addItem: Successfully added item ${newId}`);
+		ok(res, { id: newId }, "Test: Add Item");
+	} catch (error) {
+		internalError(res, "Test:addItem", error);
+	}
 };

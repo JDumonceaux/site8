@@ -1,17 +1,22 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 export const StyledForm = styled.form`
-  padding: 20px 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px 0;
 `;
 
 export const StyledBottomMsg = styled.div`
-  padding: 20px 0;
-  display: flex;
-  justify-content: space-between;
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 0 0;
 `;
 
 export const InstDiv = styled.div`
-  padding: 10px 0;
-  font-size: 0.9em;
-  color: var(--text-secondary, #666);
+	padding: 8px 0;
+	color: var(--md-sys-color-on-surface-variant);
+	font-size: var(--md-sys-typescale-body-small-size);
+	line-height: var(--md-sys-typescale-body-small-line-height);
 `;

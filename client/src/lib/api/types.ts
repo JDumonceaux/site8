@@ -46,15 +46,18 @@ export class ApiError extends Error {
   public readonly statusText: string;
   public readonly url: string;
 
-  public constructor(params: {
-    body: unknown;
-    message: string;
-    method: ApiMethod;
-    status: number;
-    statusText: string;
-    url: string;
-  }) {
-    super(params.message);
+  public constructor(
+    params: {
+      body: unknown;
+      message: string;
+      method: ApiMethod;
+      status: number;
+      statusText: string;
+      url: string;
+    },
+    options: ErrorOptions = {},
+  ) {
+    super(params.message, options);
     this.name = 'ApiError';
     this.body = params.body;
     this.method = params.method;

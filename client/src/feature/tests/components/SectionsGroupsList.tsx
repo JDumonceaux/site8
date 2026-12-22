@@ -1,211 +1,236 @@
-import type { JSX } from 'react';
-import { useCallback, useState } from 'react';
-
-import StickyMenuWrapper from '@common/layout/StickyMenuWrapper';
-import type { TestsSection, TestsSectionGroup } from '@site8/shared';
-import styled from 'styled-components';
+import { SectionHeading } from "@common/typography/Typography";
+import { MenuPanel, MenuPanelContent } from "@feature/generic/MenuPanel";
+import type { TestsSection, TestsSectionGroup } from "@site8/shared";
+import type { JSX } from "react";
+import { useCallback, useState } from "react";
+import styled from "styled-components";
 
 type SectionsGroupsListProps = {
-  readonly onMoveItem?: (
-    itemId: number,
-    newGroupId: number,
-    currentGroupId: number,
-  ) => void;
-  readonly sections: readonly TestsSection[];
+	readonly onMoveItem?: (
+		itemId: number,
+		newGroupId: number,
+		currentGroupId: number,
+	) => void;
+	readonly sections: readonly TestsSection[];
 };
 
 const SectionsGroupsList = ({
-  onMoveItem,
-  sections,
+	onMoveItem,
+	sections,
 }: SectionsGroupsListProps): JSX.Element => {
-  const [dragOverGroupId, setDragOverGroupId] = useState<null | number>(null);
+	const [dragOverGroupId, setDragOverGroupId] = useState<null | number>(null);
 
-  const scrollToSection = useCallback((sectionId: number): void => {
-    const sectionElement = document.querySelector<HTMLElement>(
-      `#tests-section-${sectionId}`,
-    );
+	const scrollToSection = useCallback((sectionId: number): void => {
+		const sectionElement = document.querySelector<HTMLElement>(
+			`#tests-section-${sectionId}`,
+		);
 
-    if (sectionElement) {
-      sectionElement.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    }
-  }, []);
+		if (sectionElement) {
+			sectionElement.scrollIntoView({
+				behavior: "smooth",
+				block: "start",
+			});
+		}
+	}, []);
 
-  const handleDragOver = useCallback(
-    (event: React.DragEvent<HTMLLIElement>): void => {
-      event.preventDefault();
-      event.dataTransfer.dropEffect = 'move';
-    },
-    [],
-  );
+	const handleDragOver = useCallback(
+		(event: React.DragEvent<HTMLLIElement>): void => {
+			event.preventDefault();
+			event.dataTransfer.dropEffect = "move";
+		},
+		[],
+	);
 
-  const handleDragLeave = useCallback((): void => {
-    setDragOverGroupId(null);
-  }, []);
+	const handleDragLeave = useCallback((): void => {
+		setDragOverGroupId(null);
+	}, []);
 
-  if (sections.length === 0) {
-    return <OuterContainer>No sections available.</OuterContainer>;
-  }
+	if (sections.length === 0) {
+		return (
+			<MenuPanel aria-label="Sections and groups">
+				<MenuPanelContent>
+					<EmptyMessage>No sections yet.</EmptyMessage>
+				</MenuPanelContent>
+			</MenuPanel>
+		);
+	}
 
-  return (
-    <OuterContainer>
-      <Title>Sections & Groups</Title>
-      <ScrollArea>
-        <List>
-          {sections.map((section) => (
-            <SectionItem key={section.id}>
-              <SectionName>{section.name}</SectionName>
-              {section.groups.length > 0 ? (
-                <GroupList>
-                  {section.groups.map((group: TestsSectionGroup) => {
-                    const handleDragEnter = (
-                      event: React.DragEvent<HTMLLIElement>,
-                    ): void => {
-                      event.preventDefault();
-                      setDragOverGroupId(group.id);
-                    };
+	return (
+		<MenuPanel aria-labelledby="tests-sections-title">
+			<MenuPanelContent>
+				<Title id="tests-sections-title">Sections and groups</Title>
+				<List>
+					{sections.map((section) => (
+						<SectionItem key={section.id}>
+							<SectionName>{section.name}</SectionName>
+							{section.groups.length > 0 ? (
+								<GroupList>
+									{section.groups.map((group: TestsSectionGroup) => {
+										const handleDragEnter = (
+											event: React.DragEvent<HTMLLIElement>,
+										): void => {
+											event.preventDefault();
+											setDragOverGroupId(group.id);
+										};
 
-                    const handleDrop = (
-                      event: React.DragEvent<HTMLLIElement>,
-                    ): void => {
-                      event.preventDefault();
-                      setDragOverGroupId(null);
+										const handleDrop = (
+											event: React.DragEvent<HTMLLIElement>,
+										): void => {
+											event.preventDefault();
+											setDragOverGroupId(null);
 
-                      try {
-                        const data = JSON.parse(
-                          event.dataTransfer.getData('application/json'),
-                        ) as { currentGroupId: number; itemId: number };
-                        if (
-                          data.itemId &&
-                          data.currentGroupId !== group.id &&
-                          onMoveItem
-                        ) {
-                          onMoveItem(
-                            data.itemId,
-                            group.id,
-                            data.currentGroupId,
-                          );
-                        }
-                      } catch {
-                        // Invalid drag data
-                      }
-                    };
+											try {
+												const data = JSON.parse(
+													event.dataTransfer.getData("application/json"),
+												) as { currentGroupId: number; itemId: number };
+												if (
+													data.itemId &&
+													data.currentGroupId !== group.id &&
+													onMoveItem
+												) {
+													onMoveItem(
+														data.itemId,
+														group.id,
+														data.currentGroupId,
+													);
+												}
+											} catch {
+												// Invalid drag data
+											}
+										};
 
-                    return (
-                      <GroupItem
-                        $isDropTarget={dragOverGroupId === group.id}
-                        key={group.id}
-                        onClick={() => {
-                          scrollToSection(section.id);
-                        }}
-                        onDragEnter={handleDragEnter}
-                        onDragLeave={handleDragLeave}
-                        onDragOver={handleDragOver}
-                        onDrop={handleDrop}
-                      >
-                        <GroupName>{group.name}</GroupName>
-                        <ItemCount>({group.itemCount})</ItemCount>
-                      </GroupItem>
-                    );
-                  })}
-                </GroupList>
-              ) : (
-                <EmptyMessage>No groups</EmptyMessage>
-              )}
-            </SectionItem>
-          ))}
-        </List>
-      </ScrollArea>
-    </OuterContainer>
-  );
+										return (
+											<GroupItem
+												$isDropTarget={dragOverGroupId === group.id}
+												key={group.id}
+												onDragEnter={handleDragEnter}
+												onDragLeave={handleDragLeave}
+												onDragOver={handleDragOver}
+												onDrop={handleDrop}
+											>
+												<GroupButton
+													onClick={() => {
+														scrollToSection(section.id);
+													}}
+													type="button"
+												>
+													<GroupName>{group.name}</GroupName>
+													<ItemCount aria-label={`${group.itemCount} items`}>
+														{group.itemCount}
+													</ItemCount>
+												</GroupButton>
+											</GroupItem>
+										);
+									})}
+								</GroupList>
+							) : (
+								<EmptyMessage>No groups yet.</EmptyMessage>
+							)}
+						</SectionItem>
+					))}
+				</List>
+			</MenuPanelContent>
+		</MenuPanel>
+	);
 };
 
 export default SectionsGroupsList;
 
-const OuterContainer = styled(StickyMenuWrapper)``;
-
-const ScrollArea = styled.div`
-  max-height: calc(100vh - 8rem);
-  overflow-y: auto;
-`;
-
-const Title = styled.h3`
-  margin: 16px 0 6px;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--border-light);
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-primary-color);
+const Title = styled(SectionHeading)`
+  margin: 8px 16px;
 `;
 
 const List = styled.ul`
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin: 0;
   padding: 0;
+  list-style: none;
 `;
 
 const SectionItem = styled.li`
-  margin-bottom: 0.75rem;
-
-  &:last-child {
-    margin-bottom: 0;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 `;
 
 const SectionName = styled.div`
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-primary-color);
-  margin-bottom: 0.25rem;
+  padding: 0 16px 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-title-small-size);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  line-height: var(--md-sys-typescale-title-small-line-height);
 `;
 
 const GroupList = styled.ul`
-  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0;
-  padding-left: 0.75rem;
+  padding: 0;
+  list-style: none;
 `;
 
 const GroupItem = styled.li<{ $isDropTarget?: boolean }>`
+  border: 1px dashed
+    ${({ $isDropTarget }) =>
+			$isDropTarget ? "var(--md-sys-color-primary)" : "transparent"};
+  border-radius: var(--md-sys-shape-corner-full);
+  background: ${({ $isDropTarget }) =>
+		$isDropTarget ? "var(--md-sys-color-secondary-container)" : "transparent"};
+  color: ${({ $isDropTarget }) =>
+		$isDropTarget
+			? "var(--md-sys-color-on-secondary-container)"
+			: "var(--md-sys-color-on-surface-variant)"};
+
+  @media (forced-colors: active) {
+    border-color: ${({ $isDropTarget }) =>
+			$isDropTarget ? "Highlight" : "transparent"};
+  }
+`;
+
+const GroupButton = styled.button`
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.625rem 0.875rem;
-  margin: 0.0625rem 0;
-  font-size: 0.75rem;
-  color: var(--text-secondary-color);
-  border-radius: 0.25rem;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 16px 0 28px;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  text-align: start;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-
-  ${(props) =>
-    props.$isDropTarget
-      ? `
-    background-color: var(--status-info-light, #e3f2fd);
-    border: 2px dashed var(--status-info, #2196f3);
-  `
-      : ''}
 
   &:hover {
-    background-color: var(--surface-hover-color);
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--md-sys-color-secondary);
+    outline-offset: -3px;
   }
 `;
 
 const GroupName = styled.span`
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 `;
 
 const ItemCount = styled.span`
-  font-size: 0.6875rem;
-  color: var(--text-tertiary-color);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-small-size);
 `;
 
 const EmptyMessage = styled.div`
-  padding-left: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--text-tertiary-color);
-  font-style: italic;
+  padding: 4px 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-small-size);
 `;

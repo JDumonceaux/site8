@@ -1,26 +1,23 @@
-import type { JSX } from 'react';
-
-import Meta from '@common/meta/Meta';
+import Layout from "@common/layout/Layout";
+import Meta from "@common/meta/Meta";
+import { Paragraph } from "@common/typography/Typography";
+import type { JSX } from "react";
 
 /**
- * Cookies Use page – describes cookie usage on the site.
+ * Cookies use page – describes cookie usage on the site.
  */
 export const CookiesUsePage = (): JSX.Element => (
-  <>
-    <Meta title="Cookies Use" />
-    <main aria-labelledby="cookies-use-heading">
-      <header>
-        <h1 id="cookies-use-heading">Cookies Use</h1>
-      </header>
-      <section>
-        <p>No cookies were used or injured in the making of this website.</p>
-        <footer>
-          <p>Validated by Betty Crocker</p>
-        </footer>
-      </section>
-    </main>
-  </>
+	<>
+		<Meta title="Cookie use" />
+		<Layout.Main hasLeftMargin={true} hasRightMargin={true}>
+			<Layout.PageHeader title="Cookie use" />
+			<Paragraph>
+				No cookies were used or injured in the making of this website.
+			</Paragraph>
+			<Paragraph>Validated by Betty Crocker</Paragraph>
+		</Layout.Main>
+	</>
 );
 
-CookiesUsePage.displayName = 'CookiesUsePage';
+CookiesUsePage.displayName = "CookiesUsePage";
 export default CookiesUsePage;

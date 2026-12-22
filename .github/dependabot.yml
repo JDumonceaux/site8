@@ -1,15 +1,26 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# Options reference:
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 
 version: 2
 updates:
-  - package-ecosystem: "npm" # See documentation for possible values
-    directory: "/client/" # Location of package manifests
+  - package-ecosystem: "npm"
+    # One entry for all four manifests keeps their shared versions aligned.
+    directories:
+      - "/"
+      - "/shared"
+      - "/client"
+      - "/server"
     schedule:
       interval: "weekly"
-  - package-ecosystem: "npm" # See documentation for possible values
-    directory: "/server/" # Location of package manifests
-    schedule:
-      interval: "weekly"
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # typescript-eslint 8.60 supports TypeScript below 6.1 only. Remove this
+      # once its "typescript" peer range includes the newer version.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]

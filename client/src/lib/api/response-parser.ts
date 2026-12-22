@@ -1,3 +1,4 @@
+import { getServerReason } from './serverReason';
 import { ApiError, type ApiMethod } from './types';
 
 export const parseResponseBody = async (
@@ -21,7 +22,9 @@ export const toApiError = async (
 
   return new ApiError({
     body,
-    message: `Request failed: ${method} ${url} (${response.status} ${response.statusText})`,
+    message:
+      getServerReason(response.status, body) ??
+      `Request failed: ${method} ${url} (${response.status} ${response.statusText})`,
     method,
     status: response.status,
     statusText: response.statusText,

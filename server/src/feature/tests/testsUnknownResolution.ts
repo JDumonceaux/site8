@@ -1,83 +1,83 @@
 import type {
-  Test,
-  TestFile,
-  TestFileGroup,
-  TestFileItem,
-  TestFileSection,
-} from '@site8/shared';
+	Test,
+	TestFile,
+	TestFileGroup,
+	TestFileItem,
+	TestFileSection,
+} from "@site8/shared";
 
 export const mapTests = (fileItems: readonly TestFileItem[]): Test[] => {
-  return fileItems.map((item) => ({
-    code: item.code,
-    comments: item.comments,
-    id: item.id,
-    name: item.name,
-    tags: item.tags ? [...item.tags] : undefined,
-  }));
+	return fileItems.map((item) => ({
+		code: item.code,
+		comments: item.comments,
+		id: item.id,
+		name: item.name,
+		tags: item.tags ? [...item.tags] : undefined,
+	}));
 };
 
 export const ensureUnknownGroupAndSection = (
-  testFile: TestFile,
+	testFile: TestFile,
 ): {
-  groupsWithUnknown: TestFileGroup[];
-  sectionsWithUnknown: TestFileSection[];
-  unknownGroupId: number;
+	groupsWithUnknown: TestFileGroup[];
+	sectionsWithUnknown: TestFileSection[];
+	unknownGroupId: number;
 } => {
-  const sectionsWithUnknown = [...testFile.sections];
-  const groupsWithUnknown = [...testFile.groups];
+	const sectionsWithUnknown = [...testFile.sections];
+	const groupsWithUnknown = [...testFile.groups];
 
-  const unknownSection = sectionsWithUnknown.find(
-    (section) => (section.name ?? '').toLowerCase() === 'unknown',
-  );
+	const unknownSection = sectionsWithUnknown.find(
+		(section) => (section.name ?? "").toLowerCase() === "unknown",
+	);
 
-  const unknownSectionId = unknownSection
-    ? unknownSection.id
-    : Math.max(0, ...sectionsWithUnknown.map((section) => section.id)) + 1;
+	const unknownSectionId = unknownSection
+		? unknownSection.id
+		: Math.max(0, ...sectionsWithUnknown.map((section) => section.id)) + 1;
 
-  if (!unknownSection) {
-    sectionsWithUnknown.push({
-      id: unknownSectionId,
-      name: 'Unknown',
-    });
-  }
+	if (!unknownSection) {
+		sectionsWithUnknown.push({
+			id: unknownSectionId,
+			name: "Unknown",
+		});
+	}
 
-  const unknownGroup = groupsWithUnknown.find(
-    (group) => (group.name ?? '').toLowerCase() === 'unknown',
-  );
+	const unknownGroup = groupsWithUnknown.find(
+		(group) => (group.name ?? "").toLowerCase() === "unknown",
+	);
 
-  const unknownGroupId = unknownGroup
-    ? unknownGroup.id
-    : Math.max(0, ...groupsWithUnknown.map((group) => group.id)) + 1;
+	const unknownGroupId = unknownGroup
+		? unknownGroup.id
+		: Math.max(0, ...groupsWithUnknown.map((group) => group.id)) + 1;
 
-  if (!unknownGroup) {
-    groupsWithUnknown.push({
-      id: unknownGroupId,
-      name: 'Unknown',
-      sectionId: unknownSectionId,
-    });
-  }
+	if (!unknownGroup) {
+		groupsWithUnknown.push({
+			id: unknownGroupId,
+			name: "Unknown",
+			sectionId: unknownSectionId,
+		});
+	}
 
-  return {
-    groupsWithUnknown,
-    sectionsWithUnknown,
-    unknownGroupId,
-  };
+	return {
+		groupsWithUnknown,
+		sectionsWithUnknown,
+		unknownGroupId,
+	};
 };
 
 export const mapItemGroupIds = (
-  fileItems: readonly TestFileItem[],
-  groupsWithUnknown: readonly TestFileGroup[],
-  unknownGroupId: number,
+	fileItems: readonly TestFileItem[],
+	groupsWithUnknown: readonly TestFileGroup[],
+	unknownGroupId: number,
 ): Map<number, number> => {
-  const groupIds = new Set<number>(groupsWithUnknown.map((group) => group.id));
-  const itemGroupIds = new Map<number, number>();
+	const groupIds = new Set<number>(groupsWithUnknown.map((group) => group.id));
+	const itemGroupIds = new Map<number, number>();
 
-  for (const fileItem of fileItems) {
-    const groupId = groupIds.has(fileItem.groupId)
-      ? fileItem.groupId
-      : unknownGroupId;
-    itemGroupIds.set(fileItem.id, groupId);
-  }
+	for (const fileItem of fileItems) {
+		const groupId = groupIds.has(fileItem.groupId)
+			? fileItem.groupId
+			: unknownGroupId;
+		itemGroupIds.set(fileItem.id, groupId);
+	}
 
-  return itemGroupIds;
+	return itemGroupIds;
 };

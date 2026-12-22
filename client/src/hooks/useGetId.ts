@@ -20,5 +20,4 @@ const useGetId = (id?: string): string => {
   return id ?? fallbackId;
 };
 
-export type UseGetId = typeof useGetId;
 export default useGetId;

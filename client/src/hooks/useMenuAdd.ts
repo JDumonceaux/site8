@@ -6,7 +6,7 @@ import {
   getFieldErrors as getErrors,
   safeParse,
 } from '@lib/utils/schemaHelper';
-import type { MenuAdd } from '@types';
+import type { ActionResult, MenuAdd } from '@types';
 import type { BaseIssue } from 'valibot';
 import * as v from 'valibot';
 import { useApiRequest } from './api/useApiRequest';
@@ -22,11 +22,6 @@ const pageSchema = v.object({
 
 type FormType = v.InferOutput<typeof pageSchema>;
 type FormKeys = keyof FormType;
-
-type FormState = {
-  message?: string;
-  success?: boolean;
-};
 
 // Default form values
 const initialFormValues: FormType = {
@@ -85,9 +80,9 @@ const useMenuAdd = () => {
 
   // Action function for useActionState
   const submitAction = async (
-    _prevState: FormState,
+    _prevState: ActionResult,
     _formData: FormData,
-  ): Promise<FormState> => {
+  ): Promise<ActionResult> => {
     try {
       // Validate form
       const validationResult = safeParse(pageSchema, formValues);
@@ -129,7 +124,7 @@ const useMenuAdd = () => {
   };
 
   const [actionState, formAction, isPending] = useActionState<
-    FormState,
+    ActionResult,
     FormData
   >(submitAction, {});
 

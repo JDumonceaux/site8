@@ -1,12 +1,12 @@
-import type { JSX, Ref } from 'react';
-import { NavLink, type NavLinkProps } from 'react-router-dom';
+import type { JSX, Ref } from "react";
+import { NavLink, type NavLinkProps } from "react-router-dom";
 
-import styled from 'styled-components';
+import styled from "styled-components";
 
 /**
  * Variants for link color theming.
  */
-type Variant = 'dark' | 'light';
+type Variant = "dark" | "light";
 
 /**
  * Props for our styled NavLink.
@@ -14,10 +14,10 @@ type Variant = 'dark' | 'light';
  * - Optional `variant` for light/dark color
  * - Optional `aria-label` for accessibility
  */
-export type StyledNavLinkProps = Omit<NavLinkProps, 'aria-current'> & {
-  readonly 'aria-label'?: string;
-  readonly ref?: Ref<HTMLAnchorElement>;
-  readonly variant?: Variant;
+type StyledNavLinkProps = Omit<NavLinkProps, "aria-current"> & {
+	readonly "aria-label"?: string;
+	readonly ref?: Ref<HTMLAnchorElement>;
+	readonly variant?: Variant;
 };
 
 /**
@@ -25,22 +25,20 @@ export type StyledNavLinkProps = Omit<NavLinkProps, 'aria-current'> & {
  * Respects active state (automatic aria-current), and supports two color variants.
  */
 const StyledNavLink = ({
-  'aria-label': ariaLabel,
-  ref,
-  variant = 'light',
-  ...navProps
+	"aria-label": ariaLabel,
+	ref,
+	variant = "light",
+	...navProperties
 }: StyledNavLinkProps): JSX.Element => (
-  <Link
-    aria-label={ariaLabel}
-    ref={ref}
-    variant={variant}
-    {...navProps}
-    // NavLink will add aria-current="page" when active
-    end={navProps.end ?? false}
-  />
+	<Link
+		aria-label={ariaLabel}
+		ref={ref}
+		variant={variant}
+		{...navProperties}
+		// NavLink will add aria-current="page" when active
+		end={navProperties.end ?? false}
+	/>
 );
-
-StyledNavLink.displayName = 'StyledNavLink';
 export default StyledNavLink;
 
 // ================= Styled Component =================
@@ -48,7 +46,9 @@ export default StyledNavLink;
 const Link = styled(NavLink)<{ readonly variant: Variant }>`
   display: block;
   color: ${({ variant }) =>
-    variant === 'light' ? 'var(--palette-text)' : 'var(--palette-text-dark)'};
+		variant === "light"
+			? "var(--md-sys-color-on-surface)"
+			: "var(--md-sys-color-on-surface-variant)"};
   text-decoration: none;
 
   &:hover {

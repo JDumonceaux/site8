@@ -1,84 +1,71 @@
-import { type JSX, useActionState } from 'react';
-
-import SubmitButton from '@common/button/SubmitButton';
-import Input from '@common/input/Input';
-import StyledLink from '@common/link/styled-link/StyledLink';
-import Meta from '@common/meta/Meta';
-import useAuth from '@feature/auth/useAuth';
-import { emailAddress } from '@types';
-import * as v from 'valibot';
-import AuthContainer from './AuthContainer';
-import { createFormAction } from './authFormHelpers';
-import { InstDiv, StyledBottomMsg, StyledForm } from './AuthFormStyles';
-import FormMessage from './FormMessage';
+import SubmitButton from "@common/button/SubmitButton";
+import Input from "@common/input/Input";
+import StyledLink from "@common/link/styled-link/StyledLink";
+import Message from "@common/messages/Message";
+import Meta from "@common/meta/Meta";
+import useAuth from "@feature/auth/useAuth";
+import { emailAddress } from "@types";
+import { type JSX, useActionState } from "react";
+import * as v from "valibot";
+import AuthContainer from "./AuthContainer";
+import { InstDiv, StyledBottomMsg, StyledForm } from "./AuthFormStyles";
+import { createFormAction } from "./authFormHelpers";
 
 const schema = v.object({
-  emailAddress,
+	emailAddress,
 });
 
 type FormValues = v.InferOutput<typeof schema>;
 
 const ForgotPasswordPage = (): JSX.Element => {
-  const title = 'Forgot Password';
+	const title = "Forgot Password";
 
-  const { authResetPassword } = useAuth();
+	const { authResetPassword } = useAuth();
 
-  const resetPasswordAction = createFormAction(
-    schema,
-    async (data: FormValues) => {
-      await authResetPassword(data.emailAddress);
-    },
-    'Password reset email sent',
-  );
+	const resetPasswordAction = createFormAction(
+		schema,
+		async (data: FormValues) => {
+			await authResetPassword(data.emailAddress);
+		},
+		"Password reset email sent",
+	);
 
-  const [state, formAction] = useActionState(resetPasswordAction, {});
+	const [state, formAction] = useActionState(resetPasswordAction, {});
 
-  return (
-    <>
-      <Meta title={title} />
-      <AuthContainer
-        leftImage={
-          <img
-            alt=""
-            src="/images/face.png"
-          />
-        }
-        title="Forgot Password"
-      >
-        <StyledForm
-          action={formAction}
-          noValidate
-        >
-          {state.message ? <FormMessage message={state.message} /> : null}
-          <Input.Email
-            required
-            {...(state.errors?.['email'] && {
-              errors: [{ message: state.errors['email'] }],
-            })}
-            autoComplete="email"
-            inputMode="email"
-            label="Email Address"
-            placeholder="Enter Email Address"
-            spellCheck="false"
-          />
-          <InstDiv>
-            You will be sent a validation code via email to confirm your
-            account.
-          </InstDiv>
-          <SubmitButton
-            id="login"
-            loadingText="Processing"
-          >
-            Request Password Change
-          </SubmitButton>
-        </StyledForm>
-        <StyledBottomMsg>
-          <StyledLink to="/signin">Sign in</StyledLink>
-          <StyledLink to="/signup">Sign up</StyledLink>
-        </StyledBottomMsg>
-      </AuthContainer>
-    </>
-  );
+	return (
+		<>
+			<Meta title={title} />
+			<AuthContainer
+				leftImage={<img alt="" src="/images/face.png" />}
+				title="Forgot password"
+			>
+				<StyledForm action={formAction} noValidate={true}>
+					<Message text={state.message} />
+					<Input.Email
+						required={true}
+						{...(state.errors?.emailAddress && {
+							errors: [{ message: state.errors.emailAddress }],
+						})}
+						autoComplete="email"
+						id="emailAddress"
+						inputMode="email"
+						label="Email address"
+						name="emailAddress"
+						placeholder="name@example.com"
+						spellCheck="false"
+					/>
+					<InstDiv>We will email you a code to reset your password.</InstDiv>
+					<SubmitButton id="login" loadingText="Processing">
+						Send reset code
+					</SubmitButton>
+				</StyledForm>
+				<StyledBottomMsg>
+					<StyledLink to="/signin">Sign in</StyledLink>
+					<StyledLink to="/signup">Sign up</StyledLink>
+				</StyledBottomMsg>
+			</AuthContainer>
+		</>
+	);
 };
 
 export default ForgotPasswordPage;

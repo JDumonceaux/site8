@@ -1,75 +1,68 @@
-import type { JSX } from 'react';
+import LinkButton from "@common/link/link-button/LinkButton";
+import type { JSX } from "react";
+import { css, keyframes, styled } from "styled-components";
 
-import LinkButton from '../link-button/LinkButton';
-import { keyframes, styled } from 'styled-components';
+const Y_MIDDLE = "50dvh";
+const X_MIDDLE = "50dvw";
+const CENTER_TOP = "25dvh";
 
-const CircleMenuAnimation = (): JSX.Element => {
-  return (
-    <>
-      <Button1 to="/react">React</Button1>
-      <Button2 to="/css">CSS</Button2>
-      <Button3 to="/design">Design Styles</Button3>
-      <Button4 to="/cheatsheet">Cheat Sheets</Button4>
-      <Button5 to="/javascript">JavaScript</Button5>
-      <Button6 to="/maintenance">Maintenance</Button6>
-      <Button7 to="/security">Security</Button7>
-      <Button8 to="/aws">AWS</Button8>
-      <Button10 to="/photos">Photos</Button10>
-    </>
-  );
+type MenuLink = {
+	readonly label: string;
+	readonly left: string;
+	readonly to: string;
+	readonly top: string;
 };
 
-CircleMenuAnimation.displayName = 'CircleMenuAnimation';
+const LINKS: readonly MenuLink[] = [
+	{ label: "React", left: "- 100px", to: "/react", top: "- 0px" },
+	{ label: "CSS", left: "- 300px", to: "/css", top: "+ 70px" },
+	{ label: "Design styles", left: "+ 100px", to: "/design", top: "+ 70px" },
+	{ label: "Cheat sheets", left: "- 350px", to: "/cheatsheet", top: "+ 140px" },
+	{ label: "JavaScript", left: "+ 150px", to: "/javascript", top: "+ 140px" },
+	{ label: "Maintenance", left: "- 350px", to: "/maintenance", top: "+ 210px" },
+	{ label: "Security", left: "+ 150px", to: "/security", top: "+ 210px" },
+	{ label: "AWS", left: "+ 100px", to: "/aws", top: "+ 280px" },
+	{ label: "Photos", left: "- 100px", to: "/photos", top: "+ 350px" },
+];
+
+const CircleMenuAnimation = (): JSX.Element => (
+	<>
+		{LINKS.map((link) => (
+			<AnimatedLink
+				$left={link.left}
+				$top={link.top}
+				key={link.to}
+				to={link.to}
+			>
+				{link.label}
+			</AnimatedLink>
+		))}
+	</>
+);
+
+CircleMenuAnimation.displayName = "CircleMenuAnimation";
 export default CircleMenuAnimation;
 
-const Y_MIDDLE = '50dvh';
-const X_MIDDLE = '50dvw';
-const CENTER_TOP = '25dvh';
-
-const lpcAnimation = (topOffset: string, leftOffset: string) => keyframes`
-  0% {
+const flyOut = keyframes`
+  from {
     top: ${Y_MIDDLE};
     left: calc(${X_MIDDLE} - 75px);
   }
-  100% {
-    top: calc(${CENTER_TOP} ${topOffset});
-    left: calc(${X_MIDDLE} ${leftOffset});
-  }
 `;
 
-const Button = styled(LinkButton)`
-  position: absolute;
-  z-index: 0;
-  animation-duration: 1.5s;
-  animation-timing-function: cubic-bezier(0.17, 0.67, 0.9, 1.2);
-  animation-fill-mode: forwards;
-`;
+const AnimatedLink = styled(LinkButton)<{
+	readonly $left: string;
+	readonly $top: string;
+}>`
+	position: absolute;
+	z-index: 0;
+	${({ $left, $top }) => css`
+		top: calc(${CENTER_TOP} ${$top});
+		left: calc(${X_MIDDLE} ${$left});
+	`}
+	animation: ${flyOut} 1.5s var(--md-sys-motion-easing-standard) backwards;
 
-const Button1 = styled(Button)`
-  animation-name: ${lpcAnimation('- 0px', '- 100px')};
-`;
-const Button2 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 70px', '- 300px')};
-`;
-const Button3 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 70px', '+ 100px')};
-`;
-const Button4 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 140px', '- 350px')};
-`;
-const Button5 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 140px', '+ 150px')};
-`;
-const Button6 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 210px', '- 350px')};
-`;
-const Button7 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 210px', '+ 150px')};
-`;
-const Button8 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 280px', '+ 100px')};
-`;
-// Button9 removed - unused
-const Button10 = styled(Button)`
-  animation-name: ${lpcAnimation('+ 350px', '- 100px')};
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
 `;

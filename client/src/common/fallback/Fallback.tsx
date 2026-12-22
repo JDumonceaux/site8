@@ -1,90 +1,65 @@
-import type { JSX } from 'react';
+import Layout from "@common/layout/Layout";
+import type { JSX } from "react";
 
-import PageTitle from '@common/page/PageTitle';
-import { UI_DEFAULTS } from '@lib/utils/constants';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes } from "styled-components";
 
-export type FallbackProps = {
-  /** Number of loading lines to render (integer between 1 and 10) */
-  numberOfLines?: number;
+type FallbackProps = {
+	numberOfLines?: number;
 };
 
-type Line = {
-  id: string;
-  width: number;
+const getShimmerWidth = (index: number): number => {
+	if (index % 3 === 2) return 60;
+	return index % 2 === 0 ? 100 : 85;
 };
 
-/**
- * Renders a series of placeholder loading lines with a shimmer effect.
- */
-const Fallback = ({
-  numberOfLines = UI_DEFAULTS.FALLBACK_DEFAULT_LINES,
-}: FallbackProps): JSX.Element => {
-  // runtime-validate & clamp
-  const raw = Math.floor(numberOfLines);
-  let count = raw;
-  if (
-    raw < UI_DEFAULTS.FALLBACK_MIN_LINES ||
-    raw > UI_DEFAULTS.FALLBACK_MAX_LINES
-  ) {
-    if (import.meta.env.DEV) {
-      console.warn(
-        `Fallback: 'numberOfLines' must be an integer between ${UI_DEFAULTS.FALLBACK_MIN_LINES} and ${UI_DEFAULTS.FALLBACK_MAX_LINES}, ` +
-          `but got ${numberOfLines}. Clamping to range.`,
-      );
-    }
-    count = Math.min(
-      UI_DEFAULTS.FALLBACK_MAX_LINES,
-      Math.max(UI_DEFAULTS.FALLBACK_MIN_LINES, raw),
-    );
-  }
+const Fallback = ({ numberOfLines = 5 }: FallbackProps): JSX.Element => {
+	const shimmerLineNumbers = Array.from(
+		{ length: numberOfLines },
+		(_, lineNumber) => lineNumber + 1,
+	);
 
-  const loadingLines: Line[] = Array.from({ length: count }, (_, i) => ({
-    id: `line-${i}`,
-    width: 100 - (i % 3) * 10,
-  }));
-
-  return (
-    <LoadingContainer aria-live="polite">
-      <PageTitle title="Loading…" />
-      {loadingLines.map((line) => (
-        <LoadingLine
-          $width={line.width}
-          data-testid="fallback-line"
-          key={line.id}
-        />
-      ))}
-    </LoadingContainer>
-  );
+	return (
+		<Container>
+			<Layout.PageTitle title="Loading…" />
+			{shimmerLineNumbers.map((lineNumber) => (
+				<ShimmerLine
+					$width={getShimmerWidth(lineNumber - 1)}
+					key={`line-${lineNumber}`}
+				/>
+			))}
+		</Container>
+	);
 };
 
-Fallback.displayName = 'Fallback';
 export default Fallback;
 
-/* -- styles -- */
+// --------------------------------------------------------------------------------
+// Styled Components
+// --------------------------------------------------------------------------------
 
 const shimmer = keyframes`
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
 `;
 
-const LoadingContainer = styled.output`
+const Container = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1rem;
+  padding: 1rem 0;
 `;
 
-const LoadingLine = styled.div<{ $width: number }>`
-  height: 1.25rem; /* 20px */
-  width: ${(props) => props.$width}%;
-  border-radius: 0.375rem; /* 6px */
+const ShimmerLine = styled.div<{ $width: number }>`
+  height: 1rem;
+  width: ${({ $width }) => $width}%;
+  border-radius: 4px;
   background: linear-gradient(
     90deg,
-    var(--palette-grey-10) 25%,
-    var(--palette-grey-20) 37%,
-    var(--palette-grey-10) 63%
+    var(--md-sys-color-surface) 25%,
+    var(--md-sys-color-outline-variant) 50%,
+    var(--md-sys-color-surface) 75%
   );
-  background-size: 400% 100%;
-  animation: ${shimmer} 1.5s ease-in-out infinite;
+  background-size: 800px 100%;
+  animation: ${shimmer} 1.4s infinite linear;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 `;

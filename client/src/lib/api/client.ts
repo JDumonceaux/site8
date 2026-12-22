@@ -2,13 +2,14 @@ import { logError } from '@lib/utils/errorHandler';
 import { buildBody, mergeHeaders } from './request-builder';
 import { parseResponseBody, toApiError } from './response-parser';
 import { delay, shouldRetry } from './retry-policy';
-import type {
-  ApiClientConfig,
-  ApiErrorInterceptor,
-  ApiRequestContext,
-  ApiRequestInterceptor,
-  ApiRequestOptions,
-  ApiResponseInterceptor,
+import {
+  ApiError,
+  type ApiClientConfig,
+  type ApiErrorInterceptor,
+  type ApiRequestContext,
+  type ApiRequestInterceptor,
+  type ApiRequestOptions,
+  type ApiResponseInterceptor,
 } from './types';
 
 const DEFAULT_RETRY_DELAY_MS = 300;
@@ -148,6 +149,7 @@ class ApiClient {
         logError(error, {
           componentName: 'ApiClient',
           method,
+          status: error instanceof ApiError ? error.status : undefined,
           url,
         });
 

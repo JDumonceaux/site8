@@ -1,75 +1,88 @@
 // eslint.config.perfectionist.mjs
-import pluginPerfectionist from 'eslint-plugin-perfectionist';
+
+import { commonPerfectionistRules } from "@site8/shared/eslint-config/perfectionist";
+import pluginPerfectionist from "eslint-plugin-perfectionist";
 
 const config = {
-    name: 'Site8-perfectionist',
-    plugins: {
-        perfectionist: pluginPerfectionist,
-    },
-    rules: {
-        // ============================================================================
-        // Perfectionist Rules
-        // ============================================================================
-        'perfectionist/sort-array-includes': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-classes': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-enums': 'off', // enums are banned
-        'perfectionist/sort-exports': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-imports': [
-            'warn',
-            {
-                customGroups:
-                    [
-                        {
-                            elementNamePattern: ["^react$", "^react-+"],
-                            groupName: "react",
-                            newlinesInside: 0,
-                            selector: "import"
-                        },
-                        {
-                            elementNamePattern: "^@radix-ui",
-                            groupName: "radix",
-                            newlinesInside: 0,
-                            selector: "import"
-                        },
-                        {
-                            elementNamePattern: "^styled",
-                            groupName: "styled",
-                            newlinesInside: 0,
-                            selector: "import"
-                        }
-                    ],
-                fallbackSort: { type: 'unsorted' },
-                groups: [
-                    'react',
-                    { newlinesBetween: 1 },
-                    'external',
-                    'unknown',
-                    'styled',
-                ],
-                newlinesBetween: 0,
-                order: 'asc',
-                partitionByNewLine: false,
-                type: 'alphabetical',
-            },
-        ],
-        'perfectionist/sort-interfaces': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-jsx-props': [
-            'error',
-            {
-                order: 'asc',
-                type: 'natural',
-            },
-        ],
+	name: "Site8-perfectionist",
+	plugins: {
+		perfectionist: pluginPerfectionist,
+	},
+	rules: {
+		...commonPerfectionistRules,
+		// ============================================================================
+		// Perfectionist Rules
+		// ============================================================================
+		"perfectionist/sort-imports": [
+			"off",
+			{
+				customGroups: [
+					{
+						elementNamePattern: ["^react$", "^react-+"],
+						groupName: "react",
+						newlinesInside: 0,
+						selector: "import",
+					},
+					{
+						elementNamePattern: "^@radix-ui",
+						groupName: "radix",
+						newlinesInside: 0,
+						selector: "import",
+					},
+					{
+						elementNamePattern: "^@site8/",
+						groupName: "internal",
+						newlinesInside: 0,
+						selector: "import",
+					},
+					{
+						elementNamePattern: "^styled",
+						groupName: "styled",
+						newlinesInside: 0,
+						selector: "import",
+					},
+				],
+				fallbackSort: { type: "unsorted" },
+				groups: [
+					"react",
+					{ newlinesBetween: 1 },
+					"external",
+					"radix",
+					"unknown",
+					{ newlinesBetween: 1 },
+					"internal",
+					{ newlinesBetween: 1 },
+					"styled",
+				],
+				newlinesBetween: 0,
+				order: "asc",
+				partitionByNewLine: false,
+				type: "alphabetical",
+			},
+		],
+		"perfectionist/sort-jsx-props": [
+			"error",
+			{
+				order: "asc",
+				type: "natural",
+			},
+		],
 
-        'perfectionist/sort-maps': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-named-exports': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-named-imports': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-object-types': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-objects': ['warn', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-sets': ['error', { order: 'asc', type: 'natural' }],
-        'perfectionist/sort-switch-case': 'off', // alphabetical case order obscures intent
-        'perfectionist/sort-union-types': ['error', { order: 'asc', type: 'natural' }],
-    },
+		"perfectionist/sort-objects": [
+			"warn",
+			// @tanstack/query/mutation-property-order needs onMutate before onError
+			// and onSettled, which alphabetical order would break.
+			{
+				type: "unsorted",
+				useConfigurationIf: { callingFunctionNamePattern: "^useMutation$" },
+			},
+			{ order: "asc", type: "natural" },
+		],
+		"perfectionist/sort-union-types": [
+			"error",
+			{ order: "asc", type: "natural" },
+		],
+	},
 };
 
 export default config;

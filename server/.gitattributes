@@ -1,0 +1,18 @@
+# Match the server Biome formatter policy.
+* text=auto eol=crlf
+
+# Keep binary assets and RootsMagic databases untouched.
+*.avif binary
+*.bmp binary
+*.db binary
+*.DUP binary
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.pdf binary
+*.png binary
+*.rmgc binary
+*.sqbpro binary
+*.webp binary
+*.zip binary

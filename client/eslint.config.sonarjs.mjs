@@ -1,24 +1,22 @@
-import pluginSonarjs from 'eslint-plugin-sonarjs';
+import pluginSonarjs from "eslint-plugin-sonarjs";
 
 const config = {
-    files: ['**/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}'],
-    name: 'Site8-sonarjs',
-    plugins: {
-        sonarjs: pluginSonarjs,
-    },
-    rules: {
-        ...pluginSonarjs.configs.recommended.rules,
-        'sonarjs/cognitive-complexity': ['error', 20],
-        'sonarjs/function-return-type': 'off',
-        'sonarjs/no-commented-code': 'warn',
-        'sonarjs/no-hardcoded-passwords': 'off',
-        'sonarjs/no-nested-conditional': 'off',
-        'sonarjs/no-nested-functions': 'off',
-        'sonarjs/no-nested-template-literals': 'off',
-        'sonarjs/no-unused-vars': 'off',
-        'sonarjs/slow-regex': 'off',
-        'sonarjs/todo-tag': 'warn',
-    },
+	files: ["**/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}"],
+	name: "Site8-sonarjs",
+	plugins: {
+		sonarjs: pluginSonarjs,
+	},
+	rules: {
+		...pluginSonarjs.configs.recommended.rules,
+		// Duplicate of the core complexity rule
+		"sonarjs/cognitive-complexity": "off",
+		// React components may return arbitrary ReactNode children.
+		"sonarjs/function-return-type": "off",
+		"sonarjs/no-commented-code": "warn",
+		// Duplicate of @typescript-eslint/no-unused-vars
+		"sonarjs/no-unused-vars": "off",
+		"sonarjs/todo-tag": "warn",
+	},
 };
 
 export default config;

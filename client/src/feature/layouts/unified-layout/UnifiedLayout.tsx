@@ -1,75 +1,47 @@
-import { type JSX, memo, useMemo } from 'react';
-
-import AppInitializer from '@app/app-initializer/AppInitializer';
-import Avatar from '@common/avatar/Avatar';
-import Header from '@common/header/Header';
-import BaseLayout from '@feature/layouts/base-layout/BaseLayout';
+import AppInitializer from "@app/app-initializer/AppInitializer";
+import Layout from "@common/layout/Layout";
+import BaseLayout from "@feature/layouts/base-layout/BaseLayout";
+import { type JSX, memo } from "react";
 
 type UnifiedLayoutProps = {
-  /** Whether to display the avatar in the header */
-  readonly hasAvatar?: boolean;
-  /** Whether to display the header */
-  readonly hasHeader?: boolean;
-  /** Whether to include the app initializer */
-  readonly hasInitializer?: boolean;
+	/** Whether to display the avatar in the app bar */
+	readonly hasAvatar?: boolean;
+	/** Whether to display the app shell (app bar, navigation rail and drawer) */
+	readonly hasHeader?: boolean;
+	/** Whether to include the app initializer */
+	readonly hasInitializer?: boolean;
 };
 
 /**
- * Unified layout component that consolidates all layout variants.
- * Provides flexible configuration for header, avatar, and initializer.
+ * Route layout. With a header it renders the Material 3 app shell
+ * (`@common/layout/Layout`); without one, a bare layout for full-page screens
+ * such as the home page.
  *
  * @example
- * // Home/Photo layout (with initializer only)
+ * // Home layout (initializer only)
  * <UnifiedLayout hasInitializer />
  *
  * @example
- * // Auth layout (with header only)
- * <UnifiedLayout hasHeader />
- *
- * @example
- * // Generic layout (with all features)
+ * // Content layout (app shell with avatar)
  * <UnifiedLayout hasInitializer hasHeader hasAvatar />
  */
 const UnifiedLayout = ({
-  hasAvatar = false,
-  hasHeader = false,
-  hasInitializer = false,
+	hasAvatar = false,
+	hasHeader = false,
+	hasInitializer = false,
 }: UnifiedLayoutProps): JSX.Element => {
-  const avatarElement = useMemo(
-    () => (
-      <Avatar
-        alt="User avatar"
-        id="avatar"
-        src="/avatar.jpg"
-      >
-        JD
-      </Avatar>
-    ),
-    [],
-  );
+	const initializer = hasInitializer ? <AppInitializer /> : undefined;
 
-  const appInitializerElement = useMemo(() => <AppInitializer />, []);
+	if (!hasHeader) {
+		return <BaseLayout initializer={initializer} />;
+	}
 
-  const headerElement = useMemo(
-    () =>
-      hasHeader ? (
-        <Header avatar={hasAvatar ? avatarElement : undefined} />
-      ) : undefined,
-    [hasAvatar, hasHeader, avatarElement],
-  );
-
-  const initializerElement = useMemo(
-    () => (hasInitializer ? appInitializerElement : undefined),
-    [hasInitializer, appInitializerElement],
-  );
-
-  return (
-    <BaseLayout
-      header={headerElement}
-      initializer={initializerElement}
-    />
-  );
+	return (
+		<>
+			{initializer}
+			<Layout hasAvatar={hasAvatar} />
+		</>
+	);
 };
 
-UnifiedLayout.displayName = 'UnifiedLayout';
 export default memo(UnifiedLayout);

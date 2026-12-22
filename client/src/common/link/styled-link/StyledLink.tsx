@@ -1,16 +1,16 @@
-import type { JSX, ReactNode, Ref } from 'react';
+import type { JSX, ReactNode, Ref } from "react";
 import {
-  Link as BaseLink,
-  type LinkProps as BaseLinkProps,
-} from 'react-router-dom';
+	Link as BaseLink,
+	type LinkProps as BaseLinkProperties,
+} from "react-router-dom";
 
-import styled from 'styled-components';
+import styled from "styled-components";
 
-export type StyledLinkProps = BaseLinkProps & {
-  readonly 'aria-label'?: string;
-  readonly children: ReactNode;
-  readonly ref?: Ref<HTMLAnchorElement>;
-  readonly variant?: 'dark' | 'light';
+type StyledLinkProps = BaseLinkProperties & {
+	readonly "aria-label"?: string;
+	readonly children: ReactNode;
+	readonly ref?: Ref<HTMLAnchorElement>;
+	readonly variant?: "dark" | "light";
 };
 
 /**
@@ -19,39 +19,32 @@ export type StyledLinkProps = BaseLinkProps & {
  * Note: Pseudo classes must be in the following order: link, visited, hover, active
  */
 const StyledLink = ({
-  'aria-label': ariaLabel,
-  children,
-  ref,
-  variant = 'light',
-  ...rest
+	"aria-label": ariaLabel,
+	children,
+	ref,
+	variant = "light",
+	...rest
 }: StyledLinkProps): JSX.Element => (
-  <StyledBaseLink
-    $variant={variant}
-    ref={ref}
-    {...(ariaLabel !== undefined && { 'aria-label': ariaLabel })}
-    {...rest}
-  >
-    {children}
-  </StyledBaseLink>
+	<StyledBaseLink
+		$variant={variant}
+		ref={ref}
+		{...(ariaLabel !== undefined && { "aria-label": ariaLabel })}
+		{...rest}
+	>
+		{children}
+	</StyledBaseLink>
 );
-
-StyledLink.displayName = 'StyledLink';
 export default StyledLink;
 
 const StyledBaseLink = styled(BaseLink)<{
-  readonly $variant: 'dark' | 'light';
+	readonly $variant: "dark" | "light";
 }>`
   display: block;
   color: ${({ $variant }) =>
-    $variant === 'light' ? 'var(--palette-text)' : 'var(--palette-text-dark)'};
+		$variant === "light"
+			? "var(--md-sys-color-on-surface)"
+			: "var(--md-sys-color-on-surface-variant)"};
   text-decoration: none;
-
-  &:visited {
-    color: ${({ $variant }) =>
-      $variant === 'light'
-        ? 'var(--palette-text)'
-        : 'var(--palette-text-dark)'};
-  }
 
   &:hover {
     opacity: 0.8;

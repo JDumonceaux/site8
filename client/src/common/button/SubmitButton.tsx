@@ -1,42 +1,41 @@
-import type { JSX } from 'react';
-import { useFormStatus } from 'react-dom';
+import type { JSX, ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 
-import Button from './Button';
-import type { Variant } from './button-variants';
+import Button from "./Button";
+import type { Variant } from "./buttonVariants";
 
 type SubmitButtonProps = {
-  readonly children?: React.ReactNode;
-  readonly id?: string;
-  readonly isDisabled?: boolean;
-  readonly loadingText?: string;
-  readonly variant?: Variant;
+	readonly children?: ReactNode;
+	readonly id?: string;
+	readonly isDisabled?: boolean;
+	readonly loadingText?: string;
+	readonly variant?: Variant;
 };
 
 /**
- * Submit button component that uses React 19's useFormStatus hook
- * to automatically show loading state during form submission.
- * Must be used inside a <form> element.
- */
+A form's submit button. It is disabled, and shows the loading text, while the
+form's action is pending.
+*/
 const SubmitButton = ({
-  children = 'Submit',
-  id,
-  isDisabled = false,
-  loadingText = 'Processing',
-  variant = 'primary',
+	children = "Submit",
+	id,
+	isDisabled = false,
+	loadingText = "Processing",
+	variant = "primary",
 }: SubmitButtonProps): JSX.Element => {
-  const { pending } = useFormStatus();
+	const { pending } = useFormStatus();
 
-  return (
-    <Button
-      disabled={isDisabled || pending}
-      id={id}
-      type="submit"
-      variant={variant}
-    >
-      {pending ? loadingText : children}
-    </Button>
-  );
+	return (
+		<Button
+			aria-busy={pending}
+			disabled={isDisabled || pending}
+			id={id}
+			type="submit"
+			variant={variant}
+		>
+			{pending ? loadingText : children}
+		</Button>
+	);
 };
 
-SubmitButton.displayName = 'SubmitButton';
 export default SubmitButton;

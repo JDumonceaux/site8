@@ -1,0 +1,131 @@
+{
+	"version": "2.0.0",
+	"windows": {
+		"options": {
+			"shell": {
+				"executable": "cmd.exe",
+				"args": [
+					"/d",
+					"/c"
+				]
+			}
+		}
+	},
+	"tasks": [
+		{
+			"label": "Run workspace lint",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"lint"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Run workspace lint:fix",
+			"type": "shell",
+			"command": "npm --prefix client run lint:fix && npm --prefix server run lint:fix && npm --prefix shared run lint:fix",
+			"isBackground": false
+		},
+		{
+			"label": "Run workspace eslint:root",
+			"type": "shell",
+			"command": "npm --prefix client run eslint:root && npm --prefix server run eslint:root && npm --prefix shared run eslint:root",
+			"isBackground": false
+		},
+		{
+			"label": "Run workspace eslint:root:fix",
+			"type": "shell",
+			"command": "npm --prefix client run eslint:root:fix && npm --prefix server run eslint:root:fix && npm --prefix shared run eslint:root:fix",
+			"isBackground": false
+		},
+		{
+			"label": "Lint current file",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--no-install",
+				"biome",
+				"check",
+				"${fileBasename}"
+			],
+			"options": {
+				"cwd": "${fileDirname}"
+			},
+			"isBackground": false,
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"problemMatcher": {
+				"owner": "biome",
+				"fileLocation": [
+					"relative",
+					"${fileDirname}"
+				],
+				"pattern": {
+					"regexp": "^(\\S.*?):(\\d+):(\\d+)\\s+(.*?)\\s*━+$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				}
+			}
+		},
+		{
+			"label": "ESLint current file",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"--no-install",
+				"eslint",
+				"${fileBasename}"
+			],
+			"options": {
+				"cwd": "${fileDirname}"
+			},
+			"isBackground": false,
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			},
+			"problemMatcher": "$eslint-stylish"
+		},
+		{
+			"label": "Run workspace typecheck",
+			"type": "shell",
+			"command": "npm --prefix client run typecheck && npm --prefix server run typecheck && npm --prefix shared run typecheck",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run workspace tests",
+			"type": "shell",
+			"command": "npm --prefix client run test -- --run",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Server",
+			"type": "shell",
+			"command": "npm run start:server",
+			"isBackground": true
+		},
+		{
+			"label": "Start Client",
+			"type": "shell",
+			"command": "npm run start:client",
+			"isBackground": true
+		},
+		{
+			"label": "Start all",
+			"dependsOn": [
+				"Start Server",
+				"Start Client"
+			],
+			"dependsOrder": "parallel",
+			"problemMatcher": []
+		}
+	]
+}

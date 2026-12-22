@@ -1,37 +1,44 @@
-import type { JSX } from 'react';
-
-import Meta from '@common/meta/Meta';
-import styled from 'styled-components';
+import Layout from "@common/layout/Layout";
+import LinkButton from "@common/link/link-button/LinkButton";
+import Meta from "@common/meta/Meta";
+import { Paragraph } from "@common/typography/Typography";
+import type { JSX } from "react";
+import styled from "styled-components";
 
 /**
- * Error Page – shown when an unexpected error occurs.
+ * Error page – shown when an unexpected error occurs.
  */
 const ErrorPage = (): JSX.Element => (
-  <>
-    <Meta title="Error Page" />
-    <Container
-      aria-label="Error message"
-      role="alert"
-    >
-      <Title>Error Page</Title>
-      <Message>Sorry, something went wrong. Please try again later.</Message>
-    </Container>
-  </>
+	<>
+		<Meta title="Something went wrong" />
+		<Layout.Main hasLeftMargin={true} hasRightMargin={true}>
+			<Centered role="alert">
+				<Layout.PageHeader title="Something went wrong" />
+				<Paragraph>
+					The page could not be shown. Try again in a moment.
+				</Paragraph>
+				<LinkButton to="/">Go to the home page</LinkButton>
+			</Centered>
+		</Layout.Main>
+	</>
 );
 
 export default ErrorPage;
-ErrorPage.displayName = 'ErrorPage';
+ErrorPage.displayName = "ErrorPage";
 
-const Container = styled.div`
-  margin-top: 20%;
-  text-align: center;
-`;
+const Centered = styled.div`
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	padding-top: 15vh;
+	text-align: center;
 
-const Message = styled.p`
-  color: var(--palette-dark, #000);
-  font-size: 1rem;
-`;
+	> header {
+		justify-content: center;
+	}
 
-const Title = styled.h1`
-  color: red;
+	h1 {
+		color: var(--md-sys-color-error);
+	}
 `;

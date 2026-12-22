@@ -1,105 +1,88 @@
-import type { JSX, ReactNode } from 'react';
-
-import Layout from '@feature/layouts/layout/Layout';
-import styled from 'styled-components';
+import Card from "@common/card/Card";
+import Layout from "@common/layout/Layout";
+import type { JSX, ReactNode } from "react";
+import styled from "styled-components";
 
 export type AuthContainerProps = {
-  /** Form or other content to render on the right */
-  children: ReactNode;
-  /** Optional error object with code and message */
-  error?: null | { code: string; message: string };
-  /** Illustration or graphic to render on the left */
-  leftImage: ReactNode;
-  /** Page title displayed above the form */
-  title: string;
+	/** Form or other content to render beside the image */
+	children: ReactNode;
+	/** Optional error object with code and message */
+	error?: null | { code: string; message: string };
+	/** Illustration or graphic shown beside the form on wide windows */
+	leftImage: ReactNode;
+	/** Page title displayed above the form */
+	title: string;
 };
 
 /**
- * Layout wrapper for authentication pages with a left graphic and right form.
+ * Layout for authentication pages: an illustration beside a form card.
  */
 export const AuthContainer = ({
-  children,
-  error,
-  leftImage,
-  title,
+	children,
+	error,
+	leftImage,
+	title,
 }: AuthContainerProps): JSX.Element | null => (
-  <Layout.Main>
-    <Grid>
-      <Left aria-hidden="true">{leftImage}</Left>
-      <Right>
-        <Title>{title}</Title>
-        {error ? (
-          <ErrorMessage
-            id="error"
-            role="alert"
-          >
-            <p>Oops! There was an error:</p>
-            <p>{error.message}</p>
-          </ErrorMessage>
-        ) : null}
-        {children}
-      </Right>
-    </Grid>
-  </Layout.Main>
+	<Layout.Main hasLeftMargin={true} hasRightMargin={true}>
+		<Grid>
+			<Illustration aria-hidden="true">{leftImage}</Illustration>
+			<FormCard>
+				<Layout.PageHeader title={title} />
+				{error ? (
+					<ErrorMessage id="error" role="alert">
+						Something went wrong: {error.message}
+					</ErrorMessage>
+				) : null}
+				{children}
+			</FormCard>
+		</Grid>
+	</Layout.Main>
 );
 
-AuthContainer.displayName = 'AuthContainer';
+AuthContainer.displayName = "AuthContainer";
 export default AuthContainer;
 
-const ErrorMessage = styled.div`
-  border: 1px solid var(--palette-error);
-  color: var(--palette-error);
-  padding: 12px 16px;
-  font-size: 0.9rem;
-  margin-bottom: 20px;
-
-  p {
-    margin: 4px 0;
-  }
-`;
-
 const Grid = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  max-width: 940px;
-  margin: var(--layout-sticky-top, 3.75rem) auto 0;
-  container: parent;
-  container-type: inline-size;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 32px;
+	max-width: 940px;
+	margin: 32px auto 0;
 `;
 
-const Left = styled.div`
-  margin-left: auto;
-  width: 100%;
-  max-width: 100px;
-  padding: 0 20px 20px;
+const Illustration = styled.div`
+	display: none;
+	flex: 1 1 280px;
+	max-width: 400px;
 
-  @container parent (inline-size > 430px) {
-    width: 50%;
-    padding: 0 40px;
-  }
+	@media screen and (min-width: 840px) {
+		display: block;
+	}
 
-  > img {
-    box-shadow:
-      -3px -3px 10px #c7c7c7,
-      6px 6px 10px #bebebe;
-  }
+	> img {
+		max-width: 100%;
+		border-radius: var(--md-sys-shape-corner-large);
+		box-shadow: var(--md-sys-elevation-level-1);
+	}
 `;
 
-const Right = styled.div`
-  width: 100%;
-  max-width: 430px;
-  padding: 0 20px;
-  margin: 0 auto;
-
-  @container parent (inline-size > 430px) {
-    width: 50%;
-    min-width: 360px;
-    padding: 0 16px;
-  }
+const FormCard = styled(Card)`
+	flex: 1 1 360px;
+	max-width: 430px;
+	padding: 24px;
 `;
 
-const Title = styled.h1`
-  font-size: 1.2rem;
-  font-weight: 700;
+const ErrorMessage = styled.div`
+	margin-bottom: 16px;
+	padding: 12px 16px;
+	border-radius: var(--md-sys-shape-corner-small);
+	background: var(--md-sys-color-error-container);
+	color: var(--md-sys-color-on-error-container);
+	font-size: var(--md-sys-typescale-body-medium-size);
+
+	@media (forced-colors: active) {
+		border: 1px solid CanvasText;
+	}
 `;

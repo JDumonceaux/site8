@@ -1,6 +1,7 @@
 {
   "name": "@site8/shared",
   "version": "1.0.0",
+  "private": true,
   "description": "Shared types and utilities for site8 client and server",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,14 +10,57 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./eslint-config/perfectionist": {
+      "import": "./eslint.config.perfectionist.common.mjs"
+    },
+    "./eslint-config/check-file": {
+      "import": "./eslint.config.check-file.common.mjs"
+    },
+    "./eslint-config/import": {
+      "import": "./eslint.config.import.common.mjs"
+    },
+    "./eslint-config/javascript": {
+      "import": "./eslint.config.javascript.common.mjs"
+    },
+    "./eslint-config/javascript-client-server": {
+      "import": "./eslint.config.javascript.client-server.mjs"
+    },
+    "./eslint-config/prefer-arrow-functions": {
+      "import": "./eslint.config.prefer-arrow-functions.common.mjs"
+    },
+    "./eslint-config/promise": {
+      "import": "./eslint.config.promise.common.mjs"
+    },
+    "./eslint-config/regexp": {
+      "import": "./eslint.config.regexp.common.mjs"
+    },
+    "./eslint-config/security": {
+      "import": "./eslint.config.security.common.mjs"
+    },
+    "./eslint-config/typescript": {
+      "import": "./eslint.config.typescript.common.mjs"
+    },
+    "./eslint-config/unicorn": {
+      "import": "./eslint.config.unicorn.common.mjs"
+    },
+    "./eslint-config/common": {
+      "import": "./eslint.config.common.mjs"
     }
   },
   "scripts": {
-    "build": "tsc",
-    "lint": "eslint \"src/**/*.{ts,tsx}\"",
-    "lint:fix": "eslint \"src\" --ext .ts,.tsx --fix",
-    "lint:config:fix": "eslint \"*.{ts,mjs,json}\" --fix",
-    "watch": "tsc --watch"
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "eslint": "eslint .",
+    "eslint:fix": "eslint . --fix",
+    "eslint:root": "eslint \"*.mjs\"",
+    "eslint:root:fix": "eslint \"*.mjs\" --fix",
+    "format": "biome format --write .",
+    "build": "npm run clean && tsc",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "typecheck:tests": "tsc -p tsconfig.eslint.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "keywords": [
     "types",
@@ -25,25 +69,26 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@eslint/js": "^10.0.1",
-    "@typescript-eslint/eslint-plugin": "^8.60.1",
-    "@typescript-eslint/parser": "^8.60.1",
-    "eslint": "^10.4.1",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "eslint-plugin-check-file": "^3.3.1",
+    "@types/node": "^26.6.6",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-check-file": "^3.3.2",
     "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-no-secrets": "^2.2.3",
-    "eslint-plugin-perfectionist": "^5.9.0",
-    "eslint-plugin-prefer-arrow-functions": "^3.9.1",
+    "eslint-plugin-no-secrets": "^2.3.3",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-prefer-arrow-functions": "^4.0.0",
     "eslint-plugin-promise": "^7.3.0",
-    "eslint-plugin-regexp": "^3.1.0",
-    "eslint-plugin-security": "^4.0.0",
-    "eslint-plugin-sonarjs": "^4.0.3",
-    "eslint-plugin-unicorn": "^64.0.0",
-    "globals": "^17.6.0",
+    "eslint-plugin-regexp": "^3.3.2",
+    "eslint-plugin-security": "^4.2.1",
+    "eslint-plugin-unicorn": "^81.0.2",
+    "globals": "^17.15.0",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "valibot": "^1.4.1"
+    "valibot": "^1.6.0"
   }
 }

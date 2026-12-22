@@ -7,8 +7,8 @@ import type { Metadata } from "./Metadata.js";
  * @template T - The type of items in the collection
  */
 export type Collection<T> = {
-  /** Array of items, may be optional or undefined depending on usage */
-  readonly items: T[] | undefined;
-  /** Metadata about the collection */
-  readonly metadata: Metadata;
+	// Array of items, may be optional or undefined depending on usage
+	readonly items: T[] | undefined;
+	// Metadata about the collection
+	readonly metadata: Metadata;
 };

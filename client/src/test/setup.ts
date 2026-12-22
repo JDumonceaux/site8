@@ -1,5 +1,4 @@
-const setup = (): void => {
-  // whatever you need to setup globally
-};
+import * as matchers from "@testing-library/jest-dom/matchers";
+import { expect } from "vitest";
 
-export default setup;
+expect.extend(matchers);
