@@ -1,55 +1,49 @@
-import { lazy, useMemo } from 'react';
+import { lazy, useMemo } from "react";
 import {
-  createBrowserRouter,
-  createRoutesFromElements,
-  Route,
-  RouterProvider,
-} from 'react-router-dom';
+	createBrowserRouter,
+	createRoutesFromElements,
+	Route,
+	RouterProvider,
+} from "react-router-dom";
 
-import { authRoutes } from './routes/authRoutes';
-import { protectedContentRoutes } from './routes/protectedContentRoutes';
-import { publicRoutes } from './routes/publicRoutes';
+import { authRoutes } from "./routes/authRoutes";
+import { protectedContentRoutes } from "./routes/protectedContentRoutes";
+import { publicRoutes } from "./routes/publicRoutes";
 
 // ---------------------
 // Error Pages
 // ---------------------
-const NotFound = lazy(async () => import('../feature/site/NotFoundPage'));
-const ErrorPage = lazy(async () => import('../feature/site/ErrorPage'));
+const NotFound = lazy(async () => import("../feature/site/NotFoundPage"));
+const ErrorPage = lazy(async () => import("../feature/site/ErrorPage"));
 
 /**
  * Creates router configuration with proper route protection and organization
  */
 const createAppRouter = () => {
-  return createBrowserRouter(
-    createRoutesFromElements(
-      <Route
-        errorElement={<ErrorPage />}
-        path="/"
-      >
-        {/* ===== PUBLIC ROUTES (No Authentication Required) ===== */}
-        {publicRoutes}
-        {/* ===== AUTHENTICATION ROUTES (For Unauthenticated Users) ===== */}
-        {authRoutes}
-        {/* ===== PROTECTED ROUTES (Authentication Required) ===== */}
-        {protectedContentRoutes}
-        {/* ===== FALLBACK ROUTES ===== */}
-        <Route
-          element={<NotFound />}
-          path="*"
-        />
-      </Route>,
-    ),
-  );
+	return createBrowserRouter(
+		createRoutesFromElements(
+			<Route errorElement={<ErrorPage />} path="/">
+				{/* ===== PUBLIC ROUTES (No Authentication Required) ===== */}
+				{publicRoutes}
+				{/* ===== AUTHENTICATION ROUTES (For Unauthenticated Users) ===== */}
+				{authRoutes}
+				{/* ===== PROTECTED ROUTES (Authentication Required) ===== */}
+				{protectedContentRoutes}
+				{/* ===== FALLBACK ROUTES ===== */}
+				<Route element={<NotFound />} path="*" />
+			</Route>,
+		),
+	);
 };
 
 /**
  * App Router component with proper QueryClient management
  */
 const AppRouter = () => {
-  const router = useMemo(() => createAppRouter(), []);
+	const router = useMemo(() => createAppRouter(), []);
 
-  return <RouterProvider router={router} />;
+	return <RouterProvider router={router} />;
 };
 
-AppRouter.displayName = 'AppRouter';
+AppRouter.displayName = "AppRouter";
 export default AppRouter;

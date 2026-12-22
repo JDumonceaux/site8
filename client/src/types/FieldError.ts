@@ -3,20 +3,36 @@
  * Provides detailed error information for form validation.
  */
 export type FieldError = {
-	/** Error code identifying the type of validation error */
+	/**
+	Error code identifying the type of validation error
+	*/
 	code?: string;
-	/** Whether the validation must be exact */
+	/**
+	Whether the validation must be exact
+	*/
 	exact?: boolean;
-	/** Whether the bound is inclusive (for range validations) */
+	/**
+	Whether the bound is inclusive (for range validations)
+	*/
 	inclusive?: boolean;
-	/** Maximum allowed value (for numeric/length validations) */
+	/**
+	Maximum allowed value (for numeric/length validations)
+	*/
 	maximum?: number;
-	/** Human-readable error message */
+	/**
+	Human-readable error message
+	*/
 	message?: string;
-	/** Minimum required value (for numeric/length validations) */
+	/**
+	Minimum required value (for numeric/length validations)
+	*/
 	minimum?: number;
-	/** Whether the field is required */
+	/**
+	Whether the field is required
+	*/
 	required?: boolean;
-	/** The type of validation that failed */
+	/**
+	The type of validation that failed
+	*/
 	type?: string;
 };

@@ -22,14 +22,18 @@ type FieldFeedback = {
 	readonly tone: "error" | "info" | "warning";
 };
 
-/** Falls back when the value is missing or empty, like `value || fallback`. */
+/**
+Falls back when the value is missing or empty, like `value || fallback`.
+*/
 const orNonEmpty = (
 	value: string | undefined,
 	fallback: string | undefined,
 ): string | undefined =>
 	value === undefined || value === "" ? fallback : value;
 
-/** Adds the "* Required" hint to a required field that has no info message. */
+/**
+Adds the "* Required" hint to a required field that has no info message.
+*/
 export const withRequiredHint = (
 	messages: FieldMessages | undefined,
 	isRequired: boolean,

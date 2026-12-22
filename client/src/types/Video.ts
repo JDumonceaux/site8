@@ -2,11 +2,17 @@ import * as v from "valibot";
 
 export const VideoSchema = v.object({
 	id: v.number(),
-	/** Accessible title for the iframe (defaults to `title`) */
+	/**
+	Accessible title for the iframe (defaults to `title`)
+	*/
 	iframeTitle: v.optional(v.string()),
-	/** Displayed heading above the video */
+	/**
+	Displayed heading above the video
+	*/
 	title: v.string(),
-	/** Source URL for the embedded video */
+	/**
+	Source URL for the embedded video
+	*/
 	videoSrc: v.pipe(v.string(), v.url()),
 });
 

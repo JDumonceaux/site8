@@ -4,13 +4,21 @@ import type { JSX, ReactNode } from "react";
 import styled from "styled-components";
 
 export type AuthContainerProps = {
-	/** Form or other content to render beside the image */
+	/**
+	Form or other content to render beside the image
+	*/
 	children: ReactNode;
-	/** Optional error object with code and message */
+	/**
+	Optional error object with code and message
+	*/
 	error?: null | { code: string; message: string };
-	/** Illustration or graphic shown beside the form on wide windows */
+	/**
+	Illustration or graphic shown beside the form on wide windows
+	*/
 	leftImage: ReactNode;
-	/** Page title displayed above the form */
+	/**
+	Page title displayed above the form
+	*/
 	title: string;
 };
 

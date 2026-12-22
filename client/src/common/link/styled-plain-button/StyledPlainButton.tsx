@@ -3,13 +3,19 @@ import type { ButtonHTMLAttributes, JSX, ReactNode, Ref } from "react";
 import styled from "styled-components";
 
 export type StyledPlainButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-	/** Button content */
+	/**
+	Button content
+	*/
 	readonly children?: ReactNode;
-	/** Ref to the button element */
+	/**
+	Ref to the button element
+	*/
 	readonly ref?: Ref<HTMLButtonElement>;
 };
 
-/** A plain button styled as a link */
+/**
+A plain button styled as a link
+*/
 const StyledPlainButton = ({
 	children,
 	ref,

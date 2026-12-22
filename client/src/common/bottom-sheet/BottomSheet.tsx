@@ -65,10 +65,12 @@ const BottomSheet = ({
 	// The surface mounts only while open, so clear leftover drag state on attach.
 	const attachSurface = useCallback((surface: HTMLDivElement | null): void => {
 		surfaceRef.current = surface;
-		if (surface !== null) {
-			dragRef.current = null;
-			suppressClickRef.current = false;
+		if (surface === null) {
+			return;
 		}
+
+		dragRef.current = null;
+		suppressClickRef.current = false;
 	}, []);
 
 	const startDrag = (event: PointerEvent<HTMLButtonElement>): void => {

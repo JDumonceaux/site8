@@ -17,7 +17,7 @@ const ChangePasswordPage = (): JSX.Element => {
 		_prevState: unknown,
 		formData: FormData,
 	): Promise<FormState<ChangePassword>> => {
-		const temp = Object.fromEntries(formData.entries());
+		const temp = Object.fromEntries(formData);
 		const data: ChangePassword = { ...temp } as ChangePassword;
 
 		try {

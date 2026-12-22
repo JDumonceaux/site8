@@ -1,43 +1,43 @@
-import { isValidArray } from './helpers';
+import { isValidArray } from "./helpers";
 
-describe('isValidArray', () => {
-  test('should return true for a valid non-empty array', () => {
-    expect.hasAssertions();
+describe("isValidArray", () => {
+	test("should return true for a valid non-empty array", () => {
+		expect.hasAssertions();
 
-    const array = [1, 2, 3];
+		const array = [1, 2, 3];
 
-    const result = isValidArray(array);
+		const isResult = isValidArray(array);
 
-    expect(result).toBe(true);
-  });
+		expect(isResult).toBe(true);
+	});
 
-  test('should return false for an empty array', () => {
-    expect.hasAssertions();
+	test("should return false for an empty array", () => {
+		expect.hasAssertions();
 
-    const array: unknown[] = [];
+		const array: unknown[] = [];
 
-    const result = isValidArray(array);
+		const isResult = isValidArray(array);
 
-    expect(result).toBe(false);
-  });
+		expect(isResult).toBe(false);
+	});
 
-  test('should return false for undefined', () => {
-    expect.hasAssertions();
+	test("should return false for undefined", () => {
+		expect.hasAssertions();
 
-    const array = undefined;
+		const array = undefined;
 
-    const result = isValidArray(array);
+		const isResult = isValidArray(array);
 
-    expect(result).toBe(false);
-  });
+		expect(isResult).toBe(false);
+	});
 
-  test('should return false for null', () => {
-    expect.hasAssertions();
+	test("should return false for null", () => {
+		expect.hasAssertions();
 
-    const array = null;
+		const array = null;
 
-    const result = isValidArray(array);
+		const isResult = isValidArray(array);
 
-    expect(result).toBe(false);
-  });
+		expect(isResult).toBe(false);
+	});
 });

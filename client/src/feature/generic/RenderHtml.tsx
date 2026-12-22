@@ -42,10 +42,7 @@ const options: HTMLReactParserOptions = {
 };
 
 const parseHtml = (htmlText?: string) => {
-	if (!htmlText) {
-		return null;
-	}
-	return parse(htmlText, options);
+	return htmlText ? parse(htmlText, options) : null;
 };
 
 const RenderHtml = ({ text }: RenderHtmlProps) => {

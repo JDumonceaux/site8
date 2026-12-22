@@ -4,11 +4,17 @@ import BaseLayout from "@feature/layouts/base-layout/BaseLayout";
 import { type JSX, memo } from "react";
 
 type UnifiedLayoutProps = {
-	/** Whether to display the avatar in the app bar */
+	/**
+	Whether to display the avatar in the app bar
+	*/
 	readonly hasAvatar?: boolean;
-	/** Whether to display the app shell (app bar, navigation rail and drawer) */
+	/**
+	Whether to display the app shell (app bar, navigation rail and drawer)
+	*/
 	readonly hasHeader?: boolean;
-	/** Whether to include the app initializer */
+	/**
+	Whether to include the app initializer
+	*/
 	readonly hasInitializer?: boolean;
 };
 

@@ -7,25 +7,45 @@ import type { JSX } from "react";
 import styled from "styled-components";
 
 export type TestFiltersDialogProps = {
-	/** All available tags for filtering */
+	/**
+	All available tags for filtering
+	*/
 	allTags: readonly string[];
-	/** Whether grouped view is enabled */
+	/**
+	Whether grouped view is enabled
+	*/
 	isGrouped: boolean;
-	/** Whether the dialog is open */
+	/**
+	Whether the dialog is open
+	*/
 	isOpen: boolean;
-	/** Callback when dialog should close */
+	/**
+	Callback when dialog should close
+	*/
 	onClose: () => void;
-	/** Current section filter value */
+	/**
+	Current section filter value
+	*/
 	sectionFilter: string;
-	/** All available section names for filtering */
+	/**
+	All available section names for filtering
+	*/
 	sectionNames: readonly string[];
-	/** Callback to update isGrouped state */
+	/**
+	Callback to update isGrouped state
+	*/
 	setIsGrouped: (grouped: boolean) => void;
-	/** Callback to update section filter */
+	/**
+	Callback to update section filter
+	*/
 	setSectionFilter: (section: string) => void;
-	/** Callback to update tag filter */
+	/**
+	Callback to update tag filter
+	*/
 	setTagFilter: (tag: string) => void;
-	/** Current tag filter value */
+	/**
+	Current tag filter value
+	*/
 	tagFilter: string;
 };
 
@@ -61,15 +81,15 @@ const TestFiltersDialog = ({
 
 	return (
 		<SideSheet
-			isOpen={isOpen}
-			onApply={onClose}
-			onClose={onClose}
 			applyText="Done"
 			footerStart={
 				<Button onClick={handleClearAll} variant="text">
 					Clear all
 				</Button>
 			}
+			isOpen={isOpen}
+			onApply={onClose}
+			onClose={onClose}
 			title="Filters"
 		>
 			<Switch

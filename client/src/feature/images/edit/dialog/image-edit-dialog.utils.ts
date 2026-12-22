@@ -48,11 +48,7 @@ export const getFolderLabelFromSource = (source: string): string => {
 
 	const relativePath = source.slice(IMAGE_BASE.length + 1);
 	const segments = relativePath.split("/").filter(Boolean);
-	if (segments.length <= 1) {
-		return "Root";
-	}
-
-	return segments.slice(0, -1).join("/");
+	return segments.length <= 1 ? "Root" : segments.slice(0, -1).join("/");
 };
 
 export const validateEditForm = ({
@@ -70,17 +66,17 @@ export const validateEditForm = ({
 }): FormValidationResult => {
 	const hasTitle = Boolean(title.trim());
 	const hasTargetFileName = Boolean(targetFileName.trim());
-	const extensionChanged =
+	const isExtensionChanged =
 		hasTargetFileName && hasExtensionChanged(originalFileName, targetFileName);
-	const fileNameMessages = extensionChanged
+	const fileNameMessages = isExtensionChanged
 		? EXTENSION_WARNING_MESSAGES
 		: undefined;
 
-	const isValid = hasImage && hasTitle && !extensionChanged && !isWorking;
-	const hasValidationErrors = !hasImage || !hasTitle || extensionChanged;
+	const isValid = hasImage && hasTitle && !isExtensionChanged && !isWorking;
+	const hasValidationErrors = !hasImage || !hasTitle || isExtensionChanged;
 
 	return {
-		...(fileNameMessages ? { fileNameMessages } : {}),
+		...(fileNameMessages && { fileNameMessages }),
 		hasValidationErrors,
 		isValid,
 	};

@@ -1,16 +1,16 @@
-import * as v from 'valibot';
+import * as v from "valibot";
 import {
-  optionalEmail,
-  optionalNumber,
-  optionalString,
-  optionalTel,
-  optionalUrl,
-  requiredEmail,
-  requiredNumber,
-  requiredString,
-  requiredTel,
-  requiredUrl,
-} from './schemas';
+	optionalEmail,
+	optionalNumber,
+	optionalString,
+	optionalTel,
+	optionalUrl,
+	requiredEmail,
+	requiredNumber,
+	requiredString,
+	requiredTel,
+	requiredUrl,
+} from "./schemas";
 
 /**
  * Utility to get appropriate Valibot schema based on input type and attributes
@@ -27,28 +27,28 @@ import {
  * ```
  */
 export const getSchemaForInputType = (
-  type: string,
-  isRequired = false,
-  customMessage?: string,
+	type: string,
+	isRequired = false,
+	customMessage?: string,
 ): v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>> => {
-  switch (type) {
-    case 'email': {
-      return isRequired ? requiredEmail(customMessage) : optionalEmail();
-    }
-    case 'number': {
-      return isRequired ? requiredNumber(customMessage) : optionalNumber;
-    }
-    case 'tel': {
-      return isRequired ? requiredTel(customMessage) : optionalTel();
-    }
-    case 'url': {
-      return isRequired ? requiredUrl(customMessage) : optionalUrl();
-    }
-    default: {
-      // 'text', 'password', 'search', and other text-like inputs
-      return isRequired ? requiredString(customMessage) : optionalString;
-    }
-  }
+	switch (type) {
+		case "email": {
+			return isRequired ? requiredEmail(customMessage) : optionalEmail();
+		}
+		case "number": {
+			return isRequired ? requiredNumber(customMessage) : optionalNumber;
+		}
+		case "tel": {
+			return isRequired ? requiredTel(customMessage) : optionalTel();
+		}
+		case "url": {
+			return isRequired ? requiredUrl(customMessage) : optionalUrl();
+		}
+		default: {
+			// 'text', 'password', 'search', and other text-like inputs
+			return isRequired ? requiredString(customMessage) : optionalString;
+		}
+	}
 };
 
 /**
@@ -68,21 +68,21 @@ export const getSchemaForInputType = (
  * ```
  */
 export const validateByType = (
-  value: unknown,
-  type: string,
-  isRequired = false,
+	value: unknown,
+	type: string,
+	isRequired = false,
 ): { error?: string; success: boolean } => {
-  const schema = getSchemaForInputType(type, isRequired);
-  const result = v.safeParse(schema, value);
+	const schema = getSchemaForInputType(type, isRequired);
+	const result = v.safeParse(schema, value);
 
-  if (result.success) {
-    return { success: true };
-  }
+	if (result.success) {
+		return { success: true };
+	}
 
-  return {
-    error: result.issues[0].message,
-    success: false,
-  };
+	return {
+		error: result.issues[0].message,
+		success: false,
+	};
 };
 
 /**
@@ -101,28 +101,28 @@ export const validateByType = (
  * ```
  */
 export const createSchemaFromFields = (
-  fields: Record<
-    string,
-    { customMessage?: string; isRequired?: boolean; type: string }
-  >,
+	fields: Record<
+		string,
+		{ customMessage?: string; isRequired?: boolean; type: string }
+	>,
 ): v.ObjectSchema<
-  Record<string, v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>,
-  undefined
+	Record<string, v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>,
+	undefined
 > => {
-  const schemaShape: Record<
-    string,
-    v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
-  > = {};
+	const schemaShape: Record<
+		string,
+		v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
+	> = {};
 
-  for (const [fieldName, fieldDefinition] of Object.entries(fields)) {
-    schemaShape[fieldName] = getSchemaForInputType(
-      fieldDefinition.type,
-      fieldDefinition.isRequired ?? false,
-      fieldDefinition.customMessage,
-    );
-  }
+	for (const [fieldName, fieldDefinition] of Object.entries(fields)) {
+		schemaShape[fieldName] = getSchemaForInputType(
+			fieldDefinition.type,
+			fieldDefinition.isRequired ?? false,
+			fieldDefinition.customMessage,
+		);
+	}
 
-  return v.object(schemaShape);
+	return v.object(schemaShape);
 };
 
 /**
@@ -132,11 +132,11 @@ export const createSchemaFromFields = (
  * @returns Formatted error message
  */
 export const formatValidationError = (
-  error: string | undefined | v.BaseIssue<unknown>,
+	error: string | undefined | v.BaseIssue<unknown>,
 ): string | undefined => {
-  if (!error) return undefined;
-  if (typeof error === 'string') return error;
-  return error.message;
+	if (!error) return undefined;
+	if (typeof error === "string") return error;
+	return error.message;
 };
 
 /**
@@ -146,11 +146,11 @@ export const formatValidationError = (
  * @returns True if value is considered empty
  */
 export const isEmpty = (value: unknown): boolean => {
-  if (value === null || value === undefined) return true;
-  if (typeof value === 'string') return value.trim() === '';
-  if (Array.isArray(value)) return value.length === 0;
-  if (typeof value === 'object') return Object.keys(value).length === 0;
-  return false;
+	if (value === null || value === undefined) return true;
+	if (typeof value === "string") return value.trim() === "";
+	if (Array.isArray(value)) return value.length === 0;
+	if (typeof value === "object") return Object.keys(value).length === 0;
+	return false;
 };
 
 /**
@@ -161,17 +161,17 @@ export const isEmpty = (value: unknown): boolean => {
  * @returns Debounced validation function
  */
 export const debounceValidation = <T extends unknown[]>(
-  fn: (...args: T) => void,
-  delay = 300,
+	fn: (...args: T) => void,
+	delay = 300,
 ): ((...args: T) => void) => {
-  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+	let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-  return (...args: T) => {
-    if (timeoutId !== undefined) {
-      clearTimeout(timeoutId);
-    }
-    timeoutId = setTimeout(() => {
-      fn(...args);
-    }, delay);
-  };
+	return (...args: T) => {
+		if (timeoutId !== undefined) {
+			clearTimeout(timeoutId);
+		}
+		timeoutId = setTimeout(() => {
+			fn(...args);
+		}, delay);
+	};
 };

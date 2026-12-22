@@ -1,7 +1,7 @@
-import useMenu from '@feature/menu/useMenu';
+import useMenu from "@feature/menu/useMenu";
 
 const useAppInitializer = () => {
-  const {} = useMenu();
+	const {} = useMenu();
 };
 
 export default useAppInitializer;

@@ -128,11 +128,13 @@ const useTestMutations = ({
 			}
 		},
 		onSuccess: (data) => {
-			if (data !== null) {
-				void queryClient.invalidateQueries({ queryKey: ["tests"] });
-				if (onMoveSuccess) {
-					onMoveSuccess();
-				}
+			if (data === null) {
+				return;
+			}
+
+			void queryClient.invalidateQueries({ queryKey: ["tests"] });
+			if (onMoveSuccess) {
+				onMoveSuccess();
 			}
 		},
 	});

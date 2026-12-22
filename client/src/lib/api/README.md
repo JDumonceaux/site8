@@ -17,7 +17,7 @@ Centralized network layer for the client app.
 ## Core Usage
 
 ```ts
-import { apiClient } from '@lib/api';
+import { apiClient } from "@lib/api";
 
 const data = await apiClient.get<MyResponse>(url);
 await apiClient.post(url, payload);
@@ -30,42 +30,43 @@ await apiClient.delete(url);
 
 ```ts
 const useItems = () =>
-  useQuery({
-    queryKey: ['items'],
-    queryFn: ({ signal }) => apiClient.get<ItemsResponse>(endpoint, { signal }),
-  });
+	useQuery({
+		queryKey: ["items"],
+		queryFn: ({ signal }) => apiClient.get<ItemsResponse>(endpoint, { signal }),
+	});
 ```
 
 ## React Query: Mutation Example
 
 ```ts
 const mutation = useMutation({
-  mutationFn: (payload: UpdatePayload) => apiClient.put<UpdateResponse>(endpoint, payload),
+	mutationFn: (payload: UpdatePayload) =>
+		apiClient.put<UpdateResponse>(endpoint, payload),
 });
 ```
 
 ## Interceptors
 
 ```ts
-import { apiClient } from '@lib/api';
+import { apiClient } from "@lib/api";
 
 apiClient.useRequestInterceptor((context) => {
-  return {
-    ...context,
-    init: {
-      ...context.init,
-      headers: {
-        ...(context.init.headers ?? {}),
-        'X-Client': 'site8',
-      },
-    },
-  };
+	return {
+		...context,
+		init: {
+			...context.init,
+			headers: {
+				...(context.init.headers ?? {}),
+				"X-Client": "site8",
+			},
+		},
+	};
 });
 
 apiClient.useResponseInterceptor((response) => response);
 
 apiClient.useErrorInterceptor((error, context) => {
-  console.error('API Error', { error, url: context.url });
+	console.error("API Error", { error, url: context.url });
 });
 ```
 
@@ -84,9 +85,9 @@ Example:
 
 ```ts
 await apiClient.get(endpoint, {
-  retries: 2,
-  retryDelayMs: 500,
-  timeoutMs: 15000,
+	retries: 2,
+	retryDelayMs: 500,
+	timeoutMs: 15000,
 });
 ```
 

@@ -107,16 +107,18 @@ export const useTestItemDialogActions = ({
 	}, [clearErrors, onClose]);
 
 	const handleDelete = useCallback(() => {
-		if (!item || !onDelete) return;
-
 		if (
-			globalThis.confirm(
+			!item ||
+			!onDelete ||
+			!globalThis.confirm(
 				`Are you sure you want to delete "${item.name}"? This action cannot be undone.`,
 			)
 		) {
-			onDelete(item.id);
-			onClose();
+			return;
 		}
+
+		onDelete(item.id);
+		onClose();
 	}, [item, onDelete, onClose]);
 
 	const handleCopy = useCallback(() => {

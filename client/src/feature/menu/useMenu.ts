@@ -12,7 +12,9 @@ const useMenuQuery = createQueryHook<Menu>({
 export type UseMenuReturn = {
 	data?: Menu;
 	error: unknown;
-	/** Search for a menu item by title (case-insensitive) */
+	/**
+	Search for a menu item by title (case-insensitive)
+	*/
 	findMenuItem: (title: string) => MenuItem | undefined;
 	getRootMenuItems: () => MenuItem[];
 	isError: boolean;
@@ -23,10 +25,11 @@ const useMenu = (): UseMenuReturn => {
 	const { data, error, isError, isLoading } = useMenuQuery();
 
 	const findMenuItem = (title: string): MenuItem | undefined => {
-		if (!data?.items) return undefined;
-		return data.items.find(
-			(item) => item.title?.toLowerCase() === title.toLowerCase(),
-		);
+		return data?.items
+			? data.items.find(
+					(item) => item.title?.toLowerCase() === title.toLowerCase(),
+				)
+			: undefined;
 	};
 
 	// Get root level menu items

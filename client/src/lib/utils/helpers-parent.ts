@@ -4,13 +4,13 @@
  * If items is an empty array, returns "0,0".
  */
 export const combineParent = (
-  items?: { id?: number; seq?: number }[],
+	items?: { id?: number; seq?: number }[],
 ): string => {
-  if (items == null) return '';
-  const values = items.flatMap((item) =>
-    [item.id, item.seq].filter((v) => v !== undefined).map(String),
-  );
-  return values.length > 0 ? values.join(',') : '0,0';
+	if (items == null) return "";
+	const values = items.flatMap((item) =>
+		[item.id, item.seq].filter((v) => v !== undefined).map(String),
+	);
+	return values.length > 0 ? values.join(",") : "0,0";
 };
 
 /**
@@ -18,22 +18,22 @@ export const combineParent = (
  * Returns undefined if the input is invalid or the number of values is not even.
  */
 export const splitParent = (
-  value?: string,
+	value?: string,
 ): undefined | { id: number; seq: number }[] => {
-  if (value == null || value.trim() === '') return undefined;
-  const parts = value.trim().split(',');
-  if (parts.length % 2 !== 0) return undefined;
+	if (value == null || value.trim() === "") return undefined;
+	const parts = value.trim().split(",");
+	if (parts.length % 2 !== 0) return undefined;
 
-  const result: { id: number; seq: number }[] = [];
-  for (let index = 0; index < parts.length; index += 2) {
-    const idStr = parts[index];
-    const seqStr = parts[index + 1];
-    if (idStr === undefined || seqStr === undefined) continue;
-    const id = Number.parseInt(idStr, 10);
-    const seq = Number.parseInt(seqStr, 10);
-    if (!Number.isNaN(id) && !Number.isNaN(seq)) {
-      result.push({ id, seq });
-    }
-  }
-  return result.length > 0 ? result : undefined;
+	const result: { id: number; seq: number }[] = [];
+	for (let index = 0; index < parts.length; index += 2) {
+		const idStr = parts[index];
+		const seqStr = parts[index + 1];
+		if (idStr === undefined || seqStr === undefined) continue;
+		const id = Number.parseInt(idStr, 10);
+		const seq = Number.parseInt(seqStr, 10);
+		if (!Number.isNaN(id) && !Number.isNaN(seq)) {
+			result.push({ id, seq });
+		}
+	}
+	return result.length > 0 ? result : undefined;
 };

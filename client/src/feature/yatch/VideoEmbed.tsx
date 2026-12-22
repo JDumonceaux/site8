@@ -2,7 +2,9 @@ import type { Video } from "@types";
 import type { JSX } from "react";
 import styled from "styled-components";
 
-/** Responsive video embed with title */
+/**
+Responsive video embed with title
+*/
 const VideoEmbed = ({
 	iframeTitle,
 	title,

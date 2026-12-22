@@ -17,9 +17,9 @@ const ImageBlock = ({ alt, src, title }: ImageBlockProps) => {
 				alt={alt ?? title ?? ""}
 				loading="lazy"
 				src={src}
-				title={title != null && title !== "" ? title : undefined}
+				title={title == null || title === "" ? undefined : title}
 			/>
-			{title != null && title !== "" ? <Title>{title}</Title> : null}
+			{title == null || title === "" ? null : <Title>{title}</Title>}
 		</Section>
 	);
 };

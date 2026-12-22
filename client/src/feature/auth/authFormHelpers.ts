@@ -36,7 +36,7 @@ export const createFormAction = <TInput, TOutput>(
 		_prevState: unknown,
 		formData: FormData,
 	): Promise<SimpleFormState> => {
-		const data = Object.fromEntries(formData.entries());
+		const data = Object.fromEntries(formData);
 
 		const result = safeParse<TOutput>(schema, data);
 		if (!result.success || !result.data) {

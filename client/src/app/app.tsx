@@ -1,26 +1,25 @@
-import { type JSX, lazy, Suspense } from 'react';
-
-import AppProvider from '@providers/AppProvider';
-import { usePreloadResources } from './usePreloadResources';
+import AppProvider from "@providers/AppProvider";
+import { type JSX, lazy, Suspense } from "react";
+import { usePreloadResources } from "./usePreloadResources";
 
 // Lazy‐load the router for code-splitting
-const AppRouter = lazy(async () => import('./RouterProvider'));
+const AppRouter = lazy(async () => import("./RouterProvider"));
 
 /**
  * Root application component
  */
 const App = (): JSX.Element => {
-  usePreloadResources();
+	usePreloadResources();
 
-  return (
-    <AppProvider>
-      <Suspense
-        fallback={<output aria-live="polite">Loading application…</output>}
-      >
-        <AppRouter />
-      </Suspense>
-    </AppProvider>
-  );
+	return (
+		<AppProvider>
+			<Suspense
+				fallback={<output aria-live="polite">Loading application…</output>}
+			>
+				<AppRouter />
+			</Suspense>
+		</AppProvider>
+	);
 };
 
 export default App;

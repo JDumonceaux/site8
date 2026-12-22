@@ -25,9 +25,7 @@ const formatFolderLabel = (folderPath: string): string => {
 	return folderPath
 		.split("/")
 		.filter(Boolean)
-		.map((part) =>
-			capitalizePart(part.replaceAll("_", " ").replaceAll("-", " ")),
-		)
+		.map((part) => capitalizePart(part.replaceAll(/[-_]/g, " ")))
 		.join(" / ");
 };
 

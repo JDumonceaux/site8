@@ -34,11 +34,7 @@ const getErrorMessage = (error: unknown): string => {
 		}
 	}
 
-	if (error instanceof Error) {
-		return error.message;
-	}
-
-	return String(error);
+	return error instanceof Error ? error.message : String(error);
 };
 
 const useUpdateImage = (
@@ -58,7 +54,7 @@ const useUpdateImage = (
 					src: params.src,
 					targetFileName: params.targetFileName,
 					title: params.title,
-					...(params.targetFolder ? { targetFolder: params.targetFolder } : {}),
+					...(params.targetFolder && { targetFolder: params.targetFolder }),
 				},
 			);
 		},

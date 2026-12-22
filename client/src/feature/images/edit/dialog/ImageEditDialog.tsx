@@ -46,8 +46,6 @@ type ImageEditDialogProps = {
 const DELETE_CONFIRM_FIELD = "confirmDelete";
 const DELETE_CONFIRM_LINE = "image-edit";
 
-type IdentifyStatus = "error" | "idle" | "returned" | "sent";
-
 const getImageDescription = (image: ImageItem | null): string => {
 	if (!image) {
 		return "";
@@ -68,6 +66,7 @@ const ImageEditDialog = ({
 	onSave,
 	saveError,
 }: ImageEditDialogProps): JSX.Element => {
+	type IdentifyStatus = "error" | "idle" | "returned" | "sent";
 	const currentFolder = image?.currentFolder ?? "Root";
 
 	const [targetFolderInput, setTargetFolderInput] = useState<null | string>(
@@ -127,7 +126,7 @@ const ImageEditDialog = ({
 			: identifyStatus === "returned"
 				? "success"
 				: "info";
-	const showIdentifyStatus = identifyStatus !== "idle";
+	const isShowIdentifyStatus = identifyStatus !== "idle";
 
 	return (
 		<Dialog
@@ -137,7 +136,7 @@ const ImageEditDialog = ({
 						{validation.hasValidationErrors ? "Please correct errors" : null}
 						{!validation.hasValidationErrors && saveError ? saveError : null}
 					</FooterMessageArea>
-					{showIdentifyStatus ? (
+					{isShowIdentifyStatus ? (
 						<IdentifyStatusSection
 							$tone={identifyStatusTone}
 							aria-live="polite"
@@ -171,10 +170,12 @@ const ImageEditDialog = ({
 										return;
 									}
 
-									if (image) {
-										resetLocalState();
-										onDelete(image);
+									if (!image) {
+										return;
 									}
+
+									resetLocalState();
+									onDelete(image);
 								}}
 								variant="ghost"
 							>
@@ -272,10 +273,12 @@ const ImageEditDialog = ({
 			isOpen={isOpen}
 			label="Edit Image"
 			onOpenChange={(open) => {
-				if (!open) {
-					resetLocalState();
-					onClose();
+				if (open) {
+					return;
 				}
+
+				resetLocalState();
+				onClose();
 			}}
 			size="md"
 		>

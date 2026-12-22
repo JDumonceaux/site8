@@ -47,8 +47,9 @@ const useTravelMenu = (): UseTravelMenuReturn => {
 	};
 
 	const findMenuItem = (id: number): MenuItem | undefined => {
-		if (data?.items == null) return undefined;
-		return findMenuItemRecursive(data.items, id);
+		return data?.items == null
+			? undefined
+			: findMenuItemRecursive(data.items, id);
 	};
 
 	// Get root level menu items (countries) - memoized to prevent re-renders

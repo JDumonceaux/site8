@@ -7,11 +7,6 @@ type MoveImagesParams = {
 	readonly targetFolder: string;
 };
 
-type MoveImagesResponse = {
-	readonly movedCount: number;
-	readonly ok: boolean;
-};
-
 export type UseMoveImagesResult = {
 	readonly isPending: boolean;
 	readonly moveImages: (params: MoveImagesParams) => void;
@@ -21,6 +16,10 @@ const useMoveImages = (
 	onSuccess?: (movedCount: number) => void,
 	onError?: (error: Error) => void,
 ): UseMoveImagesResult => {
+	type MoveImagesResponse = {
+		readonly movedCount: number;
+		readonly ok: boolean;
+	};
 	const queryClient = useQueryClient();
 
 	const { isPending, mutate: moveImages } = useMutation({

@@ -16,17 +16,17 @@ export type PlaceFormValues = {
 };
 
 const formatTags = (tags: string[] | undefined): string => {
-	if (!tags || tags.length === 0) return "";
-	return tags.join(", ");
+	return !tags || tags.length === 0 ? "" : tags.join(", ");
 };
 
 export const parseTags = (tagsString: string): string[] | undefined => {
 	const trimmed = tagsString.trim();
-	if (!trimmed) return undefined;
 	return trimmed
-		.split(",")
-		.map((tag) => tag.trim())
-		.filter((tag) => tag.length > 0);
+		? trimmed
+				.split(",")
+				.map((tag) => tag.trim())
+				.filter((tag) => tag.length > 0)
+		: undefined;
 };
 
 const toOptionalNumber = (value: string): number | undefined => {

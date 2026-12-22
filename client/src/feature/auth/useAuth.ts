@@ -50,7 +50,7 @@ const useAuth = () => {
 	const initial = authState.email
 		? authState.email.at(0)?.toUpperCase()
 		: undefined;
-	const authorized = authState.accessToken != null;
+	const isAuthorized = authState.accessToken != null;
 
 	return {
 		// State
@@ -69,7 +69,7 @@ const useAuth = () => {
 		authForgetDevice: sessionOps.authForgetDevice,
 		authGetCurrentUser: sessionOps.authGetCurrentUser,
 
-		authorized,
+		authorized: isAuthorized,
 		authRefreshAuthSession: sessionOps.authRefreshAuthSession,
 		authRememberDevice: sessionOps.authRememberDevice,
 		authResendConfirmationCode: signUpOps.authResendConfirmationCode,

@@ -1,12 +1,11 @@
+import { configureStore } from "@reduxjs/toolkit";
 import {
-  type TypedUseSelectorHook,
-  useDispatch,
-  useSelector,
-} from 'react-redux';
-
-import { configureStore } from '@reduxjs/toolkit';
-import appReducer from './appSlice';
-import snackbarReducer from './snackbarSlice';
+	type TypedUseSelectorHook,
+	useDispatch,
+	useSelector,
+} from "react-redux";
+import appReducer from "./appSlice";
+import snackbarReducer from "./snackbarSlice";
 
 /**
  * Configure the Redux store with:
@@ -15,22 +14,26 @@ import snackbarReducer from './snackbarSlice';
  * - (Optional) preloadedState, enhancers, or listener middleware
  */
 export const store = configureStore({
-  devTools: !import.meta.env.PROD,
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      immutableCheck: true,
-      serializableCheck: true,
-    }),
-  reducer: {
-    appSettings: appReducer,
-    snackbar: snackbarReducer,
-  },
+	devTools: !import.meta.env.PROD,
+	middleware: (getDefaultMiddleware) =>
+		getDefaultMiddleware({
+			immutableCheck: true,
+			serializableCheck: true,
+		}),
+	reducer: {
+		appSettings: appReducer,
+		snackbar: snackbarReducer,
+	},
 });
 
-/** Infer the RootState type from the store itself */
+/**
+Infer the RootState type from the store itself
+*/
 export type RootState = ReturnType<typeof store.getState>;
 
-/** Infer the AppDispatch type from the store's dispatch function */
+/**
+Infer the AppDispatch type from the store's dispatch function
+*/
 export type AppDispatch = typeof store.dispatch;
 
 /**

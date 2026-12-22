@@ -1,6 +1,8 @@
-/* -------------------------------------------------------------------------- */
-/*                               App Metadata                                 */
-/* -----------------------------------------------------------------U--------- */
+/*
+--------------------------------------------------------------------------
+App Metadata
+-----------------------------------------------------------------U---------
+*/
 export const APP_AUTHOR = "ReactTotal.io";
 export const APP_COPYRIGHT = "Copyright © 2026 ReactTotal.io";
 export const APP_COPYRIGHT_NOTICE = `${APP_COPYRIGHT} ${APP_AUTHOR}`;
@@ -10,9 +12,11 @@ export const APP_DESCRIPTION = "ReactTotal.io - React, TypeScript, Node.js";
 export const APP_NAME = "ReactTotal.io";
 export const APP_VERSION = "0.0.1";
 
-/* -------------------------------------------------------------------------- */
-/*                              Query & Timing                                */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+Query & Timing
+--------------------------------------------------------------------------
+*/
 export const QueryTime = {
 	FIVE_MINUTES: 1000 * 60 * 5,
 	ONE_SECOND: 1000,
@@ -27,22 +31,26 @@ export const QueryTimeComputed = {
 	STALE_TIME_PREFETCH: 1000 * 60, // 1 minute
 } as const satisfies Record<string, number>;
 
-/* -------------------------------------------------------------------------- */
-/*                          API and Route Constants                           */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+API and Route Constants
+--------------------------------------------------------------------------
+*/
 // NOTE: VITE_API_URL is intentionally read with an `as` cast rather than via the
 // Valibot-validated `env` object in lib/env.ts to avoid a circular module
 // dependency (env.ts itself imports from lib/).  Tracked for future consolidation.
 
 const API_ROOT: string =
-	(import.meta.env["VITE_API_URL"] as string | undefined) ??
+	(import.meta.env.VITE_API_URL as string | undefined) ??
 	"http://localhost:3005/api";
 
 export const IMAGE_BASE = "/images";
 
-/* -------------------------------------------------------------------------- */
-/*                              Service URLs                                  */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+Service URLs
+--------------------------------------------------------------------------
+*/
 export const ServiceUrl = {
 	ENDPOINT_GENERIC: `${API_ROOT}/generic`,
 	ENDPOINT_IMAGE_DELETE: `${API_ROOT}/image/item`,
@@ -65,9 +73,11 @@ export const ServiceUrl = {
 // Dynamic endpoint helpers
 export const ENDPOINT_TEST = (id: number): string => `${API_ROOT}/tests/${id}`;
 
-/* -------------------------------------------------------------------------- */
-/*                              Field Constants                               */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+Field Constants
+--------------------------------------------------------------------------
+*/
 export const AUTH_CODE_LENGTH = 6;
 export const MAX_EMAIL_LENGTH = 250;
 export const MAX_PASSWORD_LENGTH = 60;
@@ -75,9 +85,11 @@ export const MIN_PASSWORD_LENGTH = 8;
 export const REQUIRED_FIELD = "Required Field";
 export const SNACKBAR_DEFAULT_DURATION = 3000;
 
-/* -------------------------------------------------------------------------- */
-/*                              UI Component Defaults                         */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+UI Component Defaults
+--------------------------------------------------------------------------
+*/
 export const UI_DEFAULTS = {
 	AVATAR_DEFAULT_DELAY: 600,
 	AVATAR_DEFAULT_SIZE: 40,
@@ -86,9 +98,11 @@ export const UI_DEFAULTS = {
 	FALLBACK_MIN_LINES: 1,
 } as const;
 
-/* -------------------------------------------------------------------------- */
-/*                         Authentication Error Messages                      */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+Authentication Error Messages
+--------------------------------------------------------------------------
+*/
 export const AUTH_ERROR_MESSAGES = {
 	authCodeInvalidType: "Code must be a string of digits",
 	authCodeRequired: "Code is required.",
@@ -99,18 +113,22 @@ export const AUTH_ERROR_MESSAGES = {
 	passwordRequired: "Password is required.",
 } as const;
 
-/* -------------------------------------------------------------------------- */
-/*                             Form Constants                                 */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+Form Constants
+--------------------------------------------------------------------------
+*/
 export const FORM_CONSTANTS = {
 	CODE_CONTENT_ROWS: 6,
 	COMMENTS_ROWS: 4,
 	DEFAULT_CODE_TYPE: "Prompt",
 } as const;
 
-/* -------------------------------------------------------------------------- */
-/*                          Default React Query Options                       */
-/* -------------------------------------------------------------------------- */
+/*
+--------------------------------------------------------------------------
+Default React Query Options
+--------------------------------------------------------------------------
+*/
 export const USEQUERY_DEFAULT_OPTIONS = {
 	gcTime: QueryTimeComputed.GC_TIME,
 	refetchInterval: QueryTime.REFETCH_INTERVAL,

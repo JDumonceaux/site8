@@ -18,9 +18,9 @@
  * ```
  */
 export const isNonEmptyString = (
-  value: null | string | undefined,
+	value: null | string | undefined,
 ): value is string => {
-  return value !== null && value !== undefined && value !== '';
+	return value !== null && value !== undefined && value !== "";
 };
 
 /**
@@ -38,9 +38,9 @@ export const isNonEmptyString = (
  * ```
  */
 export const isNonZero = (
-  value: null | number | undefined,
+	value: null | number | undefined,
 ): value is number => {
-  return value !== null && value !== undefined && value !== 0;
+	return value !== null && value !== undefined && value !== 0;
 };
 
 /**
@@ -58,9 +58,9 @@ export const isNonZero = (
  * ```
  */
 export const isPositive = (
-  value: null | number | undefined,
+	value: null | number | undefined,
 ): value is number => {
-  return value !== null && value !== undefined && value > 0;
+	return value !== null && value !== undefined && value > 0;
 };
 
 /**
@@ -78,7 +78,7 @@ export const isPositive = (
  * ```
  */
 export const isDefined = <T>(value: null | T | undefined): value is T => {
-  return value !== null && value !== undefined;
+	return value !== null && value !== undefined;
 };
 
 /**
@@ -96,7 +96,7 @@ export const isDefined = <T>(value: null | T | undefined): value is T => {
  * ```
  */
 export const hasItems = <T>(value: null | T[] | undefined): value is T[] => {
-  return value !== null && value !== undefined && value.length > 0;
+	return value !== null && value !== undefined && value.length > 0;
 };
 
 /**
@@ -114,7 +114,7 @@ export const hasItems = <T>(value: null | T[] | undefined): value is T[] => {
  * ```
  */
 export const isEmpty = (
-  value: null | string | undefined | unknown[],
+	value: null | string | undefined | unknown[],
 ): boolean => {
-  return value === null || value === undefined || value.length === 0;
+	return value === null || value === undefined || value.length === 0;
 };

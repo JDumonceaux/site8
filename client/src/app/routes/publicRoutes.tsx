@@ -1,21 +1,21 @@
 // Route configuration files export JSX elements, not components — fast-refresh warning suppressed intentionally.
 /* eslint-disable react-refresh/only-export-components */
-import { lazy } from 'react';
-import { Route } from 'react-router-dom';
+import { lazy } from "react";
+import { Route } from "react-router-dom";
 
 const UnifiedLayout = lazy(
-  async () => import('../../feature/layouts/unified-layout/UnifiedLayout'),
+	async () => import("../../feature/layouts/unified-layout/UnifiedLayout"),
 );
-const Home = lazy(async () => import('../../feature/home/HomePage'));
-const Sitemap = lazy(async () => import('../../feature/site/SitemapPage'));
+const Home = lazy(async () => import("../../feature/home/HomePage"));
+const Sitemap = lazy(async () => import("../../feature/site/SitemapPage"));
 const TermsOfUsePage = lazy(
-  async () => import('../../feature/site/TermsOfUsePage'),
+	async () => import("../../feature/site/TermsOfUsePage"),
 );
 const CookiesUsePage = lazy(
-  async () => import('../../feature/site/CookiesUsePage'),
+	async () => import("../../feature/site/CookiesUsePage"),
 );
 const PrivacyPolicyPage = lazy(
-  async () => import('../../feature/site/PrivacyPolicyPage'),
+	async () => import("../../feature/site/PrivacyPolicyPage"),
 );
 
 /**
@@ -23,33 +23,18 @@ const PrivacyPolicyPage = lazy(
  * Includes home, sitemap, and legal pages
  */
 export const publicRoutes = (
-  <>
-    {/* Home Page */}
-    <Route element={<UnifiedLayout hasInitializer />}>
-      <Route
-        element={<Home />}
-        index
-      />
-    </Route>
-    {/* Public Utility Routes */}
-    <Route
-      element={<Sitemap />}
-      path="sitemap"
-    />
-    {/* Legal Pages */}
-    <Route element={<UnifiedLayout hasHeader />}>
-      <Route
-        element={<TermsOfUsePage />}
-        path="terms-of-use"
-      />
-      <Route
-        element={<CookiesUsePage />}
-        path="cookies"
-      />
-      <Route
-        element={<PrivacyPolicyPage />}
-        path="privacy-policy"
-      />
-    </Route>
-  </>
+	<>
+		{/* Home Page */}
+		<Route element={<UnifiedLayout hasInitializer={true} />}>
+			<Route element={<Home />} index={true} />
+		</Route>
+		{/* Public Utility Routes */}
+		<Route element={<Sitemap />} path="sitemap" />
+		{/* Legal Pages */}
+		<Route element={<UnifiedLayout hasHeader={true} />}>
+			<Route element={<TermsOfUsePage />} path="terms-of-use" />
+			<Route element={<CookiesUsePage />} path="cookies" />
+			<Route element={<PrivacyPolicyPage />} path="privacy-policy" />
+		</Route>
+	</>
 );

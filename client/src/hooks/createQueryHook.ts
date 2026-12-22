@@ -1,27 +1,27 @@
-import { apiClient } from '@lib/api';
-import { USEQUERY_DEFAULT_OPTIONS } from '@lib/utils/constants';
+import { apiClient } from "@lib/api";
+import { USEQUERY_DEFAULT_OPTIONS } from "@lib/utils/constants";
 import {
-  useQuery,
-  type UseQueryOptions,
-  type UseQueryResult,
-} from '@tanstack/react-query';
+	type UseQueryOptions,
+	type UseQueryResult,
+	useQuery,
+} from "@tanstack/react-query";
 
 /**
  * Configuration for creating a query hook
  */
 export type QueryHookConfig<TData> = {
-  /**
-   * The endpoint URL to fetch from
-   */
-  endpoint: string;
-  /**
-   * The query key for caching
-   */
-  queryKey: readonly string[];
-  /**
-   * Optional additional query options to override defaults
-   */
-  queryOptions?: Partial<Omit<UseQueryOptions<TData>, 'queryFn' | 'queryKey'>>;
+	/**
+	 * The endpoint URL to fetch from
+	 */
+	endpoint: string;
+	/**
+	 * The query key for caching
+	 */
+	queryKey: readonly string[];
+	/**
+	 * Optional additional query options to override defaults
+	 */
+	queryOptions?: Partial<Omit<UseQueryOptions<TData>, "queryFn" | "queryKey">>;
 };
 
 /**
@@ -37,22 +37,22 @@ export type QueryHookConfig<TData> = {
  * ```
  */
 export const createQueryHook = <TData>({
-  endpoint,
-  queryKey,
-  queryOptions,
+	endpoint,
+	queryKey,
+	queryOptions,
 }: QueryHookConfig<TData>) => {
-  return (signal?: AbortSignal): UseQueryResult<TData> => {
-    const fetchData = async (): Promise<TData> => {
-      return apiClient.get<TData>(endpoint, { signal });
-    };
+	return (signal?: AbortSignal): UseQueryResult<TData> => {
+		const fetchData = async (): Promise<TData> => {
+			return apiClient.get<TData>(endpoint, { signal });
+		};
 
-    return useQuery<TData>({
-      queryFn: fetchData,
-      queryKey,
-      ...USEQUERY_DEFAULT_OPTIONS,
-      ...queryOptions,
-    });
-  };
+		return useQuery<TData>({
+			queryFn: fetchData,
+			queryKey,
+			...USEQUERY_DEFAULT_OPTIONS,
+			...queryOptions,
+		});
+	};
 };
 
 /**
@@ -70,11 +70,11 @@ export const createQueryHook = <TData>({
  * ```
  */
 export const createParameterizedQueryHook = <TData, TParams = undefined>(
-  configFactory: (params: TParams) => QueryHookConfig<TData>,
+	configFactory: (params: TParams) => QueryHookConfig<TData>,
 ) => {
-  return (params: TParams, signal?: AbortSignal): UseQueryResult<TData> => {
-    const config = configFactory(params);
-    const hook = createQueryHook<TData>(config);
-    return hook(signal);
-  };
+	return (params: TParams, signal?: AbortSignal): UseQueryResult<TData> => {
+		const config = configFactory(params);
+		const hook = createQueryHook<TData>(config);
+		return hook(signal);
+	};
 };

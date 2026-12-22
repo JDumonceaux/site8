@@ -44,9 +44,9 @@ Manages single-object form state with validation and error handling.
 
 ```typescript
 const { formValues, setFieldValue, handleChange, isFormValid } = useForm({
-  name: '',
-  email: '',
-  age: 0,
+	name: "",
+	email: "",
+	age: 0,
 });
 ```
 
@@ -66,7 +66,8 @@ Manages array-based form state where each item has a unique `lineId`.
 **Example:**
 
 ```typescript
-const { formValues, setFieldValue, getItem, setItem } = useFormArray<TodoItem>();
+const { formValues, setFieldValue, getItem, setItem } =
+	useFormArray<TodoItem>();
 ```
 
 ### Async Operations
@@ -90,13 +91,13 @@ Generic wrapper for async operations with loading and error state management.
 const { execute, isLoading, error } = useAsyncOperation();
 
 await execute(
-  async () => {
-    await saveData(formData);
-  },
-  {
-    onSuccess: () => toast.success('Saved!'),
-    onError: (err) => toast.error(err.message),
-  },
+	async () => {
+		await saveData(formData);
+	},
+	{
+		onSuccess: () => toast.success("Saved!"),
+		onError: (err) => toast.error(err.message),
+	},
 );
 ```
 
@@ -117,7 +118,7 @@ HTTP request hook built on `useAsyncOperation`.
 
 ```typescript
 const { patchData, isLoading, error } = useApiRequest<User>();
-const result = await patchData('/api/users/1', updatedUser);
+const result = await patchData("/api/users/1", updatedUser);
 ```
 
 ### Utility Hooks
@@ -175,14 +176,14 @@ Hooks can be composed together:
 ```typescript
 // Combining form + async operations
 const MyComponent = () => {
-  const { formValues, setFieldValue } = useForm(initialValues);
-  const { execute, isLoading } = useAsyncOperation();
+	const { formValues, setFieldValue } = useForm(initialValues);
+	const { execute, isLoading } = useAsyncOperation();
 
-  const handleSubmit = async () => {
-    await execute(async () => {
-      await api.save(formValues);
-    });
-  };
+	const handleSubmit = async () => {
+		await execute(async () => {
+			await api.save(formValues);
+		});
+	};
 };
 ```
 

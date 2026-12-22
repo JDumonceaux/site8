@@ -16,13 +16,17 @@ The validation system consists of:
 ### 1. Define Your Schema
 
 ```typescript
-import * as v from 'valibot';
-import { requiredString, requiredEmail, optionalString } from '@lib/validation/schemas';
+import * as v from "valibot";
+import {
+	requiredString,
+	requiredEmail,
+	optionalString,
+} from "@lib/validation/schemas";
 
 const userSchema = v.object({
-  name: requiredString('Name is required'),
-  email: requiredEmail(),
-  bio: optionalString,
+	name: requiredString("Name is required"),
+	email: requiredEmail(),
+	bio: optionalString,
 });
 
 type UserFormData = v.InferOutput<typeof userSchema>;
@@ -65,7 +69,7 @@ All schemas are exported from `@lib/validation/schemas`:
 ### Text Fields
 
 ```typescript
-requiredString('Custom message'); // Required text
+requiredString("Custom message"); // Required text
 optionalString; // Optional text
 minLengthString(5); // Min 5 characters
 maxLengthString(100); // Max 100 characters
@@ -115,7 +119,7 @@ optionalDate(); // Optional ISO date
 
 ```typescript
 requiredBoolean; // Required checkbox
-mustBeTrue('Accept terms'); // Must be checked
+mustBeTrue("Accept terms"); // Must be checked
 ```
 
 ### Select/Dropdown
@@ -144,7 +148,7 @@ Current validation errors keyed by field name.
 
 ```typescript
 if (errors.email) {
-  // Show error: errors.email
+	// Show error: errors.email
 }
 ```
 
@@ -154,7 +158,7 @@ Validates entire form. Returns `true` if valid, `false` otherwise. Sets all erro
 
 ```typescript
 if (validate(formData)) {
-  // Form is valid, submit
+	// Form is valid, submit
 }
 ```
 
@@ -163,7 +167,7 @@ if (validate(formData)) {
 Validates a single field. Returns `true` if valid.
 
 ```typescript
-validateField('email', emailValue, requiredEmail());
+validateField("email", emailValue, requiredEmail());
 ```
 
 #### `setError(field: keyof T, message: string): void`
@@ -171,7 +175,7 @@ validateField('email', emailValue, requiredEmail());
 Manually set an error for a field.
 
 ```typescript
-setError('email', 'This email is already taken');
+setError("email", "This email is already taken");
 ```
 
 #### `clearError(field: keyof T): void`
@@ -179,7 +183,7 @@ setError('email', 'This email is already taken');
 Clear error for a specific field.
 
 ```typescript
-clearError('email');
+clearError("email");
 ```
 
 #### `clearErrors(): void`
@@ -235,10 +239,10 @@ Validate entire form on submission:
 
 ```typescript
 const handleSubmit = () => {
-  if (!validate(formData)) {
-    return; // Errors displayed automatically
-  }
-  // Proceed with submission
+	if (!validate(formData)) {
+		return; // Errors displayed automatically
+	}
+	// Proceed with submission
 };
 ```
 
@@ -248,8 +252,8 @@ Validate as user types (use sparingly):
 
 ```typescript
 const handleChange = (value: string) => {
-  setName(value);
-  validateField('name', value, requiredString());
+	setName(value);
+	validateField("name", value, requiredString());
 };
 ```
 
@@ -257,13 +261,13 @@ const handleChange = (value: string) => {
 
 ```typescript
 const schema = v.object({
-  country: requiredSelect(),
-  state: v.optional(v.string()), // Only required if US
+	country: requiredSelect(),
+	state: v.optional(v.string()), // Only required if US
 });
 
 // In component:
-if (country === 'US') {
-  validateField('state', state, requiredString('State is required'));
+if (country === "US") {
+	validateField("state", state, requiredString("State is required"));
 }
 ```
 
@@ -272,13 +276,13 @@ if (country === 'US') {
 ### Custom Validation
 
 ```typescript
-import * as v from 'valibot';
+import * as v from "valibot";
 
 const passwordSchema = v.pipe(
-  v.string(),
-  v.minLength(8, 'Password must be at least 8 characters'),
-  v.regex(/[A-Z]/, 'Must contain an uppercase letter'),
-  v.regex(/[0-9]/, 'Must contain a number'),
+	v.string(),
+	v.minLength(8, "Password must be at least 8 characters"),
+	v.regex(/[A-Z]/, "Must contain an uppercase letter"),
+	v.regex(/[0-9]/, "Must contain a number"),
 );
 ```
 
@@ -286,18 +290,18 @@ const passwordSchema = v.pipe(
 
 ```typescript
 const schema = v.pipe(
-  v.object({
-    password: requiredString(),
-    confirmPassword: requiredString(),
-  }),
-  v.forward(
-    v.partialCheck(
-      [['password'], ['confirmPassword']],
-      (input) => input.password === input.confirmPassword,
-      'Passwords must match',
-    ),
-    ['confirmPassword'],
-  ),
+	v.object({
+		password: requiredString(),
+		confirmPassword: requiredString(),
+	}),
+	v.forward(
+		v.partialCheck(
+			[["password"], ["confirmPassword"]],
+			(input) => input.password === input.confirmPassword,
+			"Passwords must match",
+		),
+		["confirmPassword"],
+	),
 );
 ```
 
@@ -307,12 +311,12 @@ For async validation (e.g., checking if email exists), handle separately:
 
 ```typescript
 const checkEmailAvailable = async (email: string) => {
-  const response = await fetch(`/api/check-email?email=${email}`);
-  const data = await response.json();
+	const response = await fetch(`/api/check-email?email=${email}`);
+	const data = await response.json();
 
-  if (!data.available) {
-    setError('email', 'This email is already registered');
-  }
+	if (!data.available) {
+		setError("email", "This email is already registered");
+	}
 };
 ```
 

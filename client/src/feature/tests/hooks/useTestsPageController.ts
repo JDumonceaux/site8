@@ -42,10 +42,7 @@ type UseTestsPageControllerResult = {
 };
 
 const normalizeError = (error: unknown): Error | null => {
-	if (error instanceof Error) {
-		return error;
-	}
-	return null;
+	return error instanceof Error ? error : null;
 };
 
 const useTestsPageController = (): UseTestsPageControllerResult => {
@@ -125,8 +122,8 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 	}, [sections]);
 
 	const activeError = normalizeError(isGrouped ? groupedError : listError);
-	const activeIsError = isGrouped ? isGroupedError : isListError;
-	const activeIsLoading = isGrouped ? isGroupedLoading : isListLoading;
+	const isActiveIsError = isGrouped ? isGroupedError : isListError;
+	const isActiveIsLoading = isGrouped ? isGroupedLoading : isListLoading;
 
 	const closeDialog = useCallback(() => {
 		setIsDialogOpen(false);
@@ -204,8 +201,8 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 
 	return {
 		activeError,
-		activeIsError,
-		activeIsLoading,
+		activeIsError: isActiveIsError,
+		activeIsLoading: isActiveIsLoading,
 		allSections,
 		allTags,
 		closeDialog,

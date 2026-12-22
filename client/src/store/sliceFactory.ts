@@ -1,20 +1,24 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 /**
  * Configuration options for creating a simple data slice
  */
 type SimpleSliceConfig<T> = {
-  /** Initial data value */
-  readonly initialData: T;
-  /** Name of the slice (used for action types) */
-  readonly name: string;
+	/**
+  Initial data value
+  */
+	readonly initialData: T;
+	/**
+  Name of the slice (used for action types)
+  */
+	readonly name: string;
 };
 
 /**
  * Shape of a simple slice state with a single data property
  */
 type SimpleSliceState<T> = {
-  data: T;
+	data: T;
 };
 
 /**
@@ -36,23 +40,23 @@ type SimpleSliceState<T> = {
  * export default settingsSlice.reducer;
  */
 export const createSimpleSlice = <T>({
-  initialData,
-  name,
+	initialData,
+	name,
 }: SimpleSliceConfig<T>) => {
-  const initialState: SimpleSliceState<T> = {
-    data: initialData,
-  };
+	const initialState: SimpleSliceState<T> = {
+		data: initialData,
+	};
 
-  return createSlice({
-    initialState,
-    name,
-    reducers: {
-      /**
-       * Updates the slice data with the provided payload
-       */
-      save: (_state, action: PayloadAction<T>) => ({
-        data: action.payload,
-      }),
-    },
-  });
+	return createSlice({
+		initialState,
+		name,
+		reducers: {
+			/**
+			 * Updates the slice data with the provided payload
+			 */
+			save: (_state, action: PayloadAction<T>) => ({
+				data: action.payload,
+			}),
+		},
+	});
 };

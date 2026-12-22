@@ -1,59 +1,61 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 const useScroll = ({
-  isWindow = false,
-  smooth = true,
-  threshold = 450,
+	isWindow = false,
+	smooth = true,
+	threshold = 450,
 } = {}) => {
-  const [isAtBottom, setIsAtBottom] = useState(false);
-  const ref = useRef(isWindow ? globalThis : null);
+	const [isAtBottom, setIsAtBottom] = useState(false);
+	const ref = useRef(isWindow ? globalThis : null);
 
-  const goTop = () => {
-    const element = ref.current;
-    element?.scrollTo({
-      behavior: smooth ? 'smooth' : 'auto',
-      top: 0,
-    });
-  };
+	const goTop = () => {
+		const element = ref.current;
+		element?.scrollTo({
+			behavior: smooth ? "smooth" : "auto",
+			top: 0,
+		});
+	};
 
-  const goBottom = () => {
-    const element =
-      ref.current instanceof Window ? document.documentElement : ref.current;
-    if (ref.current != null && element != null && 'scrollHeight' in element) {
-      ref.current.scrollTo({
-        behavior: smooth ? 'smooth' : 'auto',
-        top: element.scrollHeight,
-      });
-    }
-  };
+	const goBottom = () => {
+		const element =
+			ref.current instanceof Window ? document.documentElement : ref.current;
+		if (ref.current != null && element != null && "scrollHeight" in element) {
+			ref.current.scrollTo({
+				behavior: smooth ? "smooth" : "auto",
+				top: element.scrollHeight,
+			});
+		}
+	};
 
-  const handleScroll = useEffectEvent(() => {
-    if (ref.current != null) {
-      let bottomStatus = false;
-      if (ref.current instanceof Window) {
-        const currentScrollTop = window.innerHeight + window.scrollY;
-        bottomStatus =
-          currentScrollTop >= document.documentElement.offsetHeight - threshold;
-      } else {
-        // TODO: implement element scroll detection
-      }
-      setIsAtBottom(bottomStatus);
-    }
-  });
+	const handleScroll = useEffectEvent(() => {
+		if (ref.current == null) {
+			return;
+		}
 
-  useEffect(() => {
-    if (isWindow) {
-      window.addEventListener('scroll', handleScroll);
-      return () => {
-        window.removeEventListener('scroll', handleScroll);
-      };
-    }
-    return () => {
-      // No cleanup needed for non-window case
-    };
-  }, [isWindow]);
+		let isBottomStatus = false;
+		if (ref.current instanceof Window) {
+			const currentScrollTop = window.innerHeight + window.scrollY;
+			isBottomStatus =
+				currentScrollTop >= document.documentElement.offsetHeight - threshold;
+		} else {
+			// TODO: implement element scroll detection
+		}
+		setIsAtBottom(isBottomStatus);
+	});
 
-  return { goBottom, goTop, isAtBottom, ref };
+	useEffect(() => {
+		if (isWindow) {
+			window.addEventListener("scroll", handleScroll);
+			return () => {
+				window.removeEventListener("scroll", handleScroll);
+			};
+		}
+		return () => {
+			// No cleanup needed for non-window case
+		};
+	}, [isWindow]);
+
+	return { goBottom, goTop, isAtBottom, ref };
 };
 
 export default useScroll;

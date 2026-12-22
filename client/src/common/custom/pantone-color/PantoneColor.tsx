@@ -29,7 +29,9 @@ const PantoneColor = (): JSX.Element => {
 PantoneColor.displayName = "PantoneColor";
 export default PantoneColor;
 
-/* -- styled components -- */
+/*
+-- styled components --
+*/
 
 const Wrapper = styled.div`
   width: 100%;

@@ -14,12 +14,12 @@ TypeScript's `strict-boolean-expressions` rule prevents common bugs by requiring
 ```typescript
 // Bug: fails when count = 0
 if (count) {
-  console.log('Has items');
+	console.log("Has items");
 }
 
 // Bug: fails when name = ""
 if (name) {
-  console.log('Has name');
+	console.log("Has name");
 }
 ```
 
@@ -28,12 +28,12 @@ if (name) {
 ```typescript
 // Clear intent: checking if non-zero
 if (isNonZero(count)) {
-  console.log('Has items');
+	console.log("Has items");
 }
 
 // Clear intent: checking if non-empty
 if (isNonEmptyString(name)) {
-  console.log('Has name');
+	console.log("Has name");
 }
 ```
 
@@ -46,12 +46,12 @@ Checks if a string is non-empty (not `""`, `null`, or `undefined`).
 ```typescript
 // ❌ Before
 if (searchQuery) {
-  performSearch(searchQuery);
+	performSearch(searchQuery);
 }
 
 // ✅ After
 if (isNonEmptyString(searchQuery)) {
-  performSearch(searchQuery);
+	performSearch(searchQuery);
 }
 ```
 
@@ -64,13 +64,13 @@ Checks if a number is not zero (and not `null` or `undefined`).
 ```typescript
 // ❌ Before
 if (count) {
-  // Bug: fails when count = 0
-  displayCount(count);
+	// Bug: fails when count = 0
+	displayCount(count);
 }
 
 // ✅ After
 if (isNonZero(count)) {
-  displayCount(count);
+	displayCount(count);
 }
 ```
 
@@ -83,12 +83,12 @@ Checks if a number is greater than zero.
 ```typescript
 // More semantic for quantities
 if (isPositive(items.length)) {
-  renderItems(items);
+	renderItems(items);
 }
 
 // More semantic for scores/ratings
 if (isPositive(rating)) {
-  showRating(rating);
+	showRating(rating);
 }
 ```
 
@@ -101,12 +101,12 @@ Checks if a value is not `null` or `undefined`.
 ```typescript
 // ❌ Before (less explicit)
 if (user) {
-  console.log(user.name);
+	console.log(user.name);
 }
 
 // ✅ After (more explicit)
 if (isDefined(user)) {
-  console.log(user.name);
+	console.log(user.name);
 }
 ```
 
@@ -122,12 +122,12 @@ Checks if an array is non-empty.
 ```typescript
 // ❌ Before
 if (results && results.length > 0) {
-  renderResults(results);
+	renderResults(results);
 }
 
 // ✅ After
 if (hasItems(results)) {
-  renderResults(results);
+	renderResults(results);
 }
 ```
 
@@ -154,17 +154,17 @@ if (isEmpty(errors)) {
 
 ```typescript
 const validateForm = (data: FormData) => {
-  const errors: string[] = [];
+	const errors: string[] = [];
 
-  if (!isNonEmptyString(data.email)) {
-    errors.push('Email is required');
-  }
+	if (!isNonEmptyString(data.email)) {
+		errors.push("Email is required");
+	}
 
-  if (!isNonEmptyString(data.password)) {
-    errors.push('Password is required');
-  }
+	if (!isNonEmptyString(data.password)) {
+		errors.push("Password is required");
+	}
 
-  return hasItems(errors) ? { valid: false, errors } : { valid: true };
+	return hasItems(errors) ? { valid: false, errors } : { valid: true };
 };
 ```
 
@@ -202,19 +202,19 @@ const processResults = (data: ApiResponse) => {
 
 ```typescript
 const filteredImages = useMemo(() => {
-  if (!data?.items) return data;
+	if (!data?.items) return data;
 
-  let filtered = data.items;
+	let filtered = data.items;
 
-  if (isNonEmptyString(folder)) {
-    filtered = filtered.filter((img) => img.folder === folder);
-  }
+	if (isNonEmptyString(folder)) {
+		filtered = filtered.filter((img) => img.folder === folder);
+	}
 
-  if (isNonEmptyString(tag)) {
-    filtered = filtered.filter((img) => img.tags?.includes(tag));
-  }
+	if (isNonEmptyString(tag)) {
+		filtered = filtered.filter((img) => img.tags?.includes(tag));
+	}
 
-  return { ...data, items: filtered };
+	return { ...data, items: filtered };
 }, [data, folder, tag]);
 ```
 
@@ -223,7 +223,11 @@ const filteredImages = useMemo(() => {
 ### Step 1: Import the Helper
 
 ```typescript
-import { isNonEmptyString, isPositive, hasItems } from '@lib/utils/booleanChecks';
+import {
+	isNonEmptyString,
+	isPositive,
+	hasItems,
+} from "@lib/utils/booleanChecks";
 ```
 
 ### Step 2: Replace Implicit Checks

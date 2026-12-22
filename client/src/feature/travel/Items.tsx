@@ -12,7 +12,9 @@ type ItemsProps = {
 	readonly onEdit?: (item: Place) => void;
 };
 
-/** Lists travel destinations as cards. */
+/**
+Lists travel destinations as cards.
+*/
 const Items = memo(({ data, onEdit }: ItemsProps): JSX.Element | null => {
 	if (!data) {
 		return null;

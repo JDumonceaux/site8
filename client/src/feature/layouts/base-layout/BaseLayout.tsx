@@ -6,9 +6,13 @@ import { type JSX, memo, type ReactNode, Suspense, useCallback } from "react";
 import { Outlet } from "react-router-dom";
 
 type BaseLayoutProps = {
-	/** Optional header component to render above main content */
+	/**
+	Optional header component to render above main content
+	*/
 	readonly header?: ReactNode;
-	/** Optional initializer component (e.g., AppInitializer) */
+	/**
+	Optional initializer component (e.g., AppInitializer)
+	*/
 	readonly initializer?: ReactNode;
 };
 

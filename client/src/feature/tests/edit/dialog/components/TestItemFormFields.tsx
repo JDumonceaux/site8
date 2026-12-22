@@ -45,8 +45,7 @@ type TestItemFormFieldsProps = {
 };
 
 const toFieldErrors = (error: string | undefined): FieldError[] | undefined => {
-	if (!error) return undefined;
-	return [{ message: error }];
+	return error ? [{ message: error }] : undefined;
 };
 
 const TestItemFormFields = ({

@@ -50,15 +50,15 @@ const ImageFiltersDialog = ({
 
 	return (
 		<SideSheet
-			isOpen={isOpen}
-			onApply={onClose}
-			onClose={onClose}
 			applyText="Done"
 			footerStart={
 				<Button onClick={handleClearAll} variant="text">
 					Clear all
 				</Button>
 			}
+			isOpen={isOpen}
+			onApply={onClose}
+			onClose={onClose}
 			title="Image filters"
 		>
 			<FilterGroup>

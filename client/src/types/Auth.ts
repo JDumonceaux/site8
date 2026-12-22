@@ -44,7 +44,7 @@ export const ChangePasswordSchema = v.pipe(
 	v.object({
 		confirmPassword: password,
 		newPassword: password,
-		password: password,
+		password,
 	}),
 	v.check((x) => x.newPassword === x.confirmPassword, "Passwords do not match"),
 );

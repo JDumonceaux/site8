@@ -42,8 +42,7 @@ const useMenuAdd = () => {
 		setFormValues((prev) => ({ ...prev, [fieldName]: value }));
 	};
 
-	const getFieldValue = (fieldName: FormKeys): string =>
-		String(formValues[fieldName]);
+	const getFieldValue = (fieldName: FormKeys): string => formValues[fieldName];
 
 	const getFieldErrors = (fieldName: FormKeys) => getErrors(errors, fieldName);
 

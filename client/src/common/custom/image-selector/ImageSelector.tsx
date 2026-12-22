@@ -46,13 +46,15 @@ const ImageSelector = ({ onSelectImage }: ImageSelectorProps): JSX.Element => {
 
 	const handleKeyboardSelect = useCallback(
 		(e: KeyboardEvent<HTMLButtonElement>): void => {
-			if (e.key === "Enter") {
-				e.preventDefault();
-				const id = Number(e.currentTarget.id);
-				const item = data?.find((x: ImageFile) => x.id === id);
-				setSelectedItem(item);
-				onSelectImage(item);
+			if (e.key !== "Enter") {
+				return;
 			}
+
+			e.preventDefault();
+			const id = Number(e.currentTarget.id);
+			const item = data?.find((x: ImageFile) => x.id === id);
+			setSelectedItem(item);
+			onSelectImage(item);
 		},
 		[data, onSelectImage],
 	);
@@ -104,7 +106,9 @@ const ImageSelector = ({ onSelectImage }: ImageSelectorProps): JSX.Element => {
 ImageSelector.displayName = "ImageSelector";
 export default ImageSelector;
 
-/* -- styles -- */
+/*
+-- styles --
+*/
 
 const Controls = styled.div`
   display: flex;

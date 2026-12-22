@@ -110,11 +110,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 			<Meta title={title} />
 			<AuthContainer
 				error={
-					actionState.message
-						? undefined
-						: typeof error === "string"
-							? undefined
-							: error
+					actionState.message || typeof error === "string" ? undefined : error
 				}
 				leftImage={<img alt="" src="/images/bowler.jpg" />}
 				title="Confirm email"

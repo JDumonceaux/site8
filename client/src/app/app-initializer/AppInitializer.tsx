@@ -1,8 +1,8 @@
-import useAppInitializer from './useAppInitializer';
+import useAppInitializer from "./useAppInitializer";
 
 const AppInitializer = () => {
-  useAppInitializer();
-  return null;
+	useAppInitializer();
+	return null;
 };
 
 export default AppInitializer;

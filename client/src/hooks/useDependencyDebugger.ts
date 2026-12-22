@@ -1,22 +1,22 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from "react";
 
 const compareInputs = (
-  inputKeys: string[],
-  oldInputs: Record<string, any>,
-  newInputs: Record<string, any>,
+	inputKeys: string[],
+	oldInputs: Record<string, any>,
+	newInputs: Record<string, any>,
 ): void => {
-  for (const key of inputKeys) {
-    if (oldInputs[key] !== newInputs[key]) {
-      console.log(
-        'Change detected:',
-        key,
-        'old:',
-        oldInputs[key],
-        'new:',
-        newInputs[key],
-      );
-    }
-  }
+	for (const key of inputKeys) {
+		if (oldInputs[key] !== newInputs[key]) {
+			console.log(
+				"Change detected:",
+				key,
+				"old:",
+				oldInputs[key],
+				"new:",
+				newInputs[key],
+			);
+		}
+	}
 };
 
 /**
@@ -36,16 +36,16 @@ const compareInputs = (
  * ```
  */
 export const useDependencyDebugger = (inputs: Record<string, any>): void => {
-  const oldInputsRef = useRef(inputs);
+	const oldInputsRef = useRef(inputs);
 
-  const debugInputsEvent = useEffectEvent(() => {
-    const oldInputs = oldInputsRef.current;
-    const inputKeysArray = Object.keys(inputs);
-    compareInputs(inputKeysArray, oldInputs, inputs);
-    oldInputsRef.current = inputs;
-  });
+	const debugInputsEvent = useEffectEvent(() => {
+		const oldInputs = oldInputsRef.current;
+		const inputKeysArray = Object.keys(inputs);
+		compareInputs(inputKeysArray, oldInputs, inputs);
+		oldInputsRef.current = inputs;
+	});
 
-  useEffect(() => {
-    debugInputsEvent();
-  }, [inputs]);
+	useEffect(() => {
+		debugInputsEvent();
+	}, [inputs]);
 };

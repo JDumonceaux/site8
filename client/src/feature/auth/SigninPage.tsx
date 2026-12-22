@@ -10,9 +10,8 @@ import AuthContainer from "./AuthContainer";
 import { StyledBottomMsg, StyledForm } from "./AuthFormStyles";
 import { createFormAction } from "./authFormHelpers";
 
-type FormValues = SignIn;
-
 const SigninPage = (): JSX.Element => {
+	type FormValues = SignIn;
 	const title = "Sign-In";
 
 	const { authSignIn } = useAuth();
@@ -42,9 +41,9 @@ const SigninPage = (): JSX.Element => {
 						})}
 						autoComplete="email"
 						id="emailAddress"
-						name="emailAddress"
 						inputMode="email"
 						label="Email address"
+						name="emailAddress"
 						placeholder="name@example.com"
 						spellCheck="false"
 					/>
@@ -54,8 +53,8 @@ const SigninPage = (): JSX.Element => {
 						})}
 						autoComplete="current-password"
 						id="password"
-						name="password"
 						label="Password"
+						name="password"
 					/>
 					<SubmitButton id="login">Sign in</SubmitButton>
 				</StyledForm>

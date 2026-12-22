@@ -11,7 +11,7 @@ import useUpdateImage from "./useUpdateImage";
 
 const toImageItem = (item: ImageFile, index: number): ImageItem => ({
 	currentFolder: item.folder,
-	...(item.description ? { description: item.description } : {}),
+	...(item.description && { description: item.description }),
 	isMatched: (item.id ?? 0) > 0,
 	seq: item.seq ?? index,
 	src: item.src ?? "",
@@ -163,8 +163,7 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 
 	const handleCardDragStart = useCallback((imageId: number): void => {
 		setSelectedImageIds((current) => {
-			if (current.has(imageId)) return current;
-			return new Set([imageId]);
+			return current.has(imageId) ? current : new Set([imageId]);
 		});
 	}, []);
 

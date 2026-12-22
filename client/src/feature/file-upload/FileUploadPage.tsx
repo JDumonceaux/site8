@@ -14,8 +14,6 @@ import {
 } from "react";
 import styled from "styled-components";
 
-type UploadStatus = "error" | "idle" | "success" | "uploading";
-
 const formatSize = (bytes: number): string => {
 	if (bytes < 1024) return `${bytes} bytes`;
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -23,6 +21,7 @@ const formatSize = (bytes: number): string => {
 };
 
 const FileUploadPage = (): JSX.Element => {
+	type UploadStatus = "error" | "idle" | "success" | "uploading";
 	const title = "File upload";
 	const inputId = useId();
 	const inputRef = useRef<HTMLInputElement>(null);

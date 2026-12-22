@@ -39,28 +39,28 @@ const CodeItemEditor = ({
 				<CodeLabel>Code block {index + 1}</CodeLabel>
 				<CodeActions>
 					<IconButton
+						aria-label={`Move code block ${index + 1} up`}
 						disabled={isFirst}
 						onClick={() => {
 							onMoveUp(index);
 						}}
-						aria-label={`Move code block ${index + 1} up`}
 					>
 						<ArrowUpIcon isAriaHidden={true} isFocusable={false} />
 					</IconButton>
 					<IconButton
+						aria-label={`Move code block ${index + 1} down`}
 						disabled={isLast}
 						onClick={() => {
 							onMoveDown(index);
 						}}
-						aria-label={`Move code block ${index + 1} down`}
 					>
 						<ArrowDownIcon isAriaHidden={true} isFocusable={false} />
 					</IconButton>
 					<IconButton
+						aria-label={`Delete code block ${index + 1}`}
 						onClick={() => {
 							onDelete(code.id);
 						}}
-						aria-label={`Delete code block ${index + 1}`}
 					>
 						<TrashIcon isAriaHidden={true} isFocusable={false} />
 					</IconButton>
