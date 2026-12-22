@@ -1,13 +1,11 @@
 import type { JSX } from "react";
 
-import InputBase, {
-	type InputBaseProps as InputBaseProperties,
-} from "../base/input-base/InputBase";
+import InputBase, { type InputBaseProps } from "../base/input-base/InputBase";
 
-type Properties = {
+type InputTextProps = {
 	readonly type?: "text";
 } & Omit<
-	InputBaseProperties,
+	InputBaseProps,
 	| "height"
 	| "labelAlign"
 	| "labelPlacement"
@@ -33,5 +31,5 @@ type Properties = {
 const InputText = ({
 	type = "text",
 	...rest
-}: Properties): JSX.Element | null => <InputBase type={type} {...rest} />;
+}: InputTextProps): JSX.Element | null => <InputBase type={type} {...rest} />;
 export default InputText;

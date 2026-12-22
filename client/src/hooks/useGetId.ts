@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId } from "react";
 
 /**
  * Custom hook for generating stable component IDs
@@ -16,8 +16,8 @@ import { useId } from 'react';
  * ```
  */
 const useGetId = (id?: string): string => {
-  const fallbackId = useId();
-  return id ?? fallbackId;
+	const fallbackId = useId();
+	return id ?? fallbackId;
 };
 
 export default useGetId;

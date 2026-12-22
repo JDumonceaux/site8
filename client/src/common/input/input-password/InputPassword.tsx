@@ -2,15 +2,13 @@ import IconButton from "@common/button/icon-button/IconButton";
 import { IconVisibility, IconVisibilityOff } from "@common/icons";
 import { type JSX, useState } from "react";
 
-import InputBase, {
-	type InputBaseProps as InputBaseProperties,
-} from "../base/input-base/InputBase";
+import InputBase, { type InputBaseProps } from "../base/input-base/InputBase";
 
-type Properties = {
+type InputPasswordProps = {
 	readonly autoComplete?: "current-password" | "new-password" | "off";
 	readonly type?: "password";
 } & Omit<
-	InputBaseProperties,
+	InputBaseProps,
 	| "autoComplete"
 	| "height"
 	| "labelAlign"
@@ -32,7 +30,7 @@ const InputPassword = ({
 	autoComplete = "current-password",
 	endAdornment,
 	...rest
-}: Properties): JSX.Element | null => {
+}: InputPasswordProps): JSX.Element | null => {
 	const [isVisible, setIsVisible] = useState(false);
 
 	return (

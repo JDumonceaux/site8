@@ -1,12 +1,12 @@
 import Button from "@common/button/Button";
 import type { Meta, StoryObj } from "@storybook/react";
-import type { ComponentProps, JSX } from "react";
+import type { JSX } from "react";
 import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import ConfirmationDialog from "./ConfirmationDialog";
+import ConfirmationDialog, {
+	type ConfirmationDialogProps,
+} from "./ConfirmationDialog";
 import { VARIANTS } from "./dialogVariants";
-
-type ConfirmationDialogProps = ComponentProps<typeof ConfirmationDialog>;
 
 const RenderStory = (args: ConfirmationDialogProps): JSX.Element => {
 	const [, updateArgs] = useArgs<ConfirmationDialogProps>();

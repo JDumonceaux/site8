@@ -2,7 +2,10 @@ import { FilterIcon } from "@common/icons";
 import type { JSX } from "react";
 import IconButton, { type IconButtonProps } from "../icon-button/IconButton";
 
-type FilterButtonProps = Omit<IconButtonProps, "aria-label" | "children"> & {
+export type FilterButtonProps = Omit<
+	IconButtonProps,
+	"aria-label" | "children"
+> & {
 	/**
 	Override the default toggle wording, e.g. "Filters" when the button opens a filter sheet.
 	*/

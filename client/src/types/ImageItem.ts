@@ -1,1 +1,1 @@
-export type { ImageItem } from '@site8/shared';
+export type { ImageItem } from "@site8/shared";

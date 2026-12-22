@@ -1,4 +1,4 @@
-import type { IndexedPair } from './common';
+import type { IndexedPair } from "./common";
 
 /**
  * Key-value pair with numeric or string key

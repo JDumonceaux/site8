@@ -1,13 +1,11 @@
 import type { JSX } from "react";
 
-import InputBase, {
-	type InputBaseProps as InputBaseProperties,
-} from "../base/input-base/InputBase";
+import InputBase, { type InputBaseProps } from "../base/input-base/InputBase";
 
-type Properties = {
+type InputEmailProps = {
 	readonly type?: "email";
 } & Omit<
-	InputBaseProperties,
+	InputBaseProps,
 	| "height"
 	| "labelAlign"
 	| "labelPlacement"
@@ -27,7 +25,7 @@ const InputEmail = ({
 	autoComplete = "email",
 	type = "email",
 	...rest
-}: Properties): JSX.Element | null => (
+}: InputEmailProps): JSX.Element | null => (
 	<InputBase autoComplete={autoComplete} type={type} {...rest} />
 );
 export default InputEmail;

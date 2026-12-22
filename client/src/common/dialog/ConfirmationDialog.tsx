@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from "react";
 import Dialog from "./Dialog";
 import type { Variant } from "./dialogVariants";
 
-type ConfirmationDialogProps = {
+export type ConfirmationDialogProps = {
 	readonly children: ReactNode;
 	readonly confirmingLabel: string;
 	readonly confirmLabel?: string;
