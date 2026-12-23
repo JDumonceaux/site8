@@ -70,8 +70,10 @@ const TravelPage = (): JSX.Element => {
 				updateError instanceof Error ? updateError.message : "Unknown error";
 			setSaveError(`Failed to save place: ${errorMessage}`);
 		},
-		onUpdateSuccess: () => {
-			setMessage("Place updated successfully");
+		onUpdateSuccess: (isNewPlace: boolean) => {
+			setMessage(
+				isNewPlace ? "Place added successfully" : "Place updated successfully",
+			);
 			handleCloseDialog();
 		},
 	});

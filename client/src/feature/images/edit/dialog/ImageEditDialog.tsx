@@ -347,7 +347,9 @@ const ImageEditDialog = ({
 							id="image-edit-title"
 							isRequired={true}
 							label="Title"
-							readOnly={true}
+							onChange={(event) => {
+								setTitleValueInput(event.target.value);
+							}}
 							value={titleValue}
 						/>
 					</FormField>

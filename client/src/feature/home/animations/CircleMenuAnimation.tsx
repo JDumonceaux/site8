@@ -5,6 +5,8 @@ import { css, keyframes, styled } from "styled-components";
 const Y_MIDDLE = "50dvh";
 const X_MIDDLE = "50dvw";
 const CENTER_TOP = "25dvh";
+// The circle layout needs room for links up to 350px left of centre.
+const CIRCLE_MIN_WIDTH = "800px";
 
 type MenuLink = {
 	readonly label: string;
@@ -26,7 +28,7 @@ const LINKS: readonly MenuLink[] = [
 ];
 
 const CircleMenuAnimation = (): JSX.Element => (
-	<>
+	<Cloud>
 		{LINKS.map((link) => (
 			<AnimatedLink
 				$left={link.left}
@@ -37,7 +39,7 @@ const CircleMenuAnimation = (): JSX.Element => (
 				{link.label}
 			</AnimatedLink>
 		))}
-	</>
+	</Cloud>
 );
 
 CircleMenuAnimation.displayName = "CircleMenuAnimation";
@@ -50,19 +52,34 @@ const flyOut = keyframes`
   }
 `;
 
+// Narrow windows: the links wrap in a row under the title (WCAG 1.4.10 reflow).
+const Cloud = styled.div`
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	padding-block: 16px;
+
+	@media (min-width: ${CIRCLE_MIN_WIDTH}) {
+		display: contents;
+	}
+`;
+
 const AnimatedLink = styled(LinkButton)<{
 	readonly $left: string;
 	readonly $top: string;
 }>`
-	position: absolute;
-	z-index: 0;
-	${({ $left, $top }) => css`
-		top: calc(${CENTER_TOP} ${$top});
-		left: calc(${X_MIDDLE} ${$left});
-	`}
-	animation: ${flyOut} 1.5s var(--md-sys-motion-easing-standard) backwards;
+	@media (min-width: ${CIRCLE_MIN_WIDTH}) {
+		position: absolute;
+		z-index: 0;
+		${({ $left, $top }) => css`
+			top: calc(${CENTER_TOP} ${$top});
+			left: calc(${X_MIDDLE} ${$left});
+		`}
+		animation: ${flyOut} 1.5s var(--md-sys-motion-easing-standard) backwards;
+	}
 
-	@media (prefers-reduced-motion: reduce) {
+	@media (min-width: ${CIRCLE_MIN_WIDTH}) and (prefers-reduced-motion: reduce) {
 		animation: none;
 	}
 `;

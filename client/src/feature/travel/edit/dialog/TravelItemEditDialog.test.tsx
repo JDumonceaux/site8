@@ -1,7 +1,7 @@
 import type { Place } from "@site8/shared";
-import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import TravelItemEditDialog from "./TravelItemEditDialog";
 
 afterEach(cleanup);
@@ -51,4 +51,30 @@ describe("TravelItemEditDialog", () => {
 			"Failed to save place: Name is required.",
 		);
 	});
+
+	it.each([
+		["a new place", null],
+		["an existing place", place],
+	])(
+		"closes %s with one Escape from the description box",
+		async (_label, item) => {
+			const onClose = vi.fn<() => void>();
+			render(
+				<TravelItemEditDialog
+					isOpen={true}
+					item={item}
+					onClose={onClose}
+					onSave={vi.fn()}
+				/>,
+			);
+
+			// Focused directly, as a keyboard user tabbing in would.
+			screen.getByRole("textbox", { name: "Description" }).focus();
+			await userEvent.keyboard("{Escape}");
+
+			await waitFor(() => {
+				expect(onClose).toHaveBeenCalledOnce();
+			});
+		},
+	);
 });

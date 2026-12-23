@@ -13,7 +13,8 @@ type UseTravelMutationsOptions = {
 	onDeleteError?: (error: Error) => void;
 	onDeleteSuccess?: () => void;
 	onUpdateError?: (error: Error) => void;
-	onUpdateSuccess?: () => void;
+	// isNewPlace is true when the save added a place.
+	onUpdateSuccess?: (isNewPlace: boolean) => void;
 };
 
 type UseTravelMutationsReturn = {
@@ -54,9 +55,9 @@ const useTravelMutations = ({
 		onError: (error: Error) => {
 			onUpdateError?.(error);
 		},
-		onSuccess: () => {
+		onSuccess: (_response, item) => {
 			invalidateTravel();
-			onUpdateSuccess?.();
+			onUpdateSuccess?.(getPlaceSaveRequest(item).method === "post");
 		},
 	});
 

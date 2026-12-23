@@ -109,15 +109,14 @@ const SectionsGroupsList = ({
 												onDrop={handleDrop}
 											>
 												<GroupButton
+													aria-label={`${group.name}, ${String(group.itemCount)} ${group.itemCount === 1 ? "item" : "items"}`}
 													onClick={() => {
 														scrollToSection(section.id);
 													}}
 													type="button"
 												>
 													<GroupName>{group.name}</GroupName>
-													<ItemCount aria-label={`${group.itemCount} items`}>
-														{group.itemCount}
-													</ItemCount>
+													<ItemCount>{group.itemCount}</ItemCount>
 												</GroupButton>
 											</GroupItem>
 										);

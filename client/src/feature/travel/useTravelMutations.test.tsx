@@ -4,12 +4,14 @@ import type { ReactNode } from "react";
 
 import useTravelMutations from "./useTravelMutations";
 
-const renderMutations = () => {
+const renderMutations = (
+	options: Parameters<typeof useTravelMutations>[0] = {},
+) => {
 	const queryClient = new QueryClient();
 	const wrapper = ({ children }: { readonly children: ReactNode }) => (
 		<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 	);
-	return renderHook(() => useTravelMutations(), { wrapper });
+	return renderHook(() => useTravelMutations(options), { wrapper });
 };
 
 describe("useTravelMutations", () => {
@@ -38,4 +40,26 @@ describe("useTravelMutations", () => {
 
 		expect(result.current.isSaving).toBe(true);
 	});
+
+	test.each([
+		["adding", 0, true],
+		["updating", 7, false],
+	])(
+		"tells the page whether a save was %s a place",
+		async (_label, id, isNew) => {
+			vi.spyOn(globalThis, "fetch").mockResolvedValue(
+				new Response(null, { status: 204 }),
+			);
+			const onUpdateSuccess = vi.fn<(isNewPlace: boolean) => void>();
+			const { result } = renderMutations({ onUpdateSuccess });
+
+			act(() => {
+				result.current.savePlace({ id, name: "Place" });
+			});
+
+			await waitFor(() => {
+				expect(onUpdateSuccess).toHaveBeenCalledExactlyOnceWith(isNew);
+			});
+		},
+	);
 });
