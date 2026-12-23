@@ -39,30 +39,36 @@ export class TestService extends BaseDataService<TestFile> {
 		itemData: Omit<TestFileItem, "groupId" | "id">,
 		groupId: number,
 	): Promise<number | null> {
-		try {
-			Logger.info(`TestService: addItem: Adding new item to group ${groupId}`);
+		return this.withWriteLock(async () => {
+			try {
+				Logger.info(
+					`TestService: addItem: Adding new item to group ${groupId}`,
+				);
 
-			const testFile = await this.loadTestFile();
+				const testFile = await this.loadTestFile();
 
-			if (!hasGroupsAndItems(testFile)) {
-				Logger.error("TestService: addItem: Invalid file structure");
+				if (!hasGroupsAndItems(testFile)) {
+					Logger.error("TestService: addItem: Invalid file structure");
+					return null;
+				}
+
+				if (!hasGroup(testFile, groupId)) {
+					Logger.error(
+						`TestService: addItem: Target group ${groupId} not found`,
+					);
+					return null;
+				}
+
+				const { file, newId } = addItemToFile(testFile, itemData, groupId);
+				await this.saveTestFile(file);
+
+				Logger.info(`TestService: addItem: Successfully added item ${newId}`);
+				return newId;
+			} catch (error) {
+				Logger.error(`TestService: addItem --> Error: ${String(error)}`);
 				return null;
 			}
-
-			if (!hasGroup(testFile, groupId)) {
-				Logger.error(`TestService: addItem: Target group ${groupId} not found`);
-				return null;
-			}
-
-			const { file, newId } = addItemToFile(testFile, itemData, groupId);
-			await this.saveTestFile(file);
-
-			Logger.info(`TestService: addItem: Successfully added item ${newId}`);
-			return newId;
-		} catch (error) {
-			Logger.error(`TestService: addItem --> Error: ${String(error)}`);
-			return null;
-		}
+		});
 	}
 
 	/**
@@ -72,34 +78,36 @@ export class TestService extends BaseDataService<TestFile> {
 	 * @returns Promise<boolean> - true if successful, false otherwise
 	 */
 	public async deleteItem(itemId: number): Promise<boolean> {
-		try {
-			Logger.info(`TestService: deleteItem: Deleting item ${itemId}`);
+		return this.withWriteLock(async () => {
+			try {
+				Logger.info(`TestService: deleteItem: Deleting item ${itemId}`);
 
-			const testFile = await this.loadTestFile();
+				const testFile = await this.loadTestFile();
 
-			if (!hasItems(testFile)) {
-				Logger.error("TestService: deleteItem: Invalid file structure");
-				return false;
-			}
+				if (!hasItems(testFile)) {
+					Logger.error("TestService: deleteItem: Invalid file structure");
+					return false;
+				}
 
-			const updatedTestFile = removeItemFromFile(testFile, itemId);
-			if (!updatedTestFile) {
-				Logger.error(
-					`TestService: deleteItem: Item ${itemId} not found in file`,
+				const updatedTestFile = removeItemFromFile(testFile, itemId);
+				if (!updatedTestFile) {
+					Logger.error(
+						`TestService: deleteItem: Item ${itemId} not found in file`,
+					);
+					return false;
+				}
+
+				await this.saveTestFile(updatedTestFile);
+
+				Logger.info(
+					`TestService: deleteItem: Successfully deleted item ${itemId}`,
 				);
+				return true;
+			} catch (error) {
+				Logger.error(`TestService: deleteItem --> Error: ${String(error)}`);
 				return false;
 			}
-
-			await this.saveTestFile(updatedTestFile);
-
-			Logger.info(
-				`TestService: deleteItem: Successfully deleted item ${itemId}`,
-			);
-			return true;
-		} catch (error) {
-			Logger.error(`TestService: deleteItem --> Error: ${String(error)}`);
-			return false;
-		}
+		});
 	}
 
 	/**
@@ -150,68 +158,70 @@ export class TestService extends BaseDataService<TestFile> {
 		updatedData: TestInput,
 		newGroupId: number,
 	): Promise<boolean> {
-		try {
-			Logger.info(`TestService: updateItem: Updating item ${itemId}`);
+		return this.withWriteLock(async () => {
+			try {
+				Logger.info(`TestService: updateItem: Updating item ${itemId}`);
 
-			const testFile = await this.loadTestFile();
+				const testFile = await this.loadTestFile();
 
-			if (!hasGroupsAndItems(testFile)) {
-				Logger.error("TestService: updateItem: Invalid file structure");
-				return false;
-			}
+				if (!hasGroupsAndItems(testFile)) {
+					Logger.error("TestService: updateItem: Invalid file structure");
+					return false;
+				}
 
-			const itemIndex = findItemIndex(testFile, itemId);
+				const itemIndex = findItemIndex(testFile, itemId);
 
-			if (itemIndex === -1) {
-				Logger.error(
-					`TestService: updateItem: Item ${itemId} not found in file`,
+				if (itemIndex === -1) {
+					Logger.error(
+						`TestService: updateItem: Item ${itemId} not found in file`,
+					);
+					return false;
+				}
+
+				if (!hasGroup(testFile, newGroupId)) {
+					Logger.error(
+						`TestService: updateItem: Target group ${newGroupId} not found`,
+					);
+					return false;
+				}
+
+				const existingItem = testFile.items[itemIndex];
+				if (!existingItem) {
+					Logger.error(
+						`TestService: updateItem: Item at index ${itemIndex} is undefined`,
+					);
+					return false;
+				}
+
+				const hasGroupMembership = existingItem.groupId === newGroupId;
+				const updatedItem = buildUpdatedItem(
+					existingItem,
+					updatedData,
+					newGroupId,
 				);
-				return false;
-			}
 
-			if (!hasGroup(testFile, newGroupId)) {
-				Logger.error(
-					`TestService: updateItem: Target group ${newGroupId} not found`,
+				if (!hasGroupMembership) {
+					Logger.info(
+						`TestService: updateItem: Moved item ${itemId} to group ${newGroupId}`,
+					);
+				}
+
+				const updatedTestFile = updateItemInFile(
+					testFile,
+					itemIndex,
+					updatedItem,
 				);
-				return false;
-			}
+				await this.saveTestFile(updatedTestFile);
 
-			const existingItem = testFile.items[itemIndex];
-			if (!existingItem) {
-				Logger.error(
-					`TestService: updateItem: Item at index ${itemIndex} is undefined`,
-				);
-				return false;
-			}
-
-			const hasGroupMembership = existingItem.groupId === newGroupId;
-			const updatedItem = buildUpdatedItem(
-				existingItem,
-				updatedData,
-				newGroupId,
-			);
-
-			if (!hasGroupMembership) {
 				Logger.info(
-					`TestService: updateItem: Moved item ${itemId} to group ${newGroupId}`,
+					`TestService: updateItem: Successfully updated item ${itemId}`,
 				);
+				return true;
+			} catch (error) {
+				Logger.error(`TestService: updateItem --> Error: ${String(error)}`);
+				return false;
 			}
-
-			const updatedTestFile = updateItemInFile(
-				testFile,
-				itemIndex,
-				updatedItem,
-			);
-			await this.saveTestFile(updatedTestFile);
-
-			Logger.info(
-				`TestService: updateItem: Successfully updated item ${itemId}`,
-			);
-			return true;
-		} catch (error) {
-			Logger.error(`TestService: updateItem --> Error: ${String(error)}`);
-			return false;
-		}
+		});
 	}
 
 	private async loadTestFile(): Promise<TestFile> {

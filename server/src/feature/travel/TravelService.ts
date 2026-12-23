@@ -21,14 +21,16 @@ export class TravelService extends BaseDataService<Places> {
 	Creates a place from the edited fields and returns its new id.
 	*/
 	public async addItem(input: PlaceInput): Promise<number> {
-		const data = await this.readFile();
-		const items = data.items ?? [];
-		const id = getNextPlaceId(items);
-		const newPlace = applyFieldChanges({ id, name: "" }, input);
+		return this.withWriteLock(async () => {
+			const data = await this.readFile();
+			const items = data.items ?? [];
+			const id = getNextPlaceId(items);
+			const newPlace = applyFieldChanges({ id, name: "" }, input);
 
-		await this.writeFile({ ...data, items: [...items, newPlace] });
-		Logger.info(`TravelService: addItem: Added place ${id}`);
-		return id;
+			await this.writeFile({ ...data, items: [...items, newPlace] });
+			Logger.info(`TravelService: addItem: Added place ${id}`);
+			return id;
+		});
 	}
 
 	/**
@@ -38,36 +40,40 @@ export class TravelService extends BaseDataService<Places> {
 	public async copyItem(
 		sourceId: number,
 	): Promise<Exclude<PlaceChangeResult, "done"> | number> {
-		const data = await this.readFile();
-		const items = data.items ?? [];
-		const { index: sourceIndex, problem } = locatePlace(items, sourceId);
-		const source = items[sourceIndex];
+		return this.withWriteLock(async () => {
+			const data = await this.readFile();
+			const items = data.items ?? [];
+			const { index: sourceIndex, problem } = locatePlace(items, sourceId);
+			const source = items[sourceIndex];
 
-		if (problem || !source) {
-			return problem ?? "not-found";
-		}
+			if (problem || !source) {
+				return problem ?? "not-found";
+			}
 
-		const id = getNextPlaceId(items);
-		await this.writeFile({
-			...data,
-			items: [...items, { ...structuredClone(source), id }],
+			const id = getNextPlaceId(items);
+			await this.writeFile({
+				...data,
+				items: [...items, { ...structuredClone(source), id }],
+			});
+			Logger.info(`TravelService: copyItem: Copied place ${sourceId} to ${id}`);
+			return id;
 		});
-		Logger.info(`TravelService: copyItem: Copied place ${sourceId} to ${id}`);
-		return id;
 	}
 
 	public async deleteItem(id: number): Promise<PlaceChangeResult> {
-		const data = await this.readFile();
-		const items = data.items ?? [];
-		const { index, problem } = locatePlace(items, id);
+		return this.withWriteLock(async () => {
+			const data = await this.readFile();
+			const items = data.items ?? [];
+			const { index, problem } = locatePlace(items, id);
 
-		if (problem) {
-			return problem;
-		}
+			if (problem) {
+				return problem;
+			}
 
-		await this.writeFile({ ...data, items: items.toSpliced(index, 1) });
-		Logger.info(`TravelService: deleteItem: Deleted place ${id}`);
-		return "done";
+			await this.writeFile({ ...data, items: items.toSpliced(index, 1) });
+			Logger.info(`TravelService: deleteItem: Deleted place ${id}`);
+			return "done";
+		});
 	}
 
 	public async getAllItems(): Promise<Places | undefined> {
@@ -170,18 +176,23 @@ export class TravelService extends BaseDataService<Places> {
 		id: number,
 		input: PlaceInput,
 	): Promise<PlaceChangeResult> {
-		const data = await this.readFile();
-		const items = data.items ?? [];
-		const { index, problem } = locatePlace(items, id);
-		const existing = items[index];
+		return this.withWriteLock(async () => {
+			const data = await this.readFile();
+			const items = data.items ?? [];
+			const { index, problem } = locatePlace(items, id);
+			const existing = items[index];
 
-		if (problem || !existing) {
-			return problem ?? "not-found";
-		}
+			if (problem || !existing) {
+				return problem ?? "not-found";
+			}
 
-		const updatedItems = items.with(index, applyFieldChanges(existing, input));
-		await this.writeFile({ ...data, items: updatedItems });
-		Logger.info(`TravelService: updateItem: Updated place ${id}`);
-		return "done";
+			const updatedItems = items.with(
+				index,
+				applyFieldChanges(existing, input),
+			);
+			await this.writeFile({ ...data, items: updatedItems });
+			Logger.info(`TravelService: updateItem: Updated place ${id}`);
+			return "done";
+		});
 	}
 }

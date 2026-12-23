@@ -68,11 +68,11 @@ applyTo: "**"
 
 ## Type Safety (TypeScript)
 
-- Every package uses **strict mode**; the server also turns on `noUncheckedIndexedAccess` and `noImplicitReturns`. Keep them on
+- Every package uses **strict mode**, `noImplicitReturns`, `noImplicitOverride` and `erasableSyntaxOnly`; the server also turns on `noUncheckedIndexedAccess`. Keep them on
 - Avoid using **any** type (use **unknown** with type guards if needed)
 - Provide explicit **return types** for all functions
 - Use **type aliases** rather than interfaces, including for object shapes (enforced by `consistent-type-definitions`)
-- Use string literal unions or `as const` objects instead of enums (no tsconfig sets `erasableSyntaxOnly`, so this is a convention, not a compiler error)
+- Use string literal unions or `as const` objects instead of enums (`erasableSyntaxOnly` rejects enums in every package)
 - Use **generics** for reusable, type-safe code
 - Use **readonly** for immutable data structures
 - Use **const assertions** (`as const`) for literal types, with `satisfies` to check the shape

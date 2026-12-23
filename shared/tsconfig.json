@@ -9,6 +9,15 @@
 		"outDir": "./dist",
 		"rootDir": "./src",
 		"strict": true,
+		"verbatimModuleSyntax": true,
+		"noImplicitReturns": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"exactOptionalPropertyTypes": true,
+		"noFallthroughCasesInSwitch": true,
+		"noImplicitOverride": true,
+		// No enums, namespaces or constructor parameter properties.
+		"erasableSyntaxOnly": true,
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true
 	},

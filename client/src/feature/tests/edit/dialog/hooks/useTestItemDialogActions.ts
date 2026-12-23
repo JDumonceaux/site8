@@ -83,13 +83,11 @@ export const useTestItemDialogActions = ({
 				};
 
 		onSave(itemToSave, selectedGroupId);
-		onClose();
 	}, [
 		codeItems,
 		comments,
 		item,
 		name,
-		onClose,
 		onSave,
 		selectedGroupId,
 		tags,
@@ -114,8 +112,7 @@ export const useTestItemDialogActions = ({
 		}
 
 		onDelete(item.id);
-		onClose();
-	}, [item, onDelete, onClose]);
+	}, [item, onDelete]);
 
 	const handleCopy = useCallback(() => {
 		if (!item) return;

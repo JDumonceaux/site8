@@ -43,19 +43,14 @@
     "@site8/shared": "file:../shared",
     "@tanstack/react-query": "^5.108.9",
     "aws-amplify": "^6.22.3",
-    "baseline-browser-mapping": "^2.10.37",
-    "caniuse-lite": "^1.0.30001799",
     "date-fns": "^4.4.0",
     "html-react-parser": "^6.1.13",
-    "i18next": "^27.2.16",
     "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-error-boundary": "^6.1.7",
-    "react-i18next": "^18.0.4",
     "react-redux": "^9.3.2",
     "react-router-dom": "^7.18.8",
-    "storybook": "^11.1.0",
     "styled-components": "^6.7.0",
     "valibot": "^1.6.0"
   },
@@ -101,7 +96,7 @@
     "globals": "^17.15.0",
     "playwright": "^1.66.1",
     "rimraf": "^6.1.6",
-    "ts-node": "^10.9.2",
+    "storybook": "^11.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.5",
     "vite-bundle-analyzer": "^1.3.9",
@@ -114,7 +109,13 @@
     "@xstate/react@3.2.2": {
       "react": "$react"
     },
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   },
   "engines": {
     "node": ">=20.0.0",

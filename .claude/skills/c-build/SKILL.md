@@ -15,13 +15,13 @@ Use absolute paths for the working directories.
 
 | Step | Directory       | Command                    |
 | ---- | --------------- | -------------------------- |
-| 1    | `shared`        | `npm i --legacy-peer-deps` |
+| 1    | `shared`        | `npm i`                    |
 | 2    | `shared`        | `npm run build`            |
-| 3    | `server`        | `npm i --legacy-peer-deps` |
-| 4    | `client`        | `npm i --legacy-peer-deps` |
+| 3    | `server`        | `npm i`                    |
+| 4    | `client`        | `npm i`                    |
 | 5    | repository root | `npm i`                    |
 
-- **Why `--legacy-peer-deps`:** all three packages declare `eslint` `^10.4.1` and `eslint-plugin-import` `^2.32.0`, whose peer range is `^2 || ... || ^8 || ^9`, so a plain `npm i` fails with `ERESOLVE` in each. Drop the flag once a release of the plugin accepts ESLint 10 (check with `npm view eslint-plugin-import peerDependencies`).
+- **Why no `--legacy-peer-deps`:** `eslint-plugin-import` (all three packages) and `eslint-plugin-jsx-a11y` (client) list ESLint only up to 9 as a peer. Each `package.json` has an override, `"eslint-plugin-import": { "eslint": "$eslint" }`, that accepts the installed ESLint 10 instead, so a plain `npm i` works and Dependabot can install too. Remove an override once that plugin accepts ESLint 10 (check with `npm view eslint-plugin-import peerDependencies`).
 - **Why the root install:** the root `package.json` holds the Biome version that the editor extension uses. It has no peer conflict, so it does not need the flag.
 
 ## Blocked install scripts

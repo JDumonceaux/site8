@@ -207,7 +207,7 @@ AWS Amplify (`aws-amplify`, `@aws-amplify/ui-react`), switched on by `VITE_USE_A
 
 - `moduleResolution: Bundler` — imports do **not** need `.js` extensions (Vite handles resolution).
 - `verbatimModuleSyntax: true` — use `import type` for all type-only imports.
-- `noUncheckedIndexedAccess` and `noImplicitReturns` are **off** in the client (only the server turns them on), so array and record lookups are typed as always present: guard them anyway.
+- `noImplicitReturns` is on. `noUncheckedIndexedAccess` is **off** in the client (only the server turns it on), so array and record lookups are typed as always present: guard them anyway.
 - `noEmit: true` — TypeScript is type-check only (`npm run typecheck`); Vite does the bundling.
 - Vitest globals (`describe`, `it`, `expect`, etc.) are available without explicit imports.
 - Import router APIs from `react-router-dom`, as all of `client/src` does. `react-router` is not a direct dependency, and no lint rule enforces this.

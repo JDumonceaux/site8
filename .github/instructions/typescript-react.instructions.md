@@ -9,8 +9,8 @@ These add to `general-coding.instructions.md`, which covers naming, types, impor
 ## TypeScript
 
 - Use TypeScript for all new code.
-- Use `import type` for type-only imports (`verbatimModuleSyntax: true` in client and server; shared does not set it, but follow the same rule).
-- No enums, namespaces or constructor parameter properties. No tsconfig sets `erasableSyntaxOnly`, so the compiler does not enforce this; keep to it by convention.
+- Use `import type` for type-only imports (`verbatimModuleSyntax: true` in every package).
+- `erasableSyntaxOnly: true` in every package: no enums, no namespaces, no constructor parameter properties.
 - **Server and shared** (`moduleResolution: NodeNext`): local imports **must** include the `.js` extension, even for `.ts` source files.
 - **Client** (`moduleResolution: Bundler`): extensions are optional; Vite resolves them.
 - Prefer immutable data (`const`, `readonly`) and functional style where it reads well.

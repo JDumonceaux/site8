@@ -93,5 +93,10 @@
   },
   "allowScripts": {
     "unrs-resolver": true
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    }
   }
 }

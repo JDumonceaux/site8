@@ -3,6 +3,7 @@ import { access, mkdir, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
+import { withFileLock } from "../../lib/filesystem/fileLock.js";
 import { getCurrentYear } from "../../utils/constants.js";
 import { getFileService } from "../../utils/ServiceFactory.js";
 import type { ImagesIndexFile, ImagesIndexItem } from "../images/Image.js";
@@ -126,22 +127,26 @@ export class ImageService {
 			unknown
 		>,
 	): Promise<{ readonly id: number }> {
-		const imagesIndex = await this.readIndex();
-		const items = [...(imagesIndex.items ?? [])];
+		return withFileLock(FilePath.getDataDir("images.json"), async () => {
+			const imagesIndex = await this.readIndex();
+			const items = [...(imagesIndex.items ?? [])];
 
-		const newId =
-			items.length > 0 ? Math.max(...items.map((item) => item.id ?? 0)) + 1 : 1;
+			const newId =
+				items.length > 0
+					? Math.max(...items.map((item) => item.id ?? 0)) + 1
+					: 1;
 
-		type ImagesJsonEntry = {
-			readonly fileName: string;
-			readonly folder: string;
-			readonly id: number;
-		} & Record<string, unknown>;
-		const newEntry: ImagesJsonEntry = { ...entry, id: newId };
+			type ImagesJsonEntry = {
+				readonly fileName: string;
+				readonly folder: string;
+				readonly id: number;
+			} & Record<string, unknown>;
+			const newEntry: ImagesJsonEntry = { ...entry, id: newId };
 
-		await this.writeIndex({ ...imagesIndex, items: [...items, newEntry] });
+			await this.writeIndex({ ...imagesIndex, items: [...items, newEntry] });
 
-		return { id: newId };
+			return { id: newId };
+		});
 	}
 
 	// -------------------------------------------------------------------------
@@ -152,67 +157,73 @@ export class ImageService {
 		readonly deletedFile: boolean;
 		readonly removedEntries: number;
 	}> {
-		const parsed = parseImageSource(source);
-		if (!parsed) {
-			throw new Error("Invalid image src");
-		}
-
-		const imagePath = path.join(
-			FilePath.getImageDirAbsolute(),
-			parsed.folder,
-			parsed.fileName,
-		);
-
-		let isDeletedFile = false;
-		try {
-			// eslint-disable-next-line security/detect-non-literal-fs-filename -- path is constructed from validated parsed src
-			await unlink(imagePath);
-			isDeletedFile = true;
-		} catch (error) {
-			if (
-				!(error instanceof Error) ||
-				!("code" in error) ||
-				(error as NodeJS.ErrnoException).code !== "ENOENT"
-			) {
-				throw error;
+		return withFileLock(FilePath.getDataDir("images.json"), async () => {
+			const parsed = parseImageSource(source);
+			if (!parsed) {
+				throw new Error("Invalid image src");
 			}
-		}
 
-		const imagesIndex = await this.readIndex();
-		const items = imagesIndex.items ?? [];
-		const sourceLower = source.toLowerCase();
-		const fileNameLower = parsed.fileName.toLowerCase();
-		const folderLower = normalizeFolder(parsed.folder).toLowerCase();
-		// Also catches the record whose stored folder is out of date.
-		const candidates = findImageRecords(items, parsed.fileName, parsed.folder);
-		const matchedRecord = candidates.length === 1 ? candidates[0] : undefined;
+			const imagePath = path.join(
+				FilePath.getImageDirAbsolute(),
+				parsed.folder,
+				parsed.fileName,
+			);
 
-		const filteredItems = items.filter((item) => {
-			if (item === matchedRecord) {
-				return false;
+			let isDeletedFile = false;
+			try {
+				// eslint-disable-next-line security/detect-non-literal-fs-filename -- path is constructed from validated parsed src
+				await unlink(imagePath);
+				isDeletedFile = true;
+			} catch (error) {
+				if (
+					!(error instanceof Error) ||
+					!("code" in error) ||
+					(error as NodeJS.ErrnoException).code !== "ENOENT"
+				) {
+					throw error;
+				}
 			}
-			if (
-				typeof item.src === "string" &&
-				item.src.toLowerCase() === sourceLower
-			) {
-				return false;
+
+			const imagesIndex = await this.readIndex();
+			const items = imagesIndex.items ?? [];
+			const sourceLower = source.toLowerCase();
+			const fileNameLower = parsed.fileName.toLowerCase();
+			const folderLower = normalizeFolder(parsed.folder).toLowerCase();
+			// Also catches the record whose stored folder is out of date.
+			const candidates = findImageRecords(
+				items,
+				parsed.fileName,
+				parsed.folder,
+			);
+			const matchedRecord = candidates.length === 1 ? candidates[0] : undefined;
+
+			const filteredItems = items.filter((item) => {
+				if (item === matchedRecord) {
+					return false;
+				}
+				if (
+					typeof item.src === "string" &&
+					item.src.toLowerCase() === sourceLower
+				) {
+					return false;
+				}
+				if (
+					typeof item.fileName === "string" &&
+					item.fileName.toLowerCase() === fileNameLower &&
+					normalizeFolder(item.folder ?? "").toLowerCase() === folderLower
+				) {
+					return false;
+				}
+				return true;
+			});
+
+			const removedEntries = items.length - filteredItems.length;
+			if (removedEntries > 0) {
+				await this.writeIndex({ ...imagesIndex, items: filteredItems });
 			}
-			if (
-				typeof item.fileName === "string" &&
-				item.fileName.toLowerCase() === fileNameLower &&
-				normalizeFolder(item.folder ?? "").toLowerCase() === folderLower
-			) {
-				return false;
-			}
-			return true;
+
+			return { deletedFile: isDeletedFile, removedEntries };
 		});
-
-		const removedEntries = items.length - filteredItems.length;
-		if (removedEntries > 0) {
-			await this.writeIndex({ ...imagesIndex, items: filteredItems });
-		}
-
-		return { deletedFile: isDeletedFile, removedEntries };
 	}
 
 	// -------------------------------------------------------------------------
@@ -222,115 +233,121 @@ export class ImageService {
 	public async updateImage(
 		params: UpdateImageParams,
 	): Promise<UpdateImageResult> {
-		// 1. Parse src into fileName + folder, match record on these two attributes
-		const imagesIndex = await this.readIndex();
-		const items = imagesIndex.items ?? [];
+		return withFileLock(FilePath.getDataDir("images.json"), async () => {
+			// 1. Parse src into fileName + folder, match record on these two attributes
+			const imagesIndex = await this.readIndex();
+			const items = imagesIndex.items ?? [];
 
-		const { fileName: currentFileName, folder: currentFolder } =
-			parseSourceOrThrow(params.src);
-		const candidates = findImageRecords(items, currentFileName, currentFolder);
-
-		if (candidates.length > 1) {
-			throw new Error(
-				`Several image records share the file name ${currentFileName}; fix images.json first`,
+			const { fileName: currentFileName, folder: currentFolder } =
+				parseSourceOrThrow(params.src);
+			const candidates = findImageRecords(
+				items,
+				currentFileName,
+				currentFolder,
 			);
-		}
 
-		const [sourceItem] = candidates;
-
-		// 2. If no match, add a new record (upsert)
-		const recordId = this.resolveRecordId(sourceItem, items);
-
-		const resolvedCurrentFileName = sourceItem?.fileName ?? currentFileName;
-
-		if (
-			typeof resolvedCurrentFileName !== "string" ||
-			!resolvedCurrentFileName
-		) {
-			throw new Error("Image record is missing a fileName");
-		}
-
-		// The src comes from the folder on disk; the record's folder may be stale.
-		const resolvedCurrentFolder = currentFolder;
-
-		// 3. Validate target file name
-		const targetFileName = this.validateTargetFileName(
-			params.targetFileName,
-			resolvedCurrentFileName,
-		);
-
-		// 4. Resolve target folder (keep current folder if no new folder label given)
-		const targetFolder = await this.resolveTargetFolder(
-			params.targetFolderLabel,
-			resolvedCurrentFolder,
-		);
-
-		// 5. Guard against a different index entry already occupying the target
-		// path. This must run before the file is moved, or a failure here would
-		// leave the file moved but the index still pointing at the old path.
-		if (hasOtherEntryAtPath(items, recordId, targetFolder, targetFileName)) {
-			throw new Error("File name already exists");
-		}
-
-		// 6. Build absolute paths and move/rename the physical file if needed
-		const sourceAbsolutePath = path.join(
-			FilePath.getImageDirAbsolute(),
-			normalizeFolder(
-				path.join(resolvedCurrentFolder, resolvedCurrentFileName),
-			),
-		);
-		const targetAbsolutePath = path.join(
-			FilePath.getImageDirAbsolute(),
-			normalizeFolder(path.join(targetFolder, targetFileName)),
-		);
-
-		const isSamePath =
-			sourceAbsolutePath.toLowerCase() === targetAbsolutePath.toLowerCase();
-
-		if (!isSamePath) {
-			await this.moveImageFile(sourceAbsolutePath, targetAbsolutePath);
-		}
-
-		const updatedSource = toImageSource(targetFolder, targetFileName);
-
-		// 7. Persist updated index
-		const hasDescriptionUpdate = params.description !== undefined;
-		const trimmedDescription = params.description?.trim();
-		const hasTitleUpdate = params.title !== undefined;
-		const trimmedTitle = params.title?.trim();
-
-		const isNewRecord = items.every((item) => item.id !== recordId);
-
-		const buildOptions: UpdateImageItemOptions = {
-			hasDescriptionUpdate,
-			hasTitleUpdate,
-			recordId,
-			targetFileName,
-			targetFolder,
-			trimmedDescription,
-			trimmedTitle,
-		};
-
-		const baseForNew: ImagesIndexItem = {
-			fileName: resolvedCurrentFileName,
-			folder: resolvedCurrentFolder,
-			id: recordId,
-		};
-
-		const updatedItems = isNewRecord
-			? [
-					...items,
-					buildUpdatedImageItem(sourceItem ?? baseForNew, buildOptions),
-				]
-			: items.map((item) =>
-					item.id === recordId
-						? buildUpdatedImageItem(item, buildOptions)
-						: item,
+			if (candidates.length > 1) {
+				throw new Error(
+					`Several image records share the file name ${currentFileName}; fix images.json first`,
 				);
+			}
 
-		await this.writeIndex({ ...imagesIndex, items: updatedItems });
+			const [sourceItem] = candidates;
 
-		return { id: recordId, src: updatedSource };
+			// 2. If no match, add a new record (upsert)
+			const recordId = this.resolveRecordId(sourceItem, items);
+
+			const resolvedCurrentFileName = sourceItem?.fileName ?? currentFileName;
+
+			if (
+				typeof resolvedCurrentFileName !== "string" ||
+				!resolvedCurrentFileName
+			) {
+				throw new Error("Image record is missing a fileName");
+			}
+
+			// The src comes from the folder on disk; the record's folder may be stale.
+			const resolvedCurrentFolder = currentFolder;
+
+			// 3. Validate target file name
+			const targetFileName = this.validateTargetFileName(
+				params.targetFileName,
+				resolvedCurrentFileName,
+			);
+
+			// 4. Resolve target folder (keep current folder if no new folder label given)
+			const targetFolder = await this.resolveTargetFolder(
+				params.targetFolderLabel,
+				resolvedCurrentFolder,
+			);
+
+			// 5. Guard against a different index entry already occupying the target
+			// path. This must run before the file is moved, or a failure here would
+			// leave the file moved but the index still pointing at the old path.
+			if (hasOtherEntryAtPath(items, recordId, targetFolder, targetFileName)) {
+				throw new Error("File name already exists");
+			}
+
+			// 6. Build absolute paths and move/rename the physical file if needed
+			const sourceAbsolutePath = path.join(
+				FilePath.getImageDirAbsolute(),
+				normalizeFolder(
+					path.join(resolvedCurrentFolder, resolvedCurrentFileName),
+				),
+			);
+			const targetAbsolutePath = path.join(
+				FilePath.getImageDirAbsolute(),
+				normalizeFolder(path.join(targetFolder, targetFileName)),
+			);
+
+			const isSamePath =
+				sourceAbsolutePath.toLowerCase() === targetAbsolutePath.toLowerCase();
+
+			if (!isSamePath) {
+				await this.moveImageFile(sourceAbsolutePath, targetAbsolutePath);
+			}
+
+			const updatedSource = toImageSource(targetFolder, targetFileName);
+
+			// 7. Persist updated index
+			const hasDescriptionUpdate = params.description !== undefined;
+			const trimmedDescription = params.description?.trim();
+			const hasTitleUpdate = params.title !== undefined;
+			const trimmedTitle = params.title?.trim();
+
+			const isNewRecord = items.every((item) => item.id !== recordId);
+
+			const buildOptions: UpdateImageItemOptions = {
+				hasDescriptionUpdate,
+				hasTitleUpdate,
+				recordId,
+				targetFileName,
+				targetFolder,
+				trimmedDescription,
+				trimmedTitle,
+			};
+
+			const baseForNew: ImagesIndexItem = {
+				fileName: resolvedCurrentFileName,
+				folder: resolvedCurrentFolder,
+				id: recordId,
+			};
+
+			const updatedItems = isNewRecord
+				? [
+						...items,
+						buildUpdatedImageItem(sourceItem ?? baseForNew, buildOptions),
+					]
+				: items.map((item) =>
+						item.id === recordId
+							? buildUpdatedImageItem(item, buildOptions)
+							: item,
+					);
+
+			await this.writeIndex({ ...imagesIndex, items: updatedItems });
+
+			return { id: recordId, src: updatedSource };
+		});
 	}
 
 	private resolveRecordId(

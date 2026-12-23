@@ -1,5 +1,5 @@
 const SAFE_URL_PATTERN =
-	/^(?:(?:https?|mailto|ftp|tel|file|sms):|[^#&/:?]*(?:[#/?]|$))/giu;
+	/^(?:(?:https?|mailto|ftp|tel|file|sms):|[^#&/:?]*(?:[#/?]|$))/iu;
 
 /**
 A pattern that matches safe data URLs. It only matches image, video, and audio types.

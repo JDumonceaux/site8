@@ -249,9 +249,9 @@ In each package and the root, run `npm audit` and `npm outdated`.
 
 ### Package files
 
-Review the four `package.json` files for entries that are unneeded, missing or wrong. Test removals on copies of the manifests in a temporary folder, with `npm i --package-lock-only --ignore-scripts --legacy-peer-deps`, then compare versions and `npm audit`.
+Review the four `package.json` files for entries that are unneeded, missing or wrong. Test removals on copies of the manifests in a temporary folder, with `npm i --package-lock-only --ignore-scripts`, then compare versions and `npm audit`.
 
-- **Unused packages**: search source, configs and scripts for each name. No import is not proof: check `npm explain` for command-line tools, `@types/*`, the ESLint import resolver and peers. `--legacy-peer-deps` does not install required peers, so some must stay listed.
+- **Unused packages**: search source, configs and scripts for each name. No import is not proof: check `npm explain` for command-line tools, `@types/*`, the ESLint import resolver and peers. npm installs required peers, so a package listed only to satisfy a peer may now be removable; test that on a copy too.
 - **Undeclared packages**: anything imported or run by a script but present only through another package.
 - **Overrides**: remove each one in the copy. Propose deleting it if the versions and audit results stay the same.
 - **Install scripts**: packages whose install scripts npm blocks (`npm install-scripts ls`), and whether each one is needed.

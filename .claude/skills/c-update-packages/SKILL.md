@@ -95,7 +95,7 @@ npm view typescript version
 npm view @typescript-eslint/parser@latest version peerDependencies.typescript
 ```
 
-**Stop if the `typescript` peer range excludes the target version.** As of 2026-12-22, TypeScript 7.1.2 is released, but `@typescript-eslint/parser` 8.77.0 only accepts `>=4.8.4 <6.1.0`. Installing with `--legacy-peer-deps` hides this mismatch, so do not treat a clean install as proof of support. Report the blocker and leave TypeScript unchanged.
+**Stop if the `typescript` peer range excludes the target version.** As of 2026-12-22, TypeScript 7.1.2 is released, but `@typescript-eslint/parser` 8.77.0 only accepts `>=4.8.4 <6.1.0`. A plain install stops with `ERESOLVE` on this mismatch. Do not get round it with `--legacy-peer-deps` or a new override. Report the blocker and leave TypeScript unchanged.
 
 2. If the range includes the target version, update `typescript` in all three manifests to the registry's latest 7.x version, keeping the `^` prefix:
 
@@ -106,9 +106,9 @@ npm view @typescript-eslint/parser@latest version peerDependencies.typescript
 3. Install after each manifest edit to persist lockfile updates:
 
 ```bash
-cd shared && npm i --legacy-peer-deps
-cd ../client && npm i --legacy-peer-deps
-cd ../server && npm i --legacy-peer-deps
+cd shared && npm i
+cd ../client && npm i
+cd ../server && npm i
 ```
 
 3a. If npm warns that install scripts were blocked during these installs, list the blocked packages and ask the user before approving any of them:

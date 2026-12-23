@@ -63,7 +63,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 - `moduleResolution: "Bundler"`, `noEmit: true`
 - `lib: ["DOM", "DOM.Iterable", "ES2025"]`
-- `strict`, `verbatimModuleSyntax`, `noUnusedLocals`, `noUnusedParameters`
+- `strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `noImplicitReturns`, `noImplicitOverride`, `noUnusedLocals`, `noUnusedParameters`
 - Path aliases in `tsconfig.json`; Vite reads them (`resolve.tsconfigPaths`)
 - `tsconfig.node.json` covers `vite.config.mts` / `vitest.config.ts`; `npm run typecheck` checks both
 
@@ -71,11 +71,12 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 - `module` / `moduleResolution: "NodeNext"` — all local imports require `.js` extensions
 - `lib` / `target: "ES2025"`
-- `strict`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `noImplicitReturns`
+- `strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `noUncheckedIndexedAccess`, `noImplicitReturns`
 
 ### Shared
 
 - `module` / `moduleResolution: "NodeNext"`, `target: "ES2025"`, emits declarations
+- `strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noImplicitOverride`, `noUnusedLocals`, `noUnusedParameters`
 
 ### Resolution Notes (Critical)
 
@@ -84,7 +85,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 | **Client**         | `moduleResolution: "Bundler"`  | Required for Vite     | Tree-shaking, fast HMR                         |
 | **Server**         | `moduleResolution: "NodeNext"` | Enables `.js` imports | ES modules without breaking imports            |
 | **Shared**         | `moduleResolution: "NodeNext"` | Standard ESM build    | Consumable by both client and server           |
-| **Client, Server** | `verbatimModuleSyntax: true`   | Strict module syntax  | `import type` for type-only imports (shared does not set it) |
+| **All**            | `verbatimModuleSyntax: true`   | Strict module syntax  | `import type` for type-only imports            |
 
 ```typescript
 // server
@@ -162,7 +163,7 @@ Full reference: the `c-json-data` skill.
 
 - **Dev env file**: `server/.env.dev` (not in source control)
 - **No npm workspaces**: packages are independent with `file:../shared`
-- **Installs**: `npm i --legacy-peer-deps` in client/server/shared (eslint-plugin-import vs ESLint 10); the `c-build` skill runs the full sequence
+- **Installs**: plain `npm i` in shared, server and client. `overrides` in each `package.json` let `eslint-plugin-import` (and `eslint-plugin-jsx-a11y` in client) accept ESLint 10, which their peer ranges do not list yet; the `c-build` skill runs the full sequence
 
 ```bash
 # Root

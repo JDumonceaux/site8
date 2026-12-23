@@ -1,4 +1,5 @@
 import type { BaseIssue, BaseSchema } from "valibot";
+import { withFileLock } from "../lib/filesystem/fileLock.js";
 import { getFileService } from "../utils/ServiceFactory.js";
 import {
 	readValidatedDataFile,
@@ -265,6 +266,15 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 			fileService: this.fileService,
 			validator: this.validator,
 		});
+	}
+
+	/**
+	 * Runs a read, change and write of this service's file once earlier
+	 * changes to the same file have finished, so none of them is lost
+	 * @param change - The whole read, change and write
+	 */
+	protected async withWriteLock<R>(change: () => Promise<R>): Promise<R> {
+		return withFileLock(this.filePath, change);
 	}
 
 	/**

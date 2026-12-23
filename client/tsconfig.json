@@ -46,9 +46,12 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true,
+		"noImplicitReturns": true,
+		"noImplicitOverride": true,
+		// No enums, namespaces or constructor parameter properties.
+		"erasableSyntaxOnly": true,
 		// Not enabled (too strict for this codebase): exactOptionalPropertyTypes,
-		// noUncheckedIndexedAccess, noImplicitReturns,
-		// noPropertyAccessFromIndexSignature.
+		// noUncheckedIndexedAccess, noPropertyAccessFromIndexSignature.
 		"noUncheckedSideEffectImports": true
 	},
 	"include": ["src"],

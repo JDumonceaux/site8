@@ -45,8 +45,7 @@ export const useTravelItemDialogActions = ({
 
 		const itemToSave: Place = toPlaceToSave(item, formValues);
 		onSave(itemToSave);
-		onClose();
-	}, [formValues, item, onClose, onSave, validate]);
+	}, [formValues, item, onSave, validate]);
 
 	const handleCancel = useCallback(() => {
 		clearErrors();
@@ -66,8 +65,7 @@ export const useTravelItemDialogActions = ({
 		}
 
 		onDelete(item.id);
-		onClose();
-	}, [item, onDelete, onClose]);
+	}, [item, onDelete]);
 
 	const handleCopy = useCallback(() => {
 		if (!item || !onCopy) return;
