@@ -96,17 +96,12 @@ const numberInput = v.union([
  * Required number field
  */
 export const requiredNumber = (message = "Please enter a valid number") =>
-	v.pipe(
-		numberInput,
-		v.number(message),
-	);
+	v.pipe(numberInput, v.number(message));
 
 /**
  * Optional number field
  */
-export const optionalNumber = v.optional(
-	v.pipe(numberInput),
-);
+export const optionalNumber = v.optional(v.pipe(numberInput));
 
 /**
  * Number with minimum value
@@ -143,11 +138,7 @@ export const rangeNumber = (min: number, max: number, message?: string) =>
  * Positive number
  */
 export const positiveNumber = (message = "Must be a positive number") =>
-	v.pipe(
-		numberInput,
-		v.number(),
-		v.minValue(0, message),
-	);
+	v.pipe(numberInput, v.number(), v.minValue(0, message));
 
 // ============================================================================
 // Telephone Schemas

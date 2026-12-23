@@ -39,7 +39,11 @@ const useAppSettings = (): UseAppSettingsReturn => {
 	};
 
 	const setShowUnmatched = (isShowingUnmatched: boolean) => {
-		saveSettings({ ...initialState, ...data, showUnmatched: isShowingUnmatched });
+		saveSettings({
+			...initialState,
+			...data,
+			showUnmatched: isShowingUnmatched,
+		});
 	};
 
 	const reset = () => {

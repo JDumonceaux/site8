@@ -4,9 +4,9 @@ export const slugify = (text: string): string => {
 	return text
 		.toLowerCase()
 		.trim()
-		.replaceAll(/[^\s\w-]/g, "")
-		.replaceAll(/\s+/g, "-")
-		.replaceAll(/-+/g, "-");
+		.replaceAll(/[^\s\w-]/gu, "")
+		.replaceAll(/\s+/gu, "-")
+		.replaceAll(/-+/gu, "-");
 };
 
 export const hasValue = (value?: string): value is string => {

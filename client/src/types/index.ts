@@ -11,9 +11,9 @@ export type {
 	Test,
 	Tests,
 } from "@site8/shared";
+export type * from "./actionResult";
 export type * from "./appSettings";
 export * from "./auth";
-export type * from "./actionResult";
 export type * from "./common";
 export type * from "./fieldError";
 export type * from "./fieldErrors";

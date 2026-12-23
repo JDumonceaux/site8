@@ -12,8 +12,8 @@ import { type JSX, useActionState, useCallback } from "react";
 import styled from "styled-components";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
-import { InstDiv, StyledForm } from "./authFormStyles";
 import { createFormAction } from "./authFormHelpers";
+import { InstDiv, StyledForm } from "./authFormStyles";
 
 const schema = v.object({
 	emailAddress,

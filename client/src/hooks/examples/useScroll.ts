@@ -57,4 +57,3 @@ export default function useScroll({
 
 	return { goBottom, goTop, isAtBottom, ref };
 }
-

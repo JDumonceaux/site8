@@ -21,9 +21,9 @@ export type UseTravelMenuReturn = {
 	data?: TravelMenuResponse;
 	error: unknown;
 	findMenuItem: (id: number) => MenuItem | undefined;
-	rootMenuItems: MenuItem[];
 	isError: boolean;
 	isLoading: boolean;
+	rootMenuItems: MenuItem[];
 };
 
 const useTravelMenu = (): UseTravelMenuReturn => {
@@ -58,9 +58,9 @@ const useTravelMenu = (): UseTravelMenuReturn => {
 		data,
 		error,
 		findMenuItem,
-		rootMenuItems,
 		isError,
 		isLoading,
+		rootMenuItems,
 	};
 };
 

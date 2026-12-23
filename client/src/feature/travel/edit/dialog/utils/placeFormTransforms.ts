@@ -54,20 +54,43 @@ export const normalizeValues = (values: PlaceFormValues) => {
 	};
 };
 
+const EMPTY_PLACE_FORM_VALUES: Readonly<PlaceFormValues> = {
+	address: "",
+	city: "",
+	country: "",
+	description: "",
+	lat: "",
+	lon: "",
+	name: "",
+	region: "",
+	state: "",
+	tags: "",
+	type: "",
+	visited: false,
+};
+
+const toText = (value: number | string | undefined): string => {
+	return value?.toString() ?? "";
+};
+
 export const createPlaceFormValues = (item: null | Place): PlaceFormValues => {
+	if (!item) {
+		return { ...EMPTY_PLACE_FORM_VALUES };
+	}
+
 	return {
-		address: item?.address ?? "",
-		city: item?.city ?? "",
-		country: item?.country ?? "",
-		description: item?.description ?? "",
-		lat: item?.lat?.toString() ?? "",
-		lon: item?.lon?.toString() ?? "",
-		name: item?.name ?? "",
-		region: item?.region ?? "",
-		state: item?.state ?? "",
-		tags: formatTags(item?.tags),
-		type: item?.type ?? "",
-		visited: item?.visited ?? false,
+		address: toText(item.address),
+		city: toText(item.city),
+		country: toText(item.country),
+		description: toText(item.description),
+		lat: toText(item.lat),
+		lon: toText(item.lon),
+		name: item.name,
+		region: toText(item.region),
+		state: toText(item.state),
+		tags: formatTags(item.tags),
+		type: toText(item.type),
+		visited: item.visited ?? false,
 	};
 };
 

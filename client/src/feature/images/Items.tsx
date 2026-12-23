@@ -58,7 +58,7 @@ const Items = memo(
 									key={item.seq}
 									onDragStart={(event: DragEvent<HTMLElement>) => {
 										const { dataTransfer } = event;
-dataTransfer.effectAllowed = "move";
+										dataTransfer.effectAllowed = "move";
 										dataTransfer.setData("text/plain", String(item.seq));
 										onCardDragStart(item.seq);
 									}}

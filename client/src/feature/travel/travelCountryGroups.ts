@@ -5,19 +5,12 @@ export const groupPlacesByCountry = (
 	filteredData: Places | undefined,
 	country?: string,
 ): null | Record<string, Place[]> => {
-	if (hasValue(country) || filteredData?.items == null) {
-		return null;
-	}
-
-	return filteredData.items.reduce<Record<string, Place[]>>(
-		(accumulator, place) => {
-			const countryName = place.country ?? "Unknown";
-			accumulator[countryName] ??= [];
-			accumulator[countryName].push(place);
-			return accumulator;
-		},
-		{},
-	);
+	return hasValue(country) || filteredData?.items == null
+		? null
+		: (Object.groupBy(
+				filteredData.items,
+				(place) => place.country ?? "Unknown",
+			) as Record<string, Place[]>);
 };
 
 export const toSortedCountryGroups = (
