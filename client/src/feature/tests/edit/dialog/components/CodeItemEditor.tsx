@@ -5,7 +5,7 @@ import { FORM_CONSTANTS } from "@lib/utils/constants";
 import type { TestCode } from "@site8/shared";
 import { type JSX, useMemo } from "react";
 import styled from "styled-components";
-import { CODE_TYPE_SUGGESTIONS } from "../code-type-suggestions";
+import { CODE_TYPE_SUGGESTIONS } from "../codeTypeSuggestions";
 
 type CodeItemEditorProps = {
 	readonly code: TestCode;

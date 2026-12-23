@@ -7,7 +7,7 @@ import useAuth from "@feature/auth/useAuth";
 import { type SignIn, SignInSchema } from "@types";
 import { type JSX, useActionState } from "react";
 import AuthContainer from "./AuthContainer";
-import { StyledBottomMsg, StyledForm } from "./AuthFormStyles";
+import { StyledBottomMsg, StyledForm } from "./authFormStyles";
 import { createFormAction } from "./authFormHelpers";
 
 const SigninPage = (): JSX.Element => {

@@ -12,7 +12,7 @@ import { type JSX, useActionState, useCallback } from "react";
 import styled from "styled-components";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
-import { InstDiv, StyledForm } from "./AuthFormStyles";
+import { InstDiv, StyledForm } from "./authFormStyles";
 import { createFormAction } from "./authFormHelpers";
 
 const schema = v.object({

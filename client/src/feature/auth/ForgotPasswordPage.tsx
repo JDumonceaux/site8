@@ -8,7 +8,7 @@ import { emailAddress } from "@types";
 import { type JSX, useActionState } from "react";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
-import { InstDiv, StyledBottomMsg, StyledForm } from "./AuthFormStyles";
+import { InstDiv, StyledBottomMsg, StyledForm } from "./authFormStyles";
 import { createFormAction } from "./authFormHelpers";
 
 const schema = v.object({

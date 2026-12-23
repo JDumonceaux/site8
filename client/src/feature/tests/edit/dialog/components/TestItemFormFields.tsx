@@ -10,7 +10,7 @@ import {
 	EmptyMessage,
 	FormField,
 	LabelRow,
-} from "../TestItemEditDialog.styles";
+} from "../testItemEditDialog.styles";
 import CodeItemEditor from "./CodeItemEditor";
 
 type FormErrors = {

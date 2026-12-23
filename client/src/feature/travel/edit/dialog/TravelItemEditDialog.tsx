@@ -7,8 +7,7 @@ import {
 	requiredString,
 } from "@lib/validation/schemas";
 import type { Place } from "@site8/shared";
-import type { JSX } from "react";
-import { useCallback } from "react";
+import { type JSX, useCallback } from "react";
 import * as v from "valibot";
 import TravelItemFormFields from "./components/TravelItemFormFields";
 import { useTravelItemDialogActions } from "./hooks/useTravelItemDialogActions";
@@ -19,7 +18,7 @@ import {
 	LeftButtons,
 	RightButtons,
 	ScrollableContent,
-} from "./TravelItemEditDialog.styles";
+} from "./travelItemEditDialog.styles";
 
 // ============================================================================
 // Validation Schema
@@ -51,6 +50,7 @@ type TravelItemEditDialogProps = {
 	readonly isOpen: boolean;
 	readonly item: null | Place;
 	readonly onClose: () => void;
+	readonly onCopy?: (itemId: number) => void;
 	readonly onDelete?: (itemId: number) => void;
 	readonly onSave: (updatedItem: Place) => void;
 };
@@ -59,6 +59,7 @@ const TravelItemEditDialog = ({
 	isOpen,
 	item,
 	onClose,
+	onCopy,
 	onDelete,
 	onSave,
 }: TravelItemEditDialogProps): JSX.Element => {
@@ -101,6 +102,7 @@ const TravelItemEditDialog = ({
 			formValues,
 			item,
 			onClose,
+			onCopy,
 			onDelete,
 			onSave,
 			validate,
@@ -116,7 +118,7 @@ const TravelItemEditDialog = ({
 								Delete
 							</Button>
 						) : null}
-						{item ? (
+						{item && onCopy ? (
 							<Button onClick={handleCopy} variant="secondary">
 								Copy
 							</Button>

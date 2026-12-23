@@ -1,7 +1,7 @@
 import Message from "@common/messages/Message";
 import { SectionHeading } from "@common/typography/Typography";
 import ItemRender, { ItemLink } from "@feature/generic/ItemRender";
-import { MenuPanel, MenuPanelContent } from "@feature/generic/MenuPanel";
+import { MenuPanel, MenuPanelContent } from "@feature/generic/menuPanel";
 import type { MenuItem } from "@site8/shared";
 import { type JSX, useCallback, useMemo, useTransition } from "react";
 import { useNavigate, useParams } from "react-router-dom";

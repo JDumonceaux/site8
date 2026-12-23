@@ -5,7 +5,7 @@ import {
 	getTravelPageTitle,
 	groupPlacesByCountry,
 	toSortedCountryGroups,
-} from "./travel-filter-predicates";
+} from "./travelFilterPredicates";
 
 type UseTravelFilteringParams = {
 	readonly city?: string;

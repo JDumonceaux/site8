@@ -1,6 +1,6 @@
-import SkeletonBlock from "@common/fallback/SkeletonBlock";
+import SkeletonBlock from "@common/fallback/skeletonBlock";
 
-import { TestsContainer } from "@feature/tests/TestsPage.styles";
+import { TestsContainer } from "@feature/tests/testsPage.styles";
 import type { JSX } from "react";
 import styled from "styled-components";
 

@@ -99,6 +99,8 @@ const mutationLimiter = rateLimit({
 	legacyHeaders: false,
 	limit: SERVER_CONFIG.MUTATION_RATE_LIMIT,
 	message: "Mutation rate limit exceeded. Please try again later.",
+	// Routers with mutations also serve reads; only count the writes.
+	skip: (req) => ["GET", "HEAD", "OPTIONS"].includes(req.method),
 	standardHeaders: "draft-7",
 	statusCode: 429,
 	windowMs: SERVER_CONFIG.RATE_LIMIT_WINDOW_MS,

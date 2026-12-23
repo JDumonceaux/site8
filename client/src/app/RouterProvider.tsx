@@ -6,9 +6,9 @@ import {
 	RouterProvider,
 } from "react-router-dom";
 
-import { authRoutes } from "./routes/authRoutes";
-import { protectedContentRoutes } from "./routes/protectedContentRoutes";
-import { publicRoutes } from "./routes/publicRoutes";
+import { authRoutes } from "./routes/AuthRoutes";
+import { protectedContentRoutes } from "./routes/ProtectedContentRoutes";
+import { publicRoutes } from "./routes/PublicRoutes";
 
 // ---------------------
 // Error Pages

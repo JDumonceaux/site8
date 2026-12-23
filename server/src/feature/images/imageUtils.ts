@@ -7,6 +7,37 @@ export const IMAGE_SRC_ROOT = "/images";
 export const normalizeFolder = (folder: string): string =>
 	folder.replaceAll("\\", "/").replace(/^\.?\//u, "");
 
+/**
+ * Finds the candidate images.json records for a file. The record's stored
+ * folder can be out of date (bulk moves used to skip images.json), so when no
+ * record has the exact folder, every record with that file name is returned.
+ * One candidate is the match; several mean the record is ambiguous and the
+ * caller must not guess; none means the file has no record.
+ */
+export const findImageRecords = <
+	T extends { readonly fileName?: unknown; readonly folder?: unknown },
+>(
+	items: readonly T[],
+	fileName: string,
+	folder: string,
+): readonly T[] => {
+	const fileNameLower = fileName.toLowerCase();
+	const folderLower = normalizeFolder(folder).toLowerCase();
+	const sameName = items.filter(
+		(item) =>
+			typeof item.fileName === "string" &&
+			item.fileName.toLowerCase() === fileNameLower,
+	);
+	const exactMatch = sameName.find(
+		(item) =>
+			normalizeFolder(
+				typeof item.folder === "string" ? item.folder : "",
+			).toLowerCase() === folderLower,
+	);
+
+	return exactMatch ? [exactMatch] : sameName;
+};
+
 export const toImageSrc = (folder: string, fileName: string): string => {
 	const normalizedFolder = normalizeFolder(folder);
 	return !normalizedFolder || normalizedFolder === "."

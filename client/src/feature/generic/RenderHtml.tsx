@@ -1,4 +1,4 @@
-import { sanitizeUrl } from "@lib/utils/helpers-security";
+import { sanitizeUrl } from "@lib/utils/helpersSecurity";
 import parse, {
 	type DOMNode,
 	domToReact,

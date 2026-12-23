@@ -3,6 +3,7 @@ import { logError } from "@lib/utils/errorHandler";
 import type { ImageFile } from "@site8/shared";
 import type { ImageItem } from "@types";
 import { type DragEvent, useCallback, useState } from "react";
+import { describeMoveResult } from "./describeMoveResult";
 import useDeleteImage from "./useDeleteImage";
 import useImageFolders from "./useImageFolders";
 import useImages, { type MatchedFilter } from "./useImages";
@@ -98,8 +99,8 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	}, []);
 
 	const { isPending: isMovePending, moveImages } = useMoveImages(
-		(movedCount) => {
-			setMessage(`Moved ${movedCount} image${movedCount === 1 ? "" : "s"}`);
+		(movedCount, skippedCount) => {
+			setMessage(describeMoveResult(movedCount, skippedCount));
 			setSelectedImageIds(new Set<number>());
 		},
 		(moveError) => {

@@ -1,7 +1,10 @@
 import type { Place } from "@site8/shared";
 import { useCallback } from "react";
-import type { PlaceFormValues } from "../utils/placeFormMapper";
-import { toPlaceFormData, toPlaceToSave } from "../utils/placeFormMapper";
+import {
+	type PlaceFormValues,
+	toPlaceFormData,
+	toPlaceToSave,
+} from "../utils/placeFormMapper";
 
 type PlaceValidationData = ReturnType<typeof toPlaceFormData>;
 
@@ -10,6 +13,7 @@ type UseTravelItemDialogActionsArgs = {
 	readonly formValues: PlaceFormValues;
 	readonly item: null | Place;
 	readonly onClose: () => void;
+	readonly onCopy?: (itemId: number) => void;
 	readonly onDelete?: (itemId: number) => void;
 	readonly onSave: (updatedItem: Place) => void;
 	readonly validate: (data: PlaceValidationData) => boolean;
@@ -27,6 +31,7 @@ export const useTravelItemDialogActions = ({
 	formValues,
 	item,
 	onClose,
+	onCopy,
 	onDelete,
 	onSave,
 	validate,
@@ -64,15 +69,11 @@ export const useTravelItemDialogActions = ({
 	}, [item, onDelete, onClose]);
 
 	const handleCopy = useCallback(() => {
-		if (!item) return;
+		if (!item || !onCopy) return;
 
-		const copiedItem: Place = {
-			...item,
-			id: 0,
-		};
-
-		onSave(copiedItem);
-	}, [item, onSave]);
+		// The server copies the stored record, so images and urls come along.
+		onCopy(item.id);
+	}, [item, onCopy]);
 
 	return {
 		handleCancel,

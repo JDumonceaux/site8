@@ -1,15 +1,73 @@
-import type { Place, Places } from "@site8/shared";
-
+import type { Place, PlaceInput, Places } from "@site8/shared";
+import { applyFieldChanges } from "../../lib/applyFieldChanges.js";
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { BaseDataService } from "../../services/BaseDataService.js";
 import { Logger } from "../../utils/logger.js";
 import { getImagesService } from "../../utils/ServiceFactory.js";
+import {
+	getNextPlaceId,
+	locatePlace,
+	type PlaceChangeResult,
+} from "./placeEdits.js";
 
 export class TravelService extends BaseDataService<Places> {
 	public constructor() {
 		super({
 			filePath: FilePath.getDataDir("places.json"),
 		});
+	}
+
+	/**
+	Creates a place from the edited fields and returns its new id.
+	*/
+	public async addItem(input: PlaceInput): Promise<number> {
+		const data = await this.readFile();
+		const items = data.items ?? [];
+		const id = getNextPlaceId(items);
+		const newPlace = applyFieldChanges({ id, name: "" }, input);
+
+		await this.writeFile({ ...data, items: [...items, newPlace] });
+		Logger.info(`TravelService: addItem: Added place ${id}`);
+		return id;
+	}
+
+	/**
+	 * Copies the stored place, including its images and urls, under a new id.
+	 * @returns The new id, or why the source place could not be copied
+	 */
+	public async copyItem(
+		sourceId: number,
+	): Promise<Exclude<PlaceChangeResult, "done"> | number> {
+		const data = await this.readFile();
+		const items = data.items ?? [];
+		const { index: sourceIndex, problem } = locatePlace(items, sourceId);
+		const source = items[sourceIndex];
+
+		if (problem || !source) {
+			return problem ?? "not-found";
+		}
+
+		const id = getNextPlaceId(items);
+		await this.writeFile({
+			...data,
+			items: [...items, { ...structuredClone(source), id }],
+		});
+		Logger.info(`TravelService: copyItem: Copied place ${sourceId} to ${id}`);
+		return id;
+	}
+
+	public async deleteItem(id: number): Promise<PlaceChangeResult> {
+		const data = await this.readFile();
+		const items = data.items ?? [];
+		const { index, problem } = locatePlace(items, id);
+
+		if (problem) {
+			return problem;
+		}
+
+		await this.writeFile({ ...data, items: items.toSpliced(index, 1) });
+		Logger.info(`TravelService: deleteItem: Deleted place ${id}`);
+		return "done";
 	}
 
 	public async getAllItems(): Promise<Places | undefined> {
@@ -103,5 +161,27 @@ export class TravelService extends BaseDataService<Places> {
 			);
 			return undefined;
 		}
+	}
+
+	/**
+	Applies the edited fields to a stored place, keeping fields not edited.
+	*/
+	public async updateItem(
+		id: number,
+		input: PlaceInput,
+	): Promise<PlaceChangeResult> {
+		const data = await this.readFile();
+		const items = data.items ?? [];
+		const { index, problem } = locatePlace(items, id);
+		const existing = items[index];
+
+		if (problem || !existing) {
+			return problem ?? "not-found";
+		}
+
+		const updatedItems = items.with(index, applyFieldChanges(existing, input));
+		await this.writeFile({ ...data, items: updatedItems });
+		Logger.info(`TravelService: updateItem: Updated place ${id}`);
+		return "done";
 	}
 }

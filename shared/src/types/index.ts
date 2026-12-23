@@ -14,8 +14,13 @@ export { MetadataSchema } from "./Metadata.js";
 export type { PageMenu } from "./PageMenu.js";
 export type { Page, Pages, Parent } from "./Pages.js";
 export { PageSchema, ParentSchema } from "./Pages.js";
-export type { Place, Places } from "./Places.js";
-export { PlaceImageSchema, PlaceSchema, PlaceUrlSchema } from "./Places.js";
+export type { Place, PlaceInput, Places } from "./Places.js";
+export {
+	PlaceImageSchema,
+	PlaceInputSchema,
+	PlaceSchema,
+	PlaceUrlSchema,
+} from "./Places.js";
 // Biome sorts case-sensitively (TestSection before Tests); perfectionist does not.
 /* eslint-disable perfectionist/sort-named-exports */
 export type {
@@ -26,6 +31,7 @@ export type {
 	TestFileItem,
 	TestFileSection,
 	TestGroup,
+	TestInput,
 	TestSection,
 	Tests,
 	TestsSection,
@@ -35,6 +41,7 @@ export type {
 export {
 	TestCodeSchema,
 	TestGroupSchema,
+	TestInputSchema,
 	TestSchema,
 	TestSectionSchema,
 } from "./Tests.js";

@@ -9,7 +9,7 @@ import { deleteCode } from "@types";
 import { type JSX, useActionState } from "react";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
-import { StyledBottomMsg, StyledForm } from "./AuthFormStyles";
+import { StyledBottomMsg, StyledForm } from "./authFormStyles";
 import { createFormAction } from "./authFormHelpers";
 
 const schema = v.object({

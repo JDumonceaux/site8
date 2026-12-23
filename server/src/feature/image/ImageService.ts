@@ -7,6 +7,7 @@ import { CURRENT_YEAR } from "../../utils/constants.js";
 import { getFileService } from "../../utils/ServiceFactory.js";
 import type { ImagesIndexFile, ImagesIndexItem } from "../images/Image.js";
 import {
+	findImageRecords,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
 	toCapitalizedFolderName,
@@ -182,8 +183,14 @@ export class ImageService {
 		const sourceLower = source.toLowerCase();
 		const fileNameLower = parsed.fileName.toLowerCase();
 		const folderLower = normalizeFolder(parsed.folder).toLowerCase();
+		// Also catches the record whose stored folder is out of date.
+		const candidates = findImageRecords(items, parsed.fileName, parsed.folder);
+		const matchedRecord = candidates.length === 1 ? candidates[0] : undefined;
 
 		const filteredItems = items.filter((item) => {
+			if (item === matchedRecord) {
+				return false;
+			}
 			if (
 				typeof item.src === "string" &&
 				item.src.toLowerCase() === sourceLower
@@ -221,12 +228,15 @@ export class ImageService {
 
 		const { fileName: currentFileName, folder: currentFolder } =
 			parseSourceOrThrow(params.src);
-		const sourceItem = items.find(
-			(item) =>
-				item.fileName?.toLowerCase() === currentFileName.toLowerCase() &&
-				normalizeFolder(item.folder ?? "").toLowerCase() ===
-					currentFolder.toLowerCase(),
-		);
+		const candidates = findImageRecords(items, currentFileName, currentFolder);
+
+		if (candidates.length > 1) {
+			throw new Error(
+				`Several image records share the file name ${currentFileName}; fix images.json first`,
+			);
+		}
+
+		const [sourceItem] = candidates;
 
 		// 2. If no match, add a new record (upsert)
 		const recordId = this.resolveRecordId(sourceItem, items);
@@ -240,7 +250,8 @@ export class ImageService {
 			throw new Error("Image record is missing a fileName");
 		}
 
-		const resolvedCurrentFolder = sourceItem?.folder ?? currentFolder;
+		// The src comes from the folder on disk; the record's folder may be stale.
+		const resolvedCurrentFolder = currentFolder;
 
 		// 3. Validate target file name
 		const targetFileName = this.validateTargetFileName(

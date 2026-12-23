@@ -1,6 +1,5 @@
 import { safeParse } from "@lib/utils/schemaHelper";
-import type { BaseIssue, BaseSchema } from "valibot";
-import { flatten } from "valibot";
+import { type BaseIssue, type BaseSchema, flatten } from "valibot";
 
 export type SimpleFormState = {
 	errors?: Record<string, string>;

@@ -1,5 +1,5 @@
 import type { Place, Places } from "@site8/shared";
-import { hasValue } from "./travel-filter-core";
+import { hasValue } from "./travelFilterCore";
 
 export const groupPlacesByCountry = (
 	filteredData: Places | undefined,

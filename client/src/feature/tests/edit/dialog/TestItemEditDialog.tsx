@@ -7,8 +7,7 @@ import {
 	requiredString,
 } from "@lib/validation/schemas";
 import type { Test } from "@site8/shared";
-import type { JSX } from "react";
-import { useCallback } from "react";
+import { type JSX, useCallback } from "react";
 import * as v from "valibot";
 import useTestGroups from "../../useTestGroups";
 import TestItemFormFields from "./components/TestItemFormFields";
@@ -21,7 +20,7 @@ import {
 	LeftButtons,
 	RightButtons,
 	ScrollableContent,
-} from "./TestItemEditDialog.styles";
+} from "./testItemEditDialog.styles";
 
 const testItemSchema = v.object({
 	comments: optionalString,

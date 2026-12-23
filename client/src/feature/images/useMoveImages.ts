@@ -13,12 +13,13 @@ export type UseMoveImagesResult = {
 };
 
 const useMoveImages = (
-	onSuccess?: (movedCount: number) => void,
+	onSuccess?: (movedCount: number, skippedCount: number) => void,
 	onError?: (error: Error) => void,
 ): UseMoveImagesResult => {
 	type MoveImagesResponse = {
 		readonly movedCount: number;
 		readonly ok: boolean;
+		readonly skippedSrcs?: readonly string[];
 	};
 	const queryClient = useQueryClient();
 
@@ -46,7 +47,7 @@ const useMoveImages = (
 			void queryClient.invalidateQueries({
 				queryKey: ["images", "folders-2025"],
 			});
-			onSuccess?.(response.movedCount);
+			onSuccess?.(response.movedCount, response.skippedSrcs?.length ?? 0);
 		},
 	});
 

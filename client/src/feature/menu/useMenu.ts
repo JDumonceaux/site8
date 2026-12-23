@@ -1,7 +1,7 @@
 import { createQueryHook } from "@hooks/createQueryHook";
 import { ServiceUrl } from "@lib/utils/constants";
 import type { MenuItem } from "@site8/shared";
-import type { Menu } from "../../types/Menu";
+import type { Menu } from "../../types/menu";
 
 // Create the base query hook using the factory
 const useMenuQuery = createQueryHook<Menu>({

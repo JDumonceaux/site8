@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import App from "./app/app";
+import App from "./app/App";
 import { logError } from "./lib/utils/errorHandler";
 import "./styles/reset.css";
 import "./styles/theme.css";

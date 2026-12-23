@@ -1,4 +1,5 @@
-import { mkdir, readdir, rename } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
+import { access, mkdir, readdir, rename } from "node:fs/promises";
 import path from "node:path";
 import type { Collection, Image, ImageFile, ImageFiles } from "@site8/shared";
 import FilePath from "../../lib/filesystem/FilePath.js";
@@ -9,12 +10,31 @@ import type { ImagesFileService } from "./ImagesFileService.js";
 import type { ImagesService } from "./ImagesService.js";
 
 import {
+	findImageRecords,
 	isSiteFolder,
+	normalizeFolder,
 	parseImageSrc as parseImageSource,
 	toCapitalizedFolderName,
 	toImageSrc as toImageSource,
 	toTitle,
 } from "./imageUtils.js";
+
+type MoveImagesResult = {
+	readonly movedCount: number;
+	/**
+	Sources not moved: invalid, or a file with that name is already in the target folder
+	*/
+	readonly skippedSrcs: readonly string[];
+};
+
+const doesPathExist = async (absolutePath: string): Promise<boolean> => {
+	try {
+		await access(absolutePath, fsConstants.F_OK);
+		return true;
+	} catch {
+		return false;
+	}
+};
 
 type NewImageJsonEntry = {
 	readonly fileName: string;
@@ -164,7 +184,7 @@ export class ImagesApiService {
 	public async moveImagesToFolder(
 		imageSrcs: readonly string[],
 		targetFolderLabel: string,
-	): Promise<number> {
+	): Promise<MoveImagesResult> {
 		const yearDir = path.join(
 			FilePath.getImageDirAbsolute(),
 			String(CURRENT_YEAR),
@@ -179,40 +199,76 @@ export class ImagesApiService {
 		}
 
 		const destinationFolderAbsolute = path.join(yearDir, targetFolderName);
+		const targetFolder = normalizeFolder(
+			path.join(String(CURRENT_YEAR), targetFolderName),
+		);
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path built from validated constant
 		await mkdir(destinationFolderAbsolute, { recursive: true });
 
+		const imagesIndex = await this.readImagesIndexFile();
+		const items = [...(imagesIndex.items ?? [])];
+		const skippedSrcs: string[] = [];
 		let movedCount = 0;
 
-		for (const source of imageSrcs) {
-			const parsed = parseImageSource(source);
-			if (!parsed) {
-				continue;
+		try {
+			for (const source of imageSrcs) {
+				const parsed = parseImageSource(source);
+				if (!parsed) {
+					skippedSrcs.push(source);
+					continue;
+				}
+
+				const sourceRelativePath = parsed.folder
+					? path.join(parsed.folder, parsed.fileName)
+					: parsed.fileName;
+				const sourceAbsolutePath = path.join(
+					FilePath.getImageDirAbsolute(),
+					sourceRelativePath,
+				);
+				const targetAbsolutePath = path.join(
+					destinationFolderAbsolute,
+					parsed.fileName,
+				);
+
+				if (sourceAbsolutePath === targetAbsolutePath) {
+					continue;
+				}
+
+				// Never overwrite: a file with this name may already be in the
+				// target folder, or have been moved there earlier in this loop.
+				// Sequential on purpose: parallel renames could race on the same target name
+				// eslint-disable-next-line no-await-in-loop -- see above
+				if (await doesPathExist(targetAbsolutePath)) {
+					skippedSrcs.push(source);
+					continue;
+				}
+
+				// eslint-disable-next-line security/detect-non-literal-fs-filename, no-await-in-loop -- Paths validated via parseImageSrc
+				await rename(sourceAbsolutePath, targetAbsolutePath);
+				movedCount += 1;
+
+				const candidates = findImageRecords(
+					items,
+					parsed.fileName,
+					parsed.folder,
+				);
+				const [record] = candidates;
+				if (record && candidates.length === 1) {
+					items[items.indexOf(record)] = { ...record, folder: targetFolder };
+				}
 			}
-
-			const sourceRelativePath = parsed.folder
-				? path.join(parsed.folder, parsed.fileName)
-				: parsed.fileName;
-			const sourceAbsolutePath = path.join(
-				FilePath.getImageDirAbsolute(),
-				sourceRelativePath,
-			);
-			const targetAbsolutePath = path.join(
-				destinationFolderAbsolute,
-				parsed.fileName,
-			);
-
-			if (sourceAbsolutePath === targetAbsolutePath) {
-				continue;
+		} finally {
+			// Record the folders of the files already moved, even if a later
+			// rename failed, so images.json matches the disk.
+			if (movedCount > 0) {
+				await this.fileService.writeFile(
+					{ ...imagesIndex, items },
+					FilePath.getDataDir("images.json"),
+				);
 			}
-
-			// Sequential on purpose: parallel renames could race on the same target name
-			// eslint-disable-next-line security/detect-non-literal-fs-filename, no-await-in-loop -- Paths validated via parseImageSrc
-			await rename(sourceAbsolutePath, targetAbsolutePath);
-			movedCount += 1;
 		}
 
-		return movedCount;
+		return { movedCount, skippedSrcs };
 	}
 
 	public async updateImageEntry(

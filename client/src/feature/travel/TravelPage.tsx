@@ -8,8 +8,7 @@ import useSnackbar from "@common/snackbar/useSnackbar";
 import { SectionHeading } from "@common/typography/Typography";
 import { logError } from "@lib/utils/errorHandler";
 import type { Place } from "@site8/shared";
-import type { JSX } from "react";
-import { useCallback, useState } from "react";
+import { type JSX, useCallback, useState } from "react";
 import { useParams } from "react-router-dom";
 import styled from "styled-components";
 import TravelItemEditDialog from "./edit/dialog/TravelItemEditDialog";
@@ -44,7 +43,14 @@ const TravelPage = (): JSX.Element => {
 		setEditingItem(null);
 	}, []);
 
-	const { deletePlace, updatePlace } = useTravelMutations({
+	const { copyPlace, deletePlace, savePlace } = useTravelMutations({
+		onCopyError: (copyError: Error) => {
+			setErrorMessage(`Failed to copy place: ${copyError.message}`);
+		},
+		onCopySuccess: () => {
+			setMessage("Place copied successfully");
+			handleCloseDialog();
+		},
 		onDeleteError: (deleteError: Error) => {
 			const errorMessage =
 				deleteError instanceof Error ? deleteError.message : "Unknown error";
@@ -67,9 +73,16 @@ const TravelPage = (): JSX.Element => {
 
 	const handleSaveItem = useCallback(
 		(updatedItem: Place) => {
-			updatePlace(updatedItem);
+			savePlace(updatedItem);
 		},
-		[updatePlace],
+		[savePlace],
+	);
+
+	const handleCopyItem = useCallback(
+		(itemId: number) => {
+			copyPlace(itemId);
+		},
+		[copyPlace],
 	);
 
 	const handleDeleteItem = useCallback(
@@ -137,6 +150,7 @@ const TravelPage = (): JSX.Element => {
 				item={editingItem}
 				key={editingItem?.id ?? "new"}
 				onClose={handleCloseDialog}
+				onCopy={handleCopyItem}
 				onDelete={handleDeleteItem}
 				onSave={handleSaveItem}
 			/>

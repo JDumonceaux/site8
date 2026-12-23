@@ -7,9 +7,8 @@ import {
 	CodeContent,
 	CodeHeader,
 	CodeLabel,
-} from "@feature/tests/TestsPage.styles";
-import type { JSX } from "react";
-import { useRef } from "react";
+} from "@feature/tests/testsPage.styles";
+import { type JSX, useRef } from "react";
 
 type CodeBlockProps = {
 	readonly code: string;

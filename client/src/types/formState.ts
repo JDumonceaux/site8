@@ -1,4 +1,4 @@
-import type { FieldErrors } from "./FieldErrors";
+import type { FieldErrors } from "./fieldErrors";
 
 export type FormState<T> = {
 	fieldData: T;

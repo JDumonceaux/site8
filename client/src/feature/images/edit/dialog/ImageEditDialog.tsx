@@ -3,8 +3,7 @@ import Dialog from "@common/dialog/Dialog";
 import ClearAdornment from "@common/input/base/adornments/ClearAdornment";
 import Input from "@common/input/Input";
 import type { ImageItem } from "@types";
-import type { JSX } from "react";
-import { useRef, useState } from "react";
+import { type JSX, useRef, useState } from "react";
 import useIdentifyImage from "../../useIdentifyImage";
 import {
 	DeleteButtonGroup,
@@ -18,12 +17,12 @@ import {
 	ImagePreviewContainer,
 	ScrollableContent,
 	WarningText,
-} from "./ImageEditDialog.styles";
+} from "./imageEditDialog.styles";
 import {
 	getFileNameFromSource,
 	toSuggestedFileName,
 	validateEditForm,
-} from "./image-edit-dialog.utils";
+} from "./imageEditDialog.utils";
 
 type ImageEditDialogProps = {
 	readonly availableFolders: readonly string[];

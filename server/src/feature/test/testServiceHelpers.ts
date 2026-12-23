@@ -1,4 +1,6 @@
-import type { TestFile, TestFileItem } from "@site8/shared";
+import type { TestFile, TestFileItem, TestInput } from "@site8/shared";
+
+import { applyFieldChanges } from "../../lib/applyFieldChanges.js";
 
 const getLastUpdated = (): string => {
 	return new Date().toISOString().split("T", 1)[0] ?? "";
@@ -83,17 +85,19 @@ export const findItemIndex = (testFile: TestFile, itemId: number): number => {
 	return items.findIndex((item) => item.id === itemId);
 };
 
+/**
+ * Applies the edited fields (code, comments, name, tags) to a stored test.
+ * A missing key keeps the stored value and null clears it, so a move, which
+ * sends no fields, changes only the group.
+ */
 export const buildUpdatedItem = (
 	existingItem: TestFileItem,
-	updatedData: Partial<TestFileItem>,
+	changes: TestInput,
 	newGroupId: number,
 ): TestFileItem => {
 	return {
-		...existingItem,
-		comments: updatedData.comments ?? existingItem.comments,
+		...applyFieldChanges(existingItem, changes),
 		groupId: newGroupId,
-		name: updatedData.name ?? existingItem.name,
-		tags: updatedData.tags ?? existingItem.tags,
 	};
 };
 

@@ -1,7 +1,7 @@
 import type { Test, TestCode } from "@site8/shared";
 import { useCallback } from "react";
-import { CODE_TYPE_SUGGESTIONS } from "../code-type-suggestions";
-import { parseTags } from "../utils";
+import { CODE_TYPE_SUGGESTIONS } from "../codeTypeSuggestions";
+import { getCodeToSave, parseTags } from "../utils";
 
 type TestItemValidationData = {
 	comments?: string;
@@ -64,23 +64,18 @@ export const useTestItemDialogActions = ({
 			return;
 		}
 
-		const normalizedCodeItems = codeItems.map((codeItem) => ({
-			...codeItem,
-			type: normalizeCodeType(codeItem.type),
-		}));
+		const code = getCodeToSave(item?.code, codeItems, normalizeCodeType);
 
 		const itemToSave: Test = item
 			? {
 					...item,
-					code:
-						normalizedCodeItems.length > 0 ? normalizedCodeItems : undefined,
+					code,
 					comments: comments.trim() || undefined,
 					name,
 					tags: parseTags(tags),
 				}
 			: {
-					code:
-						normalizedCodeItems.length > 0 ? normalizedCodeItems : undefined,
+					code,
 					comments: comments.trim() || undefined,
 					id: 0,
 					name,

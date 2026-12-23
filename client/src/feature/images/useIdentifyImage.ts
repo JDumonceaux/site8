@@ -67,7 +67,7 @@ const useIdentifyImage = (): UseIdentifyImageResult => {
 		try {
 			return await mutateAsync(params);
 		} catch (error) {
-			throw new Error(getErrorMessage(error));
+			throw new Error(getErrorMessage(error), { cause: error });
 		}
 	};
 

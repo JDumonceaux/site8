@@ -1,4 +1,4 @@
-export { getSRC, isValidArray } from "./helpers-common";
-export { combineParent, splitParent } from "./helpers-parent";
-export { getURLPath } from "./helpers-path";
-export { assertIdParam, sanitizeUrl } from "./helpers-security";
+export { getSRC, isValidArray } from "./helpersCommon";
+export { combineParent, splitParent } from "./helpersParent";
+export { getURLPath } from "./helpersPath";
+export { assertIdParam, sanitizeUrl } from "./helpersSecurity";

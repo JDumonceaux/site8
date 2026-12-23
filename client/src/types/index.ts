@@ -11,18 +11,18 @@ export type {
 	Test,
 	Tests,
 } from "@site8/shared";
-export type * from "./AppSettings";
-export * from "./Auth";
+export type * from "./appSettings";
+export * from "./auth";
 export type * from "./actionResult";
 export type * from "./common";
-export type * from "./FieldError";
-export type * from "./FieldErrors";
-export type * from "./FormState";
-export type * from "./ImageItem";
-export type * from "./KeyValue";
-export type * from "./ListItem";
-export type * from "./Menu";
-export type * from "./MenuAdd";
-export type * from "./PageSchema";
-export * from "./SortDirection";
-export type * from "./Video";
+export type * from "./fieldError";
+export type * from "./fieldErrors";
+export type * from "./formState";
+export type * from "./imageItem";
+export type * from "./keyValue";
+export type * from "./listItem";
+export type * from "./menu";
+export type * from "./menuAdd";
+export type * from "./pageSchema";
+export * from "./sortDirection";
+export type * from "./video";

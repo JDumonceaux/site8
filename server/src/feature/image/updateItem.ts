@@ -9,6 +9,10 @@ type UpdateItemResponse = {
 	readonly src: string;
 };
 
+const isConflictMessage = (message: string): boolean =>
+	message === "File name already exists" ||
+	message.startsWith("Several image records share the file name");
+
 const BAD_REQUEST_MESSAGES = new Set([
 	"File extension cannot be changed",
 	"File name must be at least 3 characters",
@@ -81,7 +85,7 @@ export const updateItem = async (
 
 		const { message } = error;
 
-		if (message === "File name already exists") {
+		if (isConflictMessage(message)) {
 			conflict(res, message);
 			return;
 		}

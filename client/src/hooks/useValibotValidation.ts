@@ -1,7 +1,11 @@
 import { useCallback, useState } from "react";
 
-import type { BaseIssue, BaseSchema, InferOutput } from "valibot";
-import { safeParse } from "valibot";
+import {
+	type BaseIssue,
+	type BaseSchema,
+	type InferOutput,
+	safeParse,
+} from "valibot";
 
 type ValidationErrors<T> = Partial<Record<keyof T, string>>;
 

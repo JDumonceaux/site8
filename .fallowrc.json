@@ -1,6 +1,6 @@
 {
   "entry": [
-    "client/src/main.tsx"
+    "server/src/app/routes/*Router.ts"
   ],
   "ignoreDependencies": [
     "eslint-import-resolver-typescript"

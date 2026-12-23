@@ -1,7 +1,7 @@
 import { logError } from "@lib/utils/errorHandler";
-import { buildBody, mergeHeaders } from "./request-builder";
-import { parseResponseBody, toApiError } from "./response-parser";
-import { delay, shouldRetry } from "./retry-policy";
+import { buildBody, mergeHeaders } from "./requestBuilder";
+import { parseResponseBody, toApiError } from "./responseParser";
+import { delay, shouldRetry } from "./retryPolicy";
 import {
 	type ApiClientConfig,
 	ApiError,

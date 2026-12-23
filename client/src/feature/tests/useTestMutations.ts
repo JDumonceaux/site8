@@ -2,6 +2,7 @@ import { apiClient } from "@lib/api";
 import { ENDPOINT_TEST, ServiceUrl } from "@lib/utils/constants";
 import type { Test } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toTestUpdateBody } from "./testRequests";
 
 type UseTestMutationsOptions = {
 	onCreateError?: (error: Error) => void;
@@ -68,14 +69,10 @@ const useTestMutations = ({
 
 	const { mutate: updateTest } = useMutation({
 		mutationFn: async ({ groupId, item }: { groupId: number; item: Test }) => {
-			return apiClient.put(ENDPOINT_TEST(item.id), {
-				groupId,
-				item: {
-					comments: item.comments,
-					name: item.name,
-					tags: item.tags,
-				},
-			});
+			return apiClient.put(
+				ENDPOINT_TEST(item.id),
+				toTestUpdateBody(groupId, item),
+			);
 		},
 		onError: (error: Error) => {
 			if (onUpdateError) {

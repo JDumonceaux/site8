@@ -1,8 +1,7 @@
 import { SectionHeading } from "@common/typography/Typography";
-import { MenuPanel, MenuPanelContent } from "@feature/generic/MenuPanel";
+import { MenuPanel, MenuPanelContent } from "@feature/generic/menuPanel";
 import type { TestsSection, TestsSectionGroup } from "@site8/shared";
-import type { JSX } from "react";
-import { useCallback, useState } from "react";
+import { type JSX, useCallback, useState } from "react";
 import styled from "styled-components";
 
 type SectionsGroupsListProps = {

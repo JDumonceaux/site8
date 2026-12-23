@@ -1,4 +1,4 @@
-import type { TestFile, TestFileItem } from "@site8/shared";
+import type { TestFile, TestFileItem, TestInput } from "@site8/shared";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { BaseDataService } from "../../services/BaseDataService.js";
@@ -147,7 +147,7 @@ export class TestService extends BaseDataService<TestFile> {
 	 */
 	public async updateItem(
 		itemId: number,
-		updatedData: Partial<TestFileItem>,
+		updatedData: TestInput,
 		newGroupId: number,
 	): Promise<boolean> {
 		try {

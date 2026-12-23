@@ -1,7 +1,9 @@
 import { logError } from "@lib/utils/errorHandler";
 import type { JSX, ReactNode } from "react";
-import type { FallbackProps } from "react-error-boundary";
-import { ErrorBoundary as ReactErrorBoundary } from "react-error-boundary";
+import {
+	type FallbackProps,
+	ErrorBoundary as ReactErrorBoundary,
+} from "react-error-boundary";
 import FeatureErrorFallback from "./FeatureErrorFallback";
 
 type ErrorBoundaryProps = {

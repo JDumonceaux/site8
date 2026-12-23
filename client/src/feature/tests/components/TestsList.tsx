@@ -1,4 +1,4 @@
-import { TestList, TestsContainer } from "@feature/tests/TestsPage.styles";
+import { TestList, TestsContainer } from "@feature/tests/testsPage.styles";
 import type { Test } from "@site8/shared";
 import type { JSX } from "react";
 import TestItem from "./TestItem";

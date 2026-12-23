@@ -4,7 +4,7 @@ import {
 	getFolderLabelFromSource,
 	toSuggestedFileName,
 	validateEditForm,
-} from "./image-edit-dialog.utils";
+} from "./imageEditDialog.utils";
 
 const BASE_VALID_ARGS = {
 	hasImage: true,

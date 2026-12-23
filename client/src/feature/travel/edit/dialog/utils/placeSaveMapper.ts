@@ -1,6 +1,5 @@
 import type { Place } from "@site8/shared";
-import type { PlaceFormValues } from "./placeFormTransforms";
-import { normalizeValues } from "./placeFormTransforms";
+import { normalizeValues, type PlaceFormValues } from "./placeFormTransforms";
 
 export const toPlaceToSave = (
 	item: null | Place,

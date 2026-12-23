@@ -1,4 +1,4 @@
-import type { FieldError } from "./FieldError";
+import type { FieldError } from "./fieldError";
 
 /**
  * Container for multiple field errors.

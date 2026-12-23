@@ -1,5 +1,6 @@
-import type { Test } from "@site8/shared";
+import { TestInputSchema } from "@site8/shared";
 import type { Request, Response } from "express";
+import * as v from "valibot";
 
 import {
 	badRequest,
@@ -32,24 +33,29 @@ export const updateItem = async (
 			`Test:updateItem: Processing update request for item ${itemId}`,
 		);
 
-		type UpdateTestItemRequest = {
-			readonly groupId: number;
-			readonly item: Partial<Test>;
+		const { groupId, item } = (req.body ?? {}) as {
+			readonly groupId?: unknown;
+			readonly item?: unknown;
 		};
-		const { groupId, item } = req.body as UpdateTestItemRequest;
 
 		if (!groupId || typeof groupId !== "number") {
 			badRequest(res, "Invalid request: groupId is required");
 			return;
 		}
 
-		if (!item || typeof item !== "object") {
-			badRequest(res, "Invalid request: item data is required");
+		const parsedItem = v.safeParse(TestInputSchema, item);
+
+		if (!parsedItem.success) {
+			badRequest(res, `Invalid request: ${v.summarize(parsedItem.issues)}`);
 			return;
 		}
 
 		const service = getTestService();
-		const success = await service.updateItem(itemId, item, groupId);
+		const success = await service.updateItem(
+			itemId,
+			parsedItem.output,
+			groupId,
+		);
 
 		if (success) {
 			Logger.info(`Test:updateItem: Successfully updated item ${itemId}`);

@@ -1,12 +1,12 @@
 export {
 	groupPlacesByCountry,
 	toSortedCountryGroups,
-} from "./travel-country-groups";
+} from "./travelCountryGroups";
 export {
 	byCity,
 	byCountry,
 	byItem,
 	hasValue,
 	slugify,
-} from "./travel-filter-core";
-export { filterPlaces, getTravelPageTitle } from "./travel-filter-operations";
+} from "./travelFilterCore";
+export { filterPlaces, getTravelPageTitle } from "./travelFilterOperations";

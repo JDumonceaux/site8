@@ -1,4 +1,4 @@
-import SkeletonBlock from "@common/fallback/SkeletonBlock";
+import SkeletonBlock from "@common/fallback/skeletonBlock";
 import type { JSX } from "react";
 import styled from "styled-components";
 

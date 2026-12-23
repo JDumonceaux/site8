@@ -2,11 +2,10 @@ import DataState from "@common/data-state/DataState";
 import useMenu from "@feature/menu/useMenu";
 import { getURLPath } from "@lib/utils/helpers";
 import type { MenuItem } from "@site8/shared";
-import type { JSX, Ref } from "react";
-import { useEffect, useState, useTransition } from "react";
+import { type JSX, type Ref, useEffect, useState, useTransition } from "react";
 import { useLocation } from "react-router-dom";
 import ItemRender from "./ItemRender";
-import { MenuPanel, MenuPanelContent } from "./MenuPanel";
+import { MenuPanel, MenuPanelContent } from "./menuPanel";
 
 type SubjectMenuProps = {
 	readonly ref?: Ref<HTMLElement>;

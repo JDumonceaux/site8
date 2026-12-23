@@ -4,8 +4,7 @@ import {
 	safeParse,
 } from "@lib/utils/schemaHelper";
 import type { ActionResult, MenuAdd } from "@types";
-import type { ChangeEvent } from "react";
-import { useActionState, useState } from "react";
+import { type ChangeEvent, useActionState, useState } from "react";
 import type { BaseIssue } from "valibot";
 import * as v from "valibot";
 import { useApiRequest } from "./api/useApiRequest";

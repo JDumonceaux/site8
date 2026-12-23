@@ -151,7 +151,7 @@ Full reference: the `c-json-data` skill.
 ## Client Architecture
 
 - **StrictMode**: only in `client/src/main.tsx`
-- **Suspense**: in `client/src/app/app.tsx` for lazy routes; providers in `client/src/app/providers/`
+- **Suspense**: in `client/src/app/App.tsx` for lazy routes; providers in `client/src/app/providers/`
 - **Routes**: `client/src/app/routes/{publicRoutes,authRoutes,protectedContentRoutes}.tsx`, `ProtectedRoute` for auth
 - **Icons**: shared `IconProps` from `client/src/common/icons/types.ts`
 - **Data fetching**: `createQueryHook` / `createParameterizedQueryHook` (`client/src/hooks/createQueryHook.ts`), `apiClient` (`client/src/lib/api/`), endpoints in `ServiceUrl` (`client/src/lib/utils/constants.ts`); QueryClient defaults in `client/src/app/providers/AppProvider.tsx`
@@ -187,7 +187,7 @@ npm run build | typecheck | lint | eslint
 
 ## Key Paths
 
-- `client/src/main.tsx` — entry; `client/src/app/app.tsx` — root component
+- `client/src/main.tsx` — entry; `client/src/app/App.tsx` — root component
 - `client/src/app/RouterProvider.tsx` — route tree
 - `client/src/lib/api/` — `apiClient`
 - `client/src/hooks/createQueryHook.ts` — query hook factory

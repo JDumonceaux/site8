@@ -10,7 +10,7 @@ import {
 	TagsContainer,
 	TestList,
 	TestsContainer,
-} from "@feature/tests/TestsPage.styles";
+} from "@feature/tests/testsPage.styles";
 import type { Test, TestSection } from "@site8/shared";
 import type { JSX } from "react";
 import styled from "styled-components";

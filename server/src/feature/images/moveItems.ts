@@ -6,6 +6,10 @@ import { getImagesApiService } from "../../utils/ServiceFactory.js";
 type MoveItemsResponse = {
 	readonly movedCount: number;
 	readonly ok: boolean;
+	/**
+	Sources not moved because the target folder already has that file name
+	*/
+	readonly skippedSrcs: readonly string[];
 };
 
 export const moveItems = async (
@@ -32,7 +36,10 @@ export const moveItems = async (
 	}
 
 	const service = getImagesApiService();
-	const movedCount = await service.moveImagesToFolder(imageSrcs, targetFolder);
+	const { movedCount, skippedSrcs } = await service.moveImagesToFolder(
+		imageSrcs,
+		targetFolder,
+	);
 
-	ok(res, { movedCount, ok: true }, "Images:moveItems");
+	ok(res, { movedCount, ok: true, skippedSrcs }, "Images:moveItems");
 };

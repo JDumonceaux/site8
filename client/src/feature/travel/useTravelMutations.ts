@@ -1,15 +1,15 @@
 import { apiClient } from "@lib/api";
-import { ServiceUrl } from "@lib/utils/constants";
 import type { Place } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-// Dynamic endpoint helpers for travel
-const ENDPOINT_TRAVEL_UPDATE = (id: number): string =>
-	`${ServiceUrl.ENDPOINT_TRAVEL}/${id}`;
-const ENDPOINT_TRAVEL_DELETE = (id: number): string =>
-	`${ServiceUrl.ENDPOINT_TRAVEL}/${id}`;
+import {
+	getPlaceSaveRequest,
+	getPlaceUrl,
+	toPlaceRequestBody,
+} from "./travelRequests";
 
 type UseTravelMutationsOptions = {
+	onCopyError?: (error: Error) => void;
+	onCopySuccess?: () => void;
 	onDeleteError?: (error: Error) => void;
 	onDeleteSuccess?: () => void;
 	onUpdateError?: (error: Error) => void;
@@ -17,15 +17,18 @@ type UseTravelMutationsOptions = {
 };
 
 type UseTravelMutationsReturn = {
+	copyPlace: (itemId: number) => void;
 	deletePlace: (itemId: number) => void;
-	updatePlace: (item: Place) => void;
+	savePlace: (item: Place) => void;
 };
 
 /**
- * Custom hook for travel place mutations (update, delete).
+ * Custom hook for travel place mutations (create, update, copy, delete).
  * Provides mutation functions with automatic cache invalidation.
  */
 const useTravelMutations = ({
+	onCopyError,
+	onCopySuccess,
 	onDeleteError,
 	onDeleteSuccess,
 	onUpdateError,
@@ -33,58 +36,58 @@ const useTravelMutations = ({
 }: UseTravelMutationsOptions = {}): UseTravelMutationsReturn => {
 	const queryClient = useQueryClient();
 
-	const { mutate: updatePlace } = useMutation({
+	const invalidateTravel = (): void => {
+		void queryClient.invalidateQueries({ queryKey: ["travel"] });
+		void queryClient.invalidateQueries({ queryKey: ["travel-menu"] });
+	};
+
+	const { mutate: savePlace } = useMutation({
 		mutationFn: async (item: Place) => {
-			return apiClient.put(ENDPOINT_TRAVEL_UPDATE(item.id), {
-				address: item.address,
-				city: item.city,
-				country: item.country,
-				description: item.description,
-				lat: item.lat,
-				lon: item.lon,
-				name: item.name,
-				region: item.region,
-				state: item.state,
-				tags: item.tags,
-				type: item.type,
-				visited: item.visited,
-			});
+			const { method, url } = getPlaceSaveRequest(item);
+			const body = toPlaceRequestBody(item);
+			return method === "post"
+				? apiClient.post(url, body)
+				: apiClient.put(url, body);
 		},
 		onError: (error: Error) => {
-			if (onUpdateError) {
-				onUpdateError(error);
-			}
+			onUpdateError?.(error);
 		},
 		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: ["travel"] });
-			void queryClient.invalidateQueries({ queryKey: ["travel-menu"] });
-			if (onUpdateSuccess) {
-				onUpdateSuccess();
-			}
+			invalidateTravel();
+			onUpdateSuccess?.();
+		},
+	});
+
+	const { mutate: copyPlace } = useMutation({
+		mutationFn: async (itemId: number) => {
+			return apiClient.post(`${getPlaceUrl(itemId)}/copy`, {});
+		},
+		onError: (error: Error) => {
+			onCopyError?.(error);
+		},
+		onSuccess: () => {
+			invalidateTravel();
+			onCopySuccess?.();
 		},
 	});
 
 	const { mutate: deletePlace } = useMutation({
 		mutationFn: async (itemId: number) => {
-			return apiClient.delete(ENDPOINT_TRAVEL_DELETE(itemId));
+			return apiClient.delete(getPlaceUrl(itemId));
 		},
 		onError: (error: Error) => {
-			if (onDeleteError) {
-				onDeleteError(error);
-			}
+			onDeleteError?.(error);
 		},
 		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: ["travel"] });
-			void queryClient.invalidateQueries({ queryKey: ["travel-menu"] });
-			if (onDeleteSuccess) {
-				onDeleteSuccess();
-			}
+			invalidateTravel();
+			onDeleteSuccess?.();
 		},
 	});
 
 	return {
+		copyPlace,
 		deletePlace,
-		updatePlace,
+		savePlace,
 	};
 };
 

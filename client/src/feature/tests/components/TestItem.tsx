@@ -11,10 +11,9 @@ import {
 	TestItemHeader,
 	TestItemName,
 	TestMeta,
-} from "@feature/tests/TestsPage.styles";
+} from "@feature/tests/testsPage.styles";
 import type { Test } from "@site8/shared";
-import type { JSX } from "react";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import styled from "styled-components";
 import CodeBlock from "./CodeBlock";
 

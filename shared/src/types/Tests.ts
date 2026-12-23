@@ -35,7 +35,27 @@ export const TestSectionSchema = v.object({
 	name: v.pipe(v.string(), v.minLength(1)),
 });
 
+// Some stored code items have no id, so an unchanged save must accept that.
+const testCodeInputSchema = v.object({
+	...TestCodeSchema.entries,
+	id: v.optional(TestCodeSchema.entries.id),
+});
+const testNameSchema = v.pipe(v.string(), v.minLength(1));
+
+/**
+ * The `item` in the body of PUT /api/tests/:id: the fields the edit dialog
+ * can change. A missing key leaves the stored value alone; `null` clears it.
+ * Moving a test to another group sends an empty object.
+ */
+export const TestInputSchema = v.object({
+	code: v.nullish(v.array(testCodeInputSchema)),
+	comments: v.nullish(v.string()),
+	name: v.optional(testNameSchema),
+	tags: v.nullish(tagsSchema),
+});
+
 export type TestCode = v.InferOutput<typeof TestCodeSchema>;
+export type TestInput = v.InferOutput<typeof TestInputSchema>;
 export type Test = v.InferOutput<typeof TestSchema>;
 export type TestGroup = v.InferOutput<typeof TestGroupSchema>;
 export type TestSection = v.InferOutput<typeof TestSectionSchema>;

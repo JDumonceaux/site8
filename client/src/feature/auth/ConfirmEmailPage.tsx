@@ -5,12 +5,11 @@ import useAuth from "@feature/auth/useAuth";
 import { logError } from "@lib/utils/errorHandler";
 import { getFieldErrors, safeParse } from "@lib/utils/schemaHelper";
 import type { ActionResult } from "@types";
-import type { JSX } from "react";
-import { useActionState, useCallback, useState } from "react";
+import { type JSX, useActionState, useCallback, useState } from "react";
 import type { BaseIssue } from "valibot";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
-import { StyledBottomMsg, StyledForm } from "./AuthFormStyles";
+import { StyledBottomMsg, StyledForm } from "./authFormStyles";
 
 const schema = v.object({
 	authenticationCode: v.pipe(v.string(), v.length(6, "Code must be 6 digits")),

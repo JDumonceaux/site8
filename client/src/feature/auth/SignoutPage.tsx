@@ -10,7 +10,7 @@ import {
 	useEffectEvent,
 } from "react";
 import AuthContainer from "./AuthContainer";
-import { StyledForm } from "./AuthFormStyles";
+import { StyledForm } from "./authFormStyles";
 
 const SignOutpPage = (): JSX.Element => {
 	const title = "Sign-Out";

@@ -1,5 +1,9 @@
-import type { BaseIssue, BaseSchema } from "valibot";
-import { flatten, safeParse as valibotSafeParse } from "valibot";
+import {
+	type BaseIssue,
+	type BaseSchema,
+	flatten,
+	safeParse as valibotSafeParse,
+} from "valibot";
 
 export type SafeParseProps<T> = {
 	data: null | T;
