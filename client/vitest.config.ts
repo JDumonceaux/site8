@@ -5,6 +5,12 @@ import viteConfig from "./vite.config.mts";
 // Reuses vite.config.mts (plugins, tsconfig path aliases) and adds test setup.
 export default defineConfig((env) =>
 	mergeConfig(viteConfig(env), {
+		// Pre-bundle dependencies that tests reach only part way through a run.
+		// Otherwise Vite bundles them mid-run and reloads the page, and the test
+		// frame loading at that moment never starts, which stops the whole run.
+		optimizeDeps: {
+			include: ["@tanstack/react-query-devtools"],
+		},
 		test: {
 			browser: {
 				enabled: true,

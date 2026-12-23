@@ -16,6 +16,7 @@ import securityConfig from "./eslint.config.security.mjs";
 import sonarjsConfig from "./eslint.config.sonarjs.mjs";
 import tsConfig from "./eslint.config.typescript.mjs";
 import unicornConfig from "./eslint.config.unicorn.mjs";
+import vitestConfig from "./eslint.config.vitest.mjs";
 
 // The shared for..in / label / with selectors. A later no-restricted-syntax
 // setting replaces an earlier one, so every override below repeats them.
@@ -52,6 +53,7 @@ const config = [
 	promiseConfig,
 	jsConfig,
 	unicornConfig,
+	vitestConfig,
 	// Enforce preferred service usage and response helpers for server routes
 	{
 		files: ["src/**/*.ts"],

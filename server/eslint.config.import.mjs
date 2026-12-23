@@ -54,6 +54,7 @@ const config = {
 					"**/*.spec.{js,ts}",
 					"**/eslint.config.*.{js,mjs}",
 					"eslint.config.{js,mjs}",
+					"vitest.config.{js,mjs,ts}",
 				],
 				optionalDependencies: false,
 				peerDependencies: false,

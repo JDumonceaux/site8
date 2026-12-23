@@ -1,8 +1,14 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+	"vcs": {
+		"clientKind": "git",
+		"enabled": true,
+		"useIgnoreFile": true
+	},
 	"files": {
 		"includes": [
 			"**",
+			"!**/amplify",
 			"!**/dist",
 			"!**/coverage",
 			"!**/node_modules",
