@@ -16,7 +16,7 @@ Review against the standards in `.github/instructions/`. Report findings by seve
 - **Accessibility**: labels, keyboard navigation, `aria-hidden` on decorative icons
 - **Performance**: unnecessary re-renders, React Compiler warnings, large bundles
 - **Lint**: no new exceptions without approval (`lint-policy.instructions.md`)
-- **Code smells**: duplication, long functions, complexity above the package limit (8 client, 20 server and shared)
+- **Code smells**: duplication, long functions, complexity above the limit (15 cyclomatic in every package; 15 cognitive in the server)
 - **Tests**: changed business logic is covered
 
 ## Tests

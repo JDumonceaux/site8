@@ -17,7 +17,7 @@ Existing runtime variables still apply (`PORT`, `BASE_URL`, `NODE_ENV`, `USE_AUT
 
 ## Images Identify API
 
-- Endpoint: `POST /api/images/identify`
+- Endpoint: `POST /api/image/identify`
 - Request body:
 
 ```json

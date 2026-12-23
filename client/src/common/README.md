@@ -77,11 +77,11 @@ import PageHeader from "@common/layout/PageHeader";
 import { SectionHeading } from "@common/typography/Typography";
 ```
 
-Only `badge`, `data-state`, `error-boundary` and `icons` have an `index.ts`. Always import icons from theirs, never from individual files:
+Only `badge` and `icons` have an `index.ts`; import everything else from its file. Always import icons from the `icons` index, never from individual files:
 
 ```tsx
 import Badge, { NewBadge } from "@common/badge";
-import DataState from "@common/data-state";
+import DataState from "@common/data-state/DataState";
 import { CloseIcon, EditIcon } from "@common/icons";
 ```
 

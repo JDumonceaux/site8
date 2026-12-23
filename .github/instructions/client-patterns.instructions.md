@@ -27,18 +27,20 @@ const useTravel = (): UseTravelResult => {
 export default useTravel;
 ```
 
-Use `createParameterizedQueryHook<TData, TParams>()` from the same file when the endpoint depends on runtime values:
+When the endpoint depends on runtime values, call `useQuery` directly, as `client/src/feature/generic/useGenericPage.ts` does. Put every value in the key, use the `signal` React Query passes, and wait for missing values with `enabled`:
 
 ```ts
-export const useTestItem = createParameterizedQueryHook<Test, { id: number }>(
-  ({ id }) => ({
-    endpoint: ENDPOINT_TEST(id),
-    queryKey: ["tests", String(id)], // query keys are readonly string[]
-  }),
-);
+const useGenericPage = (id: string): UseQueryResult<Page, unknown> =>
+  useQuery({
+    enabled: Boolean(id),
+    queryFn: async ({ signal }) =>
+      apiClient.get<Page>(`${ServiceUrl.ENDPOINT_GENERIC}/${encodeURIComponent(id)}`, { signal }),
+    queryKey: ["generic-page", id],
+    ...USEQUERY_DEFAULT_OPTIONS,
+  });
 ```
 
-The factory applies `USEQUERY_DEFAULT_OPTIONS` from `@lib/utils/constants`; the `QueryClient` defaults (retry, stale time, mutation error logging) live in `client/src/app/providers/AppProvider.tsx`. Pass `queryOptions` to override per hook.
+The factory applies `USEQUERY_DEFAULT_OPTIONS` from `@lib/utils/constants`; the `QueryClient` defaults (retry, stale time, mutation error logging) live in `client/src/app/providers/queryClient.ts`. Pass `queryOptions` to override per hook.
 
 For mutations (POST/PUT/PATCH/DELETE), use `useMutation` from `@tanstack/react-query` with `apiClient`, and invalidate the affected query keys in `onSuccess`:
 
@@ -137,7 +139,7 @@ export default myFeatureSlice.reducer;
 ## Global Notifications (Snackbar)
 
 ```ts
-import useSnackbar from "@app/snackbar/useSnackbar";
+import useSnackbar from "@common/snackbar/useSnackbar";
 
 const { closeSnackbar, setErrorMessage, setMessage } = useSnackbar();
 
@@ -145,22 +147,22 @@ setMessage("Saved successfully");
 setErrorMessage("Something went wrong");
 ```
 
-Import from `@app/snackbar/useSnackbar`; it is the copy `AppProvider` renders and every feature uses.
+Import from `@common/snackbar/useSnackbar`; `AppProvider` renders the `Snackbar` it drives, and every feature uses it.
 
 ## Error Boundaries
 
 - `client/src/main.tsx` wires `onCaughtError`, `onRecoverableError`, and `onUncaughtError` to `logError`. Do not replace or remove these hooks when modifying `createRoot`.
-- `AppProvider` wraps the app in a top-level `react-error-boundary` boundary. Wrap a feature that can fail on its own in `ErrorBoundary` from `@common/error-boundary` (it logs through `logError` and defaults to `FeatureErrorFallback`), with `Suspense` inside it, as `BaseLayout.tsx` does.
+- `AppProvider` wraps the app in a top-level `react-error-boundary` boundary. Wrap a feature that can fail on its own in `ErrorBoundary` (default export of `@common/error-boundary/ErrorBoundary`; it logs through `logError` and defaults to `FeatureErrorFallback`), with `Suspense` inside it, as `BaseLayout.tsx` does.
 - The router's `errorElement` is `feature/site/ErrorPage.tsx`; unknown paths render `NotFoundPage.tsx`.
 
 ## Form Validation (Valibot)
 
-Use Valibot, reusing schemas from `@site8/shared` or `@lib/validation` where they fit. Define reusable schemas outside components. For per-field form errors, use `useValibotValidation(schema)` from `@hooks/useValibotValidation` (see the travel and tests edit dialogs):
+Use Valibot, reusing schemas from `@site8/shared` or `@lib/validation/schemas` where they fit. Define reusable schemas outside components. For per-field form errors, use `useValibotValidation(schema)` from `@hooks/useValibotValidation` (see the travel and tests edit dialogs):
 
 ```ts
 import * as v from "valibot";
 
-import { useValibotValidation } from "@hooks/useValibotValidation";
+import useValibotValidation from "@hooks/useValibotValidation";
 
 const schema = v.object({
   name: v.pipe(v.string(), v.minLength(1, "Name is required")),
@@ -205,10 +207,10 @@ AWS Amplify (`aws-amplify`, `@aws-amplify/ui-react`), switched on by `VITE_USE_A
 
 - `moduleResolution: Bundler` — imports do **not** need `.js` extensions (Vite handles resolution).
 - `verbatimModuleSyntax: true` — use `import type` for all type-only imports.
-- `noUncheckedIndexedAccess`, `noImplicitReturns`, and `noPropertyAccessFromIndexSignature` are **on**; read env values as `import.meta.env["VITE_X"]`.
+- `noUncheckedIndexedAccess` and `noImplicitReturns` are **off** in the client (only the server turns them on), so array and record lookups are typed as always present: guard them anyway.
 - `noEmit: true` — TypeScript is type-check only (`npm run typecheck`); Vite does the bundling.
 - Vitest globals (`describe`, `it`, `expect`, etc.) are available without explicit imports.
-- Import router APIs from `react-router-dom`, not `react-router` (ESLint `no-restricted-imports`).
+- Import router APIs from `react-router-dom`, as all of `client/src` does. `react-router` is not a direct dependency, and no lint rule enforces this.
 
 ## Adding a New Page / Feature
 

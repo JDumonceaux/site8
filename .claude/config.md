@@ -63,7 +63,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 - `moduleResolution: "Bundler"`, `noEmit: true`
 - `lib: ["DOM", "DOM.Iterable", "ES2025"]`
-- `verbatimModuleSyntax`, `erasableSyntaxOnly`, `noUncheckedIndexedAccess`
+- `strict`, `verbatimModuleSyntax`, `noUnusedLocals`, `noUnusedParameters`
 - Path aliases in `tsconfig.json`; Vite reads them (`resolve.tsconfigPaths`)
 - `tsconfig.node.json` covers `vite.config.mts` / `vitest.config.ts`; `npm run typecheck` checks both
 
@@ -71,7 +71,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 - `module` / `moduleResolution: "NodeNext"` — all local imports require `.js` extensions
 - `lib` / `target: "ES2025"`
-- `verbatimModuleSyntax`, `erasableSyntaxOnly`
+- `strict`, `verbatimModuleSyntax`, `noUncheckedIndexedAccess`, `noImplicitReturns`
 
 ### Shared
 
@@ -84,7 +84,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 | **Client**         | `moduleResolution: "Bundler"`  | Required for Vite     | Tree-shaking, fast HMR                         |
 | **Server**         | `moduleResolution: "NodeNext"` | Enables `.js` imports | ES modules without breaking imports            |
 | **Shared**         | `moduleResolution: "NodeNext"` | Standard ESM build    | Consumable by both client and server           |
-| **All**            | `verbatimModuleSyntax: true`   | Strict module syntax  | `import type` for type-only imports            |
+| **Client, Server** | `verbatimModuleSyntax: true`   | Strict module syntax  | `import type` for type-only imports (shared does not set it) |
 
 ```typescript
 // server
@@ -154,8 +154,8 @@ Full reference: the `c-json-data` skill.
 - **Suspense**: in `client/src/app/App.tsx` for lazy routes; providers in `client/src/app/providers/`
 - **Routes**: `client/src/app/routes/{publicRoutes,authRoutes,protectedContentRoutes}.tsx`, `ProtectedRoute` for auth
 - **Icons**: shared `IconProps` from `client/src/common/icons/types.ts`
-- **Data fetching**: `createQueryHook` / `createParameterizedQueryHook` (`client/src/hooks/createQueryHook.ts`), `apiClient` (`client/src/lib/api/`), endpoints in `ServiceUrl` (`client/src/lib/utils/constants.ts`); QueryClient defaults in `client/src/app/providers/AppProvider.tsx`
-- **Redux**: `createSimpleSlice<T>()` (`client/src/store/sliceFactory.ts`) for simple slices; notifications via `useSnackbar` from `@app/snackbar`
+- **Data fetching**: `createQueryHook` (`client/src/hooks/createQueryHook.ts`), or `useQuery` directly when the endpoint takes parameters, `apiClient` (`client/src/lib/api/`), endpoints in `ServiceUrl` (`client/src/lib/utils/constants.ts`); QueryClient defaults in `client/src/app/providers/queryClient.ts`
+- **Redux**: `createSimpleSlice<T>()` (`client/src/store/sliceFactory.ts`) for simple slices; notifications via `useSnackbar` from `@common/snackbar/useSnackbar`
 - **Type exports**: `export type *` in barrels; runtime schemas exported explicitly
 
 ## Development Workflow

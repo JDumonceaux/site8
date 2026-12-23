@@ -65,7 +65,7 @@ export const getSections = createCollectionHandler<TestsSection>({
 });
 ```
 
-`createGetHandler`, `createGetHandlerWithParams`, `createPostHandler`, `createPutHandler`, `createPatchHandler` and `createDeleteHandler` are exported from `lib/http/genericHandlers.ts`.
+`createGetHandler` and `createGetHandlerWithParams` are exported from `lib/http/genericHandlers.ts`. There are no generic write handlers: write POST, PUT and DELETE handlers by hand, as `feature/travel/addItem.ts` and `feature/test/addItem.ts` do.
 
 Hand-written handlers are `async`, validate early, and catch their own failures with `internalError`:
 
@@ -109,10 +109,7 @@ badRequest(res, "Invalid input", "handlerName"); // 400
 notFound(res, "Thing not found"); // 404
 conflict(res, "Thing already exists"); // 409
 internalError(res, "handlerName", error); // 500, logs the error
-notImplemented(res, "Not implemented"); // 501
 ```
-
-`isConflictError`, `isNotFoundError` and `isValidationError` in the same file classify service errors.
 
 ## Data Access (JSON Files)
 
@@ -162,7 +159,7 @@ export const requireCode = createValidator({
 });
 ```
 
-For request bodies, use `validateBody(req, schema)` and the other helpers in `server/src/lib/http/RequestValidator.ts`, with a Valibot schema from `@site8/shared`.
+For request bodies, check the body with `v.safeParse(schema, req.body)` and a Valibot schema from `@site8/shared`, and answer a failure with `badRequest(res, v.summarize(result.issues))`, as `feature/travel/addItem.ts` does.
 
 ## Timeouts and Rate Limiting
 

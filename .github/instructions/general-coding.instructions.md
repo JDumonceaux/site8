@@ -49,8 +49,8 @@ applyTo: "**"
 
 ## Code Style and Structure
 
-- **Max function length**: 50 lines (client ESLint `max-lines-per-function`)
-- **Max cyclomatic complexity**: 8 in the client, 20 in server and shared (ESLint `complexity`); cognitive complexity 20 (`sonarjs`)
+- **Max file length**: 500 lines, not counting blank lines and comments (ESLint `max-lines`, a warning); no limit on function length
+- **Max cyclomatic complexity**: 15 in every package (ESLint `complexity`); cognitive complexity 15 in the server only (`sonarjs/cognitive-complexity`, off in client and not set in shared); nesting depth 4 (`max-depth`)
 - **Single Responsibility Principle**: Each function should do one thing well
 - **Prefer pure functions**: Functions without side effects when possible
 - **Avoid magic numbers**: Use named constants for numeric literals (see `server/src/utils/constants.ts` and `client/src/lib/utils/constants.ts`)
@@ -60,7 +60,7 @@ applyTo: "**"
 ## Error Handling
 
 - Handle every async failure: use **try/catch** where you can recover or tell the user. Server routes wrap every handler in `asyncHandler` so unexpected errors reach the error handler in `server.ts`; always `await` or return promises.
-- Implement **error boundaries** in React components for graceful degradation (`ErrorBoundary` from `@common/error-boundary`)
+- Implement **error boundaries** in React components for graceful degradation (`ErrorBoundary` from `@common/error-boundary/ErrorBoundary`)
 - Always **log errors with context**: `logError` (`@lib/utils/errorHandler`) in the client, `Logger` (`server/src/utils/logger.ts`) in the server
 - Return meaningful error messages to users (avoid exposing technical details; the server hides messages outside development)
 - Use custom error classes for different error types when appropriate (e.g., `ApiError` in `client/src/lib/api/types.ts`)
@@ -68,11 +68,11 @@ applyTo: "**"
 
 ## Type Safety (TypeScript)
 
-- Every package uses **strict mode**, `noUncheckedIndexedAccess`, and `noImplicitReturns`; keep them on
+- Every package uses **strict mode**; the server also turns on `noUncheckedIndexedAccess` and `noImplicitReturns`. Keep them on
 - Avoid using **any** type (use **unknown** with type guards if needed)
 - Provide explicit **return types** for all functions
 - Use **type aliases** rather than interfaces, including for object shapes (enforced by `consistent-type-definitions`)
-- Use string literal unions or `as const` objects instead of enums (`erasableSyntaxOnly` forbids enums)
+- Use string literal unions or `as const` objects instead of enums (no tsconfig sets `erasableSyntaxOnly`, so this is a convention, not a compiler error)
 - Use **generics** for reusable, type-safe code
 - Use **readonly** for immutable data structures
 - Use **const assertions** (`as const`) for literal types, with `satisfies` to check the shape
