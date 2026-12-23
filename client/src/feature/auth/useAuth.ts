@@ -6,8 +6,6 @@ import { useSession } from "./useSession";
 import { useSignIn } from "./useSignIn";
 import { useSignUp } from "./useSignUp";
 
-export type { SocialProvider } from "./types";
-
 /**
  * Main authentication hook - composes smaller focused hooks
  *

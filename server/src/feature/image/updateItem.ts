@@ -15,6 +15,7 @@ const isConflictMessage = (message: string): boolean =>
 
 const BAD_REQUEST_MESSAGES = new Set([
 	"File extension cannot be changed",
+	"File name cannot contain /, \\ or ..",
 	"File name must be at least 3 characters",
 	"Image record is missing a fileName",
 ]);

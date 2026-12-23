@@ -3,7 +3,7 @@ import { ServiceUrl } from "@lib/utils/constants";
 import type { Collection } from "@site8/shared";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
-export type UseImageFoldersResult = {
+type UseImageFoldersResult = {
 	readonly data: Collection<string> | undefined;
 	readonly error: unknown;
 	readonly isError: boolean;

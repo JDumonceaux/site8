@@ -21,7 +21,7 @@ const toImageItem = (item: ImageFile, index: number): ImageItem => ({
 
 const EMPTY_FOLDERS: readonly string[] = [];
 
-export type UseImagesPageControllerResult = {
+type UseImagesPageControllerResult = {
 	readonly availableFolders: readonly string[];
 	readonly count: number;
 	readonly dragOverFolder: null | string;

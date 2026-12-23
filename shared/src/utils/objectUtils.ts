@@ -2,7 +2,7 @@ export type IdType = {
 	readonly id: number;
 };
 
-export const removeEmptyAttributes = <T extends Record<string, unknown>>(
+const removeEmptyAttributes = <T extends Record<string, unknown>>(
 	obj: T,
 ): Partial<T> => {
 	const filtered = Object.entries(obj)
@@ -20,9 +20,7 @@ export const removeEmptyAttributes = <T extends Record<string, unknown>>(
 	return Object.fromEntries(filtered) as Partial<T>;
 };
 
-export const trimAttributes = <T extends Record<string, unknown>>(
-	obj: T,
-): T => {
+const trimAttributes = <T extends Record<string, unknown>>(obj: T): T => {
 	const entries = Object.entries(obj).map(([key, value]) => [
 		key,
 		typeof value === "string" ? value.trim() : value,
@@ -31,9 +29,7 @@ export const trimAttributes = <T extends Record<string, unknown>>(
 	return Object.fromEntries(entries) as T;
 };
 
-export const sortObjectKeys = <T extends Record<string, unknown>>(
-	obj: T,
-): T => {
+const sortObjectKeys = <T extends Record<string, unknown>>(obj: T): T => {
 	const sortedKeys = Object.keys(obj).toSorted((first, second) =>
 		first.localeCompare(second),
 	);

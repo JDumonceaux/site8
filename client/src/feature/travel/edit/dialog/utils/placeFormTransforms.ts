@@ -19,7 +19,7 @@ const formatTags = (tags: string[] | undefined): string => {
 	return !tags || tags.length === 0 ? "" : tags.join(", ");
 };
 
-export const parseTags = (tagsString: string): string[] | undefined => {
+const parseTags = (tagsString: string): string[] | undefined => {
 	const trimmed = tagsString.trim();
 	return trimmed
 		? trimmed

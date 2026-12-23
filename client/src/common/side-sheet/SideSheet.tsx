@@ -245,12 +245,6 @@ export const SideSheetTitle = styled.div.attrs({
 	letter-spacing: var(--md-sys-typescale-title-large-tracking);
 `;
 
-export const SideSheetHeaderActions = styled.div`
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-`;
-
 export const SideSheetBody = styled.div<{ readonly $disableScroll?: boolean }>`
 	display: flex;
 	flex: 1 1 auto;

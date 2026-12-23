@@ -7,7 +7,7 @@ type MoveImagesParams = {
 	readonly targetFolder: string;
 };
 
-export type UseMoveImagesResult = {
+type UseMoveImagesResult = {
 	readonly isPending: boolean;
 	readonly moveImages: (params: MoveImagesParams) => void;
 };

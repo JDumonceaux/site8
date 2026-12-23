@@ -9,7 +9,7 @@ import {
 /**
  * Configuration for creating a query hook
  */
-export type QueryHookConfig<TData> = {
+type QueryHookConfig<TData> = {
 	/**
 	 * The endpoint URL to fetch from
 	 */
@@ -52,29 +52,5 @@ export const createQueryHook = <TData>({
 			...USEQUERY_DEFAULT_OPTIONS,
 			...queryOptions,
 		});
-	};
-};
-
-/**
- * Factory function for query hooks with dynamic parameters
- * Useful when the endpoint or query key depends on runtime values
- *
- * @example
- * ```ts
- * const useArtistItems = createParameterizedQueryHook<ArtistItems, { artistId: number }>(
- *   ({ artistId }) => ({
- *     endpoint: ServiceUrl.ENDPOINT_ARTIST_ITEMS.replace('{0}', String(artistId)),
- *     queryKey: ['artistItems', artistId],
- *   })
- * );
- * ```
- */
-export const createParameterizedQueryHook = <TData, TParams = undefined>(
-	configFactory: (params: TParams) => QueryHookConfig<TData>,
-) => {
-	return (params: TParams, signal?: AbortSignal): UseQueryResult<TData> => {
-		const config = configFactory(params);
-		const hook = createQueryHook<TData>(config);
-		return hook(signal);
 	};
 };

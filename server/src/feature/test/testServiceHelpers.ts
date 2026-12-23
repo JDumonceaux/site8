@@ -18,7 +18,7 @@ export const hasGroup = (testFile: TestFile, groupId: number): boolean => {
 	return Boolean(testFile.groups?.some((group) => group.id === groupId));
 };
 
-export const getNewItemId = (testFile: TestFile): number => {
+const getNewItemId = (testFile: TestFile): number => {
 	const items = testFile.items ?? [];
 	let maxId = 0;
 	for (const item of items) {
@@ -29,7 +29,7 @@ export const getNewItemId = (testFile: TestFile): number => {
 	return maxId + 1;
 };
 
-export const withUpdatedMetadata = (testFile: TestFile): TestFile => {
+const withUpdatedMetadata = (testFile: TestFile): TestFile => {
 	return {
 		...testFile,
 		metadata: {

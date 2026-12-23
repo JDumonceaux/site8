@@ -1,12 +1,7 @@
 import { safeParse } from "@lib/utils/schemaHelper";
 import { type BaseIssue, type BaseSchema, flatten } from "valibot";
 
-export type SimpleFormState = {
-	errors?: Record<string, string>;
-	message?: string;
-};
-
-export const formatValidationErrors = (
+const formatValidationErrors = (
 	issues: BaseIssue<unknown>[],
 ): Record<string, string> => {
 	if (issues.length === 0) return {};
@@ -29,6 +24,11 @@ export const createFormAction = <TInput, TOutput>(
 	authFn: (data: TOutput) => Promise<void>,
 	successMessage = "Success",
 ) => {
+	type SimpleFormState = {
+		errors?: Record<string, string>;
+		message?: string;
+	};
+
 	return async (
 		_prevState: unknown,
 		formData: FormData,

@@ -13,18 +13,6 @@ export const Form = styled.div`
   padding: 1rem 0;
 `;
 
-export const FormField = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-`;
-
-export const Label = styled.label`
-  font-size: var(--md-sys-typescale-body-medium-size);
-  font-weight: 500;
-  color: var(--md-sys-color-on-surface);
-`;
-
 export const FooterButtons = styled.div`
   display: flex;
   gap: 1rem;

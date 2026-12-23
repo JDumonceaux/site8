@@ -9,7 +9,7 @@ const useMenuQuery = createQueryHook<Menu>({
 	queryKey: ["menu"],
 });
 
-export type UseMenuReturn = {
+type UseMenuReturn = {
 	data?: Menu;
 	error: unknown;
 	/**

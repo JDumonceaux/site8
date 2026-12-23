@@ -157,6 +157,3 @@ export const getTestsSectionsService = (): TestsSectionsService =>
 	container.getTestsSectionsService();
 export const getTravelService = (): TravelService =>
 	container.getTravelService();
-
-// Export container for testing
-export const serviceContainer = container;

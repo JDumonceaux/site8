@@ -1,18 +1,3 @@
-/*
---------------------------------------------------------------------------
-HTTP Headers
---------------------------------------------------------------------------
-*/
-// Re-export shared HTTP constants
-export { PreferHeader as PREFER_HEADER } from "@site8/shared";
-
-/*
---------------------------------------------------------------------------
-File System
---------------------------------------------------------------------------
-*/
-export const FOLDERS_TO_IGNORE = ["content", "site"] as const;
-
 // Read on each call, so a server still running on 1 January moves to the new year.
 export const getCurrentYear = (): number => new Date().getFullYear();
 

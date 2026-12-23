@@ -285,5 +285,3 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 		);
 	}
 }
-
-export { ValidationError } from "./ValidationError.js";

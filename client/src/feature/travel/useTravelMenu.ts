@@ -17,7 +17,7 @@ const useTravelMenuQuery = createQueryHook<TravelMenuResponse>({
 	queryKey: ["travel-menu"],
 });
 
-export type UseTravelMenuReturn = {
+type UseTravelMenuReturn = {
 	data?: TravelMenuResponse;
 	error: unknown;
 	findMenuItem: (id: number) => MenuItem | undefined;

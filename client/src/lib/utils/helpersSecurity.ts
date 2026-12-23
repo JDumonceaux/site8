@@ -15,11 +15,3 @@ export const sanitizeUrl = (url: string): string => {
 
 	return `unsafe:${temp}`;
 };
-
-export const assertIdParam = (params: Record<string, unknown>): string => {
-	const { id } = params;
-	if (typeof id !== "string" || id.trim() === "") {
-		throw new Error("Page ID is required for prefetching");
-	}
-	return id;
-};

@@ -40,7 +40,7 @@ type UseValibotValidationReturn<T> = {
  * const { errors, validate, validateField } = useValibotValidation(schema);
  * ```
  */
-export const useValibotValidation = <
+const useValibotValidation = <
 	TSchema extends BaseSchema<unknown, unknown, BaseIssue<unknown>>,
 >(
 	schema: TSchema,

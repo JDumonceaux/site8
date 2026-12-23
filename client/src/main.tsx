@@ -48,6 +48,3 @@ root.render(
 		<App />
 	</StrictMode>,
 );
-
-// Send web vitals to console (swap to your analytics)
-// reportWebVitals(console.log);

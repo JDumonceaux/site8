@@ -126,18 +126,17 @@ export class ImagesFileService {
 				`ImagesFileService: getItemsFromDirectory -> path: ${fullPath}`,
 			);
 
-			// All the files and all the directories
-			// If encoding is missing, returns buffer vs. strings
+			// Every file in every subfolder, as paths relative to fullPath. The
+			// listing carries each entry's type, so no separate stat per file.
 			// eslint-disable-next-line security/detect-non-literal-fs-filename, n/no-sync
 			const items = readdirSync(fullPath, {
-				encoding: "utf8",
 				recursive: true,
-			}).filter((item) => {
-				const itemPath = path.join(fullPath, item);
-				// eslint-disable-next-line security/detect-non-literal-fs-filename, n/no-sync
-				const stats = statSync(itemPath);
-				return stats.isFile();
-			});
+				withFileTypes: true,
+			})
+				.filter((entry) => entry.isFile())
+				.map((entry) =>
+					path.relative(fullPath, path.join(entry.parentPath, entry.name)),
+				);
 
 			// Return a list of images
 			const returnValue: ImageFileLocation[] = items.map((x) => {

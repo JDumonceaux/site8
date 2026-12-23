@@ -6,7 +6,7 @@ import type { ListItem } from "@types";
 import type { JSX } from "react";
 import styled from "styled-components";
 
-export type TestFiltersDialogProps = {
+type TestFiltersDialogProps = {
 	/**
 	All available tags for filtering
 	*/

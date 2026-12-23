@@ -5,7 +5,7 @@ import {
 	safeParse as valibotSafeParse,
 } from "valibot";
 
-export type SafeParseProps<T> = {
+type SafeParseProps<T> = {
 	data: null | T;
 	error: BaseIssue<unknown>[] | null;
 	formattedError: null | Record<string, string[]>;

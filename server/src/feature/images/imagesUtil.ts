@@ -1,43 +1,4 @@
-import { cleanUpData, getNextIdFromPos, type Image } from "@site8/shared";
-import { FOLDERS_TO_IGNORE } from "../../utils/constants.js";
-import type { ImageFileLocation } from "./Image.js";
-
-/**
- * Filters and processes new image items by removing duplicates and ignored folders
- * @param prevItems - Existing image items to check for duplicates
- * @param newItems - New image items to process
- * @returns Filtered and sorted array of new unique images, or undefined if newItems is undefined
- */
-export const getNewItems = (
-	prevItems: ImageFileLocation[] | undefined,
-	newItems: ImageFileLocation[] | undefined,
-): ImageFileLocation[] | undefined => {
-	if (!newItems) return undefined;
-
-	const uniqueItems = newItems.filter((item) => {
-		// Exclude items already present in prevItems
-		const exists = prevItems?.some(
-			(prev) => prev.fileName === item.fileName && prev.folder === item.folder,
-		);
-		return !exists;
-	});
-
-	const filteredItems = uniqueItems.filter((item) => {
-		// Exclude items in ignored folders and with an empty fileName
-		const isIgnored = FOLDERS_TO_IGNORE.some((ignore) =>
-			item.folder ? item.folder.startsWith(ignore) : true,
-		);
-		return !isIgnored && item.fileName !== "";
-	});
-
-	const newItemsWithFlag = filteredItems.map((item) =>
-		cleanUpData({ ...item }),
-	);
-
-	return newItemsWithFlag.toSorted((a, b) =>
-		(a.fileName ?? "").localeCompare(b.fileName ?? ""),
-	);
-};
+import { getNextIdFromPos, type Image } from "@site8/shared";
 
 /**
  * Assigns new IDs to image items that don't have valid IDs (id <= 0)

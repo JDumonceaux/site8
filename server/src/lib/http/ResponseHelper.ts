@@ -93,32 +93,6 @@ export const internalError = <T>(
 };
 
 /**
- * Checks if service error indicates a duplicate/conflict error
- * @param error - Error to check
- * @returns True if error is a duplicate/conflict error
- */
-export const isConflictError = (error: unknown): boolean =>
-	error instanceof Error &&
-	(error.message.includes("duplicate") ||
-		error.message.includes("already exists"));
-
-/**
- * Checks if service error indicates a "not found" condition
- * @param error - Error to check
- * @returns True if error is a "not found" error
- */
-export const isNotFoundError = (error: unknown): boolean =>
-	error instanceof Error && error.message.includes("not found");
-
-/**
- * Checks if service error indicates a validation error
- * @param error - Error to check
- * @returns True if error is a validation error
- */
-export const isValidationError = (error: unknown): boolean =>
-	error instanceof Error && error.message.includes("validation");
-
-/**
  * Sends a 204 No Content response
  * @param res - Express response object
  * @param handlerName - Name of the handler for logging
@@ -145,19 +119,6 @@ export const notFound = (
 	errorMessage = "Item not found",
 ): void => {
 	res.status(404).json({ error: errorMessage });
-};
-
-/**
- * Sends a 501 Not Implemented response
- * @param res - Express response object
- * @param errorMessage - Error message describing what is not implemented
- */
-export const notImplemented = (
-	res: Response<{ error: string }>,
-	errorMessage = "Not implemented",
-): void => {
-	Logger.warn(`Not Implemented: ${errorMessage}`);
-	res.status(501).json({ error: errorMessage });
 };
 
 /**

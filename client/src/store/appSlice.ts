@@ -11,4 +11,3 @@ const appSlice = createSimpleSlice<AppSettings | null>({
 });
 
 export default appSlice.reducer;
-export const { save } = appSlice.actions;

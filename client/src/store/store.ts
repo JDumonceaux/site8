@@ -29,12 +29,12 @@ export const store = configureStore({
 /**
 Infer the RootState type from the store itself
 */
-export type RootState = ReturnType<typeof store.getState>;
+type RootState = ReturnType<typeof store.getState>;
 
 /**
 Infer the AppDispatch type from the store's dispatch function
 */
-export type AppDispatch = typeof store.dispatch;
+type AppDispatch = typeof store.dispatch;
 
 /**
  * Typed hooks for use throughout your app:

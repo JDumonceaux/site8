@@ -1,6 +1,6 @@
 import { IMAGE_BASE } from "@lib/utils/constants";
 
-export type FormValidationResult = {
+type FormValidationResult = {
 	readonly fileNameMessages?: {
 		readonly warning?: string;
 	};

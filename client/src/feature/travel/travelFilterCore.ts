@@ -1,6 +1,6 @@
 import type { Place } from "@site8/shared";
 
-export const slugify = (text: string): string => {
+const slugify = (text: string): string => {
 	return text
 		.toLowerCase()
 		.trim()

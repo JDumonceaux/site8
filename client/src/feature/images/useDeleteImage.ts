@@ -12,7 +12,7 @@ type DeleteImageResponse = {
 	readonly removedEntries: number;
 };
 
-export type UseDeleteImageResult = {
+type UseDeleteImageResult = {
 	readonly deleteImage: (params: DeleteImageParams) => void;
 	readonly isPending: boolean;
 };

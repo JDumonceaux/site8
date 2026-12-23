@@ -19,7 +19,7 @@ const fetchGenericPage = async (
  * Hook to load a generic page by ID.
  * Only runs when `id` is truthy, and automatically cancels on unmount or key change.
  */
-export const useGenericPage = (id: string): UseQueryResult<Page, unknown> => {
+const useGenericPage = (id: string): UseQueryResult<Page, unknown> => {
 	const query: UseQueryResult<Page, unknown> = useQuery({
 		enabled: Boolean(id),
 		queryFn: async ({ signal }) => fetchGenericPage(id, signal),

@@ -10,7 +10,7 @@ type UseImagesParams = {
 	readonly matchedFilter: MatchedFilter;
 };
 
-export type UseImagesResult = {
+type UseImagesResult = {
 	readonly data: Collection<ImageFile> | undefined;
 	readonly error: unknown;
 	readonly isError: boolean;

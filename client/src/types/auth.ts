@@ -40,18 +40,13 @@ export const SignInSchema = v.object({
 	password,
 });
 
-export const ChangePasswordSchema = v.pipe(
-	v.object({
-		confirmPassword: password,
-		newPassword: password,
-		password,
-	}),
-	v.check((x) => x.newPassword === x.confirmPassword, "Passwords do not match"),
-);
-
-export type ChangePassword = v.InferOutput<typeof ChangePasswordSchema>;
-export type Password = v.InferOutput<typeof password>;
-export type EmailAddress = v.InferOutput<typeof emailAddress>;
+type Password = v.InferOutput<typeof password>;
+export type ChangePassword = {
+	confirmPassword: Password;
+	newPassword: Password;
+	password: Password;
+};
+type EmailAddress = v.InferOutput<typeof emailAddress>;
 export type SignIn = {
 	emailAddress: EmailAddress;
 	password: Password;

@@ -5,7 +5,7 @@ import CircleAnimation from "./animations/CircleAnimation";
 import CircleMenuAnimation from "./animations/CircleMenuAnimation";
 import TitleAnimation from "./animations/TitleAnimation";
 
-export const HomeScreen5 = (): JSX.Element | null => (
+const HomeScreen5 = (): JSX.Element | null => (
 	<>
 		<Hero>
 			<TitleAnimation />

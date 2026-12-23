@@ -6,7 +6,7 @@ type IdentifyImageParams = {
 	readonly src: string;
 };
 
-export type IdentifyImageResponse = {
+type IdentifyImageResponse = {
 	readonly description?: string;
 	readonly ok: boolean;
 	readonly result: string;
@@ -14,7 +14,7 @@ export type IdentifyImageResponse = {
 	readonly title?: string;
 };
 
-export type UseIdentifyImageResult = {
+type UseIdentifyImageResult = {
 	readonly identifyImage: (
 		params: IdentifyImageParams,
 	) => Promise<IdentifyImageResponse>;

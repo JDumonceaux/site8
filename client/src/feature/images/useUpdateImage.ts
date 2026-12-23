@@ -16,7 +16,7 @@ type UpdateImageResponse = {
 	readonly src: string;
 };
 
-export type UseUpdateImageResult = {
+type UseUpdateImageResult = {
 	readonly isPending: boolean;
 	readonly updateImage: (params: UpdateImageParams) => void;
 };

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
 
-export const IMAGE_SRC_ROOT = "/images";
+const IMAGE_SRC_ROOT = "/images";
 
 export const normalizeFolder = (folder: string): string =>
 	folder.replaceAll("\\", "/").replace(/^\.?\//u, "");
@@ -51,23 +51,30 @@ type ParsedImageSrc = {
 	readonly relativePath: string;
 };
 
+/**
+ * Splits an image src from a request into folder and file name. Returns null
+ * for anything that could reach outside the images folder: a ".." segment or
+ * a backslash, which Windows treats as a separator.
+ */
 export const parseImageSrc = (source: string): ParsedImageSrc | null => {
-	if (!source.startsWith(IMAGE_SRC_ROOT)) {
+	if (!source.startsWith(`${IMAGE_SRC_ROOT}/`) || source.includes("\\")) {
 		return null;
 	}
 
-	const relativePath = source.slice(IMAGE_SRC_ROOT.length + 1);
-	const segments = relativePath.split("/").filter(Boolean);
+	const segments = source
+		.slice(IMAGE_SRC_ROOT.length + 1)
+		.split("/")
+		.filter((segment) => segment !== "" && segment !== ".");
 	const fileName = segments.at(-1);
 
-	if (!fileName) {
+	if (!fileName || segments.includes("..")) {
 		return null;
 	}
 
 	return {
 		fileName,
 		folder: segments.slice(0, -1).join("/"),
-		relativePath,
+		relativePath: segments.join("/"),
 	};
 };
 

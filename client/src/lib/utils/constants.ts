@@ -1,30 +1,18 @@
-/*
---------------------------------------------------------------------------
-App Metadata
------------------------------------------------------------------U---------
-*/
-export const APP_AUTHOR = "ReactTotal.io";
-export const APP_COPYRIGHT = "Copyright © 2026 ReactTotal.io";
-export const APP_COPYRIGHT_NOTICE = `${APP_COPYRIGHT} ${APP_AUTHOR}`;
-export const APP_COPYRIGHT_NOTICE_LONG = `${APP_COPYRIGHT} ${APP_AUTHOR} - All rights reserved.`;
-export const APP_COPYRIGHT_YEAR = new Date().getFullYear();
-export const APP_DESCRIPTION = "ReactTotal.io - React, TypeScript, Node.js";
 export const APP_NAME = "ReactTotal.io";
-export const APP_VERSION = "0.0.1";
 
 /*
 --------------------------------------------------------------------------
 Query & Timing
 --------------------------------------------------------------------------
 */
-export const QueryTime = {
+const QueryTime = {
 	FIVE_MINUTES: 1000 * 60 * 5,
 	ONE_SECOND: 1000,
 	REFETCH_INTERVAL: 0,
 	RETRY: 3,
 } as const satisfies Record<string, number>;
 
-export const QueryTimeComputed = {
+const QueryTimeComputed = {
 	GC_TIME: QueryTime.FIVE_MINUTES,
 	RETRY_DELAY: QueryTime.ONE_SECOND,
 	STALE_TIME: QueryTime.FIVE_MINUTES,
@@ -72,13 +60,6 @@ export const ServiceUrl = {
 
 // Dynamic endpoint helpers
 export const ENDPOINT_TEST = (id: number): string => `${API_ROOT}/tests/${id}`;
-
-/*
---------------------------------------------------------------------------
-Field Constants
---------------------------------------------------------------------------
-*/
-export const AUTH_CODE_LENGTH = 6;
 export const MAX_EMAIL_LENGTH = 250;
 export const MAX_PASSWORD_LENGTH = 60;
 export const MIN_PASSWORD_LENGTH = 8;

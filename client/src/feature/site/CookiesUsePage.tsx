@@ -6,7 +6,7 @@ import type { JSX } from "react";
 /**
  * Cookies use page – describes cookie usage on the site.
  */
-export const CookiesUsePage = (): JSX.Element => (
+const CookiesUsePage = (): JSX.Element => (
 	<>
 		<Meta title="Cookie use" />
 		<Layout.Main hasLeftMargin={true} hasRightMargin={true}>

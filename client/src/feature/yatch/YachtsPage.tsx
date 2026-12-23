@@ -96,7 +96,7 @@ const DESIGNS = [
 /**
  * Page showcasing yacht designs with images and videos.
  */
-export const YachtsPage = (): JSX.Element => (
+const YachtsPage = (): JSX.Element => (
 	<>
 		<Meta title={PAGE_TITLE} />
 		<Layout.Main hasLeftMargin={true} hasRightMargin={true}>

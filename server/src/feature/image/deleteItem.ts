@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import { badRequest, ok } from "../../lib/http/ResponseHelper.js";
 import { getImageService } from "../../utils/ServiceFactory.js";
+import { parseImageSrc } from "../images/imageUtils.js";
 
 type DeleteItemResponse = {
 	readonly deletedFile: boolean;
@@ -18,6 +19,11 @@ export const deleteItem = async (
 
 	if (!source) {
 		badRequest(res, "src is required");
+		return;
+	}
+
+	if (!parseImageSrc(source)) {
+		badRequest(res, "src must be a path inside /images/");
 		return;
 	}
 

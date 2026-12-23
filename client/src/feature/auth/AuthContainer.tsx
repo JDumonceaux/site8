@@ -3,7 +3,7 @@ import Layout from "@common/layout/Layout";
 import type { JSX, ReactNode } from "react";
 import styled from "styled-components";
 
-export type AuthContainerProps = {
+type AuthContainerProps = {
 	/**
 	Form or other content to render beside the image
 	*/
@@ -25,7 +25,7 @@ export type AuthContainerProps = {
 /**
  * Layout for authentication pages: an illustration beside a form card.
  */
-export const AuthContainer = ({
+const AuthContainer = ({
 	children,
 	error,
 	leftImage,

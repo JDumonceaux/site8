@@ -357,6 +357,11 @@ export class ImageService {
 			throw new Error("targetFileName is required");
 		}
 
+		// A name, not a path: separators or ".." could move the file elsewhere.
+		if (/[/\\]/u.test(targetFileName) || targetFileName.includes("..")) {
+			throw new Error("File name cannot contain /, \\ or ..");
+		}
+
 		const targetFileNameBase = path.parse(targetFileName).name.trim();
 		if (targetFileNameBase.length < 3) {
 			throw new Error("File name must be at least 3 characters");

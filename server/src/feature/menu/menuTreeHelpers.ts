@@ -8,7 +8,7 @@ export type SegmentedItems = {
 	readonly rootMenus: readonly PageMenu[];
 };
 
-export const DEFAULT_PARENT: Parent = {
+const DEFAULT_PARENT: Parent = {
 	id: 0,
 	seq: 0,
 	sortBy: "name",

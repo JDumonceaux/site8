@@ -62,8 +62,6 @@ export const PlaceInputSchema = v.object({
 });
 
 export type PlaceInput = v.InferOutput<typeof PlaceInputSchema>;
-export type PlaceUrl = v.InferOutput<typeof PlaceUrlSchema>;
-export type PlaceImage = v.InferOutput<typeof PlaceImageSchema>;
 export type Place = v.InferOutput<typeof PlaceSchema>;
 
 /**

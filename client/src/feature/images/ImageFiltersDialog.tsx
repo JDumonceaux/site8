@@ -6,7 +6,7 @@ import { type JSX, useMemo } from "react";
 import styled from "styled-components";
 import type { MatchedFilter } from "./useImages";
 
-export type ImageFiltersDialogProps = {
+type ImageFiltersDialogProps = {
 	readonly availableFolders: readonly string[];
 	readonly folderFilter: string;
 	readonly isOpen: boolean;

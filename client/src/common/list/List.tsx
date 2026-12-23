@@ -45,7 +45,7 @@ type ListProperties<T> = {
 	readonly sortableOptions?: ListSortableOptions<T>;
 };
 
-export type ListSortableOptions<T> = {
+type ListSortableOptions<T> = {
 	readonly collisionDetection?: CollisionDetection;
 	readonly getDragHandleLabel?: (item: T) => string;
 	readonly onDragEnd?: (event: DragEndEvent) => void;
