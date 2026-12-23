@@ -39,7 +39,7 @@ Usage goes stale, so grep before relying on the last column. If the React versio
 - **React Query owns server data.** It already tracks pending and error state and caches results. Do not replace it with `use(promise)`, `useActionState`, or `useOptimistic`.
 - **Filtering happens on the server.** Never add client-side filtering, and do not use `useDeferredValue` to justify it.
 - **React Router starts the transitions.** It wraps navigation in `startTransition` by default, so do not wrap `navigate()` calls.
-- **React Compiler does not run.** `babel-plugin-react-compiler` 1.0 is installed and `eslint-plugin-react-hooks` 7 checks the compiler rules (`react-hooks/purity`, `immutability`, `refs`, `set-state-in-render`, `preserve-manual-memoization` and others, through `client/eslint.config.react.mjs`), but `react()` in `client/vite.config.mts` is not given the Babel plugin, so nothing is compiled. Do not remove `useMemo`, `useCallback`, or `memo` as redundant.
+- **React Compiler does not run.** `babel-plugin-react-compiler` 1.0 is installed and `eslint-plugin-react-hooks` 7 checks the compiler rules (`react-hooks/purity`, `immutability`, `refs`, `set-state-in-render`, `preserve-manual-memoization` and others, through `client/eslint.config.react.mjs`), but `react()` in `client/vite.config.mts` has no `compiler` option and neither `oxc-transform-react` nor `@rolldown/plugin-babel` is installed, so nothing is compiled. The `compiler` check in `c-review-all` tracks this. Do not remove `useMemo`, `useCallback`, or `memo` as redundant.
 - **No SSR.** Ignore hydration, Server Component, and `cacheSignal` advice.
 - **Validation** inside an Action uses Valibot.
 

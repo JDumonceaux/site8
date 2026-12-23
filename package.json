@@ -10,7 +10,7 @@
     "build:shared": "npm --prefix shared run build",
     "lint": "npm --prefix client run lint && npm --prefix server run lint && npm --prefix shared run lint",
     "lint:fix": "npm --prefix client run lint:fix && npm --prefix server run lint:fix && npm --prefix shared run lint:fix",
-    "test": "npm --prefix client run test",
+    "test": "npm --prefix client run test -- --run && npm --prefix server run test",
     "eslint": "npm --prefix client run eslint && npm --prefix server run eslint && npm --prefix shared run eslint",
     "eslint:root": "npm --prefix client run eslint:root && npm --prefix server run eslint:root && npm --prefix shared run eslint:root",
     "eslint:root:fix": "npm --prefix client run eslint:root:fix && npm --prefix server run eslint:root:fix && npm --prefix shared run eslint:root:fix",

@@ -102,7 +102,7 @@
 		{
 			"label": "Run workspace tests",
 			"type": "shell",
-			"command": "npm --prefix client run test -- --run",
+			"command": "npm --prefix client run test -- --run && npm --prefix server run test",
 			"isBackground": false,
 			"problemMatcher": []
 		},

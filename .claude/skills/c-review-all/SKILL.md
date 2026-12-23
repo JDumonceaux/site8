@@ -1,6 +1,6 @@
 ---
 name: c-review-all
-description: "Run every recurring review of the site8 monorepo, or chosen ones: sorting, ESLint top 10, dead code, bugs, repeated patterns, code that belongs in shared, client/server contract gaps, modern TypeScript, JavaScript, React and CSS, UI consistency, TanStack Query, JSON data files, performance, Storybook, test coverage, config files, data safety, security and privacy, dependencies, package.json files, automation, accessibility, end-to-end journeys, failure handling, type strictness, and the project's own skills and docs. Reports one numbered plan and edits only what the user approves. Use when the user says 'c-review-all', 'run all the checks', 'full review', 'review everything', 'which checks are there', or asks for a deep review of a folder or package, what should move to shared, a performance, security, accessibility or data safety review, or a review of a skill, config, package.json, or story and test coverage. Not for reviewing a diff or pull request; use code-review for that."
+description: "Run every recurring review of the site8 monorepo, or chosen ones: sorting, ESLint top 10, dead code, bugs, repeated patterns, code that belongs in shared, client/server contract gaps, modern TypeScript, JavaScript, React and CSS, React Compiler readiness, UI consistency, TanStack Query, JSON data files, performance, Storybook, test coverage, config files, data safety, security and privacy, dependencies, package.json files, automation, accessibility, end-to-end journeys, failure handling, type strictness, and the project's own skills and docs. Reports one numbered plan and edits only what the user approves. Use when the user says 'c-review-all', 'run all the checks', 'full review', 'review everything', 'which checks are there', or asks for a deep review of a folder or package, what should move to shared, a performance, security, accessibility or data safety review, or a review of a skill, config, package.json, or story and test coverage. Not for reviewing a diff or pull request; use code-review for that."
 argument-hint: "Optional: check names and/or a scope, for example 'css react client/src/common', 'skills', or 'list'"
 ---
 
@@ -32,6 +32,7 @@ One checklist for every recurring review. Where a check has its own skill, that 
 | 4 | `css` | client | `c-modern-css`, audit |
 | 4 | `ui` | client | `c-material-ui`, "Reviewing UI" |
 | 4 | `query` | client | Compare hooks and mutations with the rules in `tanstack-query` |
+| 4 | `compiler` | client | [React Compiler](#react-compiler) |
 | 5 | `data` | server | Compare data services and handlers with the rules and pitfalls in `c-json-data` |
 | 5 | `performance` | client, server | [Performance](#performance) |
 | 6 | `stories` | `client/src/common` | [Stories](#stories) |
@@ -131,6 +132,22 @@ Compare each shared request and response type with what the client sends and the
 - Optional fields whose default changes the saved data.
 - Rules enforced only in the client, and client and server timeouts that disagree.
 - Test mocks that contain fields the real response does not.
+
+### React Compiler
+
+The compiler rules in `eslint-plugin-react-hooks` 7 run in client ESLint (`client/eslint.config.react.mjs`), but the compiler itself does not: `babel-plugin-react-compiler` is installed, and `react()` in `client/vite.config.mts` has no `compiler` option. That option of `@vitejs/plugin-react` 6 needs `oxc-transform-react`; the other route, `reactCompilerPreset` with `@rolldown/plugin-babel`, needs that package and `@babel/core`. None of these is installed.
+
+1. **Is it on?** Read `react()` in `client/vite.config.mts` and check which of the packages above are installed. If it is still off, say so first.
+2. **Rule findings**: count client findings per `react-hooks/*` rule:
+
+   ```bash
+   cd client && npx eslint src --format json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const c={};for(const f of JSON.parse(s))for(const m of f.messages)if(m.ruleId?.startsWith("react-hooks/"))c[m.ruleId]=(c[m.ruleId]??0)+1;console.log(c)})'
+   ```
+
+   Read each one. `purity`, `immutability`, `refs`, `set-state-in-render` and `globals` are usually real bugs, whether or not the compiler runs; put them under `bugs`. `preserve-manual-memoization` means a `useMemo` or `useCallback` the compiler would not keep as written, often a dependency list that differs from what the body reads.
+3. **Code the compiler would skip**: `incompatible-library` and `unsupported-syntax` warnings, components that opt out with `"use no memo"`, and `eslint-disable` comments for `react-hooks/*` rules. List each with its reason.
+4. **Manual memoization**: count the `useMemo`, `useCallback` and `memo` calls outside tests and stories (109 in 41 files on 2026-12-23). Do not propose removing any while the compiler is off. Once it runs and a component compiles without bailing out, its memoization is a candidate, except where a value's identity is used outside React (effect dependencies, a `Map` key, a third-party prop that compares by reference).
+5. **Turning it on** is a separate item for the user: the packages to add, the `react()` change, a setting that skips a component the compiler cannot handle rather than failing the build (`panicThreshold: "none"` for the Babel preset; check `oxc-transform-react`'s own options for the `compiler` route), and a production build timed before and after. Keep this consistent with the `c-modern-react` constraint "React Compiler does not run".
 
 ### Performance
 
