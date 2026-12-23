@@ -1,12 +1,8 @@
 import Button from "@common/button/Button";
 import Dialog from "@common/dialog/Dialog";
 import useValibotValidation from "@hooks/useValibotValidation";
-import {
-	optionalNumber,
-	optionalString,
-	requiredString,
-} from "@lib/validation/schemas";
-import type { Place } from "@site8/shared";
+import { optionalString, requiredString } from "@lib/validation/schemas";
+import { latitudeSchema, longitudeSchema, type Place } from "@site8/shared";
 import { type JSX, useCallback } from "react";
 import * as v from "valibot";
 import TravelItemFormFields from "./components/TravelItemFormFields";
@@ -14,9 +10,11 @@ import { useTravelItemDialogActions } from "./hooks/useTravelItemDialogActions";
 import { useTravelItemFormState } from "./hooks/useTravelItemFormState";
 import {
 	FooterButtons,
+	FooterSection,
 	Form,
 	LeftButtons,
 	RightButtons,
+	SaveError,
 	ScrollableContent,
 } from "./travelItemEditDialog.styles";
 
@@ -32,8 +30,8 @@ const placeItemSchema = v.object({
 	city: optionalString,
 	country: optionalString,
 	description: optionalString,
-	lat: optionalNumber,
-	lon: optionalNumber,
+	lat: v.optional(latitudeSchema),
+	lon: v.optional(longitudeSchema),
 	name: requiredString("Name is required"),
 	region: optionalString,
 	state: optionalString,
@@ -54,6 +52,10 @@ type TravelItemEditDialogProps = {
 	readonly onCopy?: (itemId: number) => void;
 	readonly onDelete?: (itemId: number) => void;
 	readonly onSave: (updatedItem: Place) => void;
+	/**
+	 * Why the last save, copy or delete failed, shown above the buttons.
+	 */
+	readonly saveError?: string;
 };
 
 const TravelItemEditDialog = ({
@@ -64,6 +66,7 @@ const TravelItemEditDialog = ({
 	onCopy,
 	onDelete,
 	onSave,
+	saveError = "",
 }: TravelItemEditDialogProps): JSX.Element => {
 	// Validation
 	const { clearErrors, errors, hasErrors, validate, validateField } =
@@ -113,40 +116,43 @@ const TravelItemEditDialog = ({
 	return (
 		<Dialog
 			footer={
-				<FooterButtons>
-					<LeftButtons>
-						{item && onDelete ? (
-							<Button
-								disabled={isSaving}
-								onClick={handleDelete}
-								variant="secondary"
-							>
-								Delete
+				<FooterSection>
+					{saveError ? <SaveError role="alert">{saveError}</SaveError> : null}
+					<FooterButtons>
+						<LeftButtons>
+							{item && onDelete ? (
+								<Button
+									disabled={isSaving}
+									onClick={handleDelete}
+									variant="secondary"
+								>
+									Delete
+								</Button>
+							) : null}
+							{item && onCopy ? (
+								<Button
+									disabled={isSaving}
+									onClick={handleCopy}
+									variant="secondary"
+								>
+									Copy
+								</Button>
+							) : null}
+						</LeftButtons>
+						<RightButtons>
+							<Button onClick={handleCancel} variant="text">
+								Cancel
 							</Button>
-						) : null}
-						{item && onCopy ? (
 							<Button
-								disabled={isSaving}
-								onClick={handleCopy}
-								variant="secondary"
+								disabled={!isFormValid || isSaving}
+								onClick={handleSave}
+								variant="primary"
 							>
-								Copy
+								Save
 							</Button>
-						) : null}
-					</LeftButtons>
-					<RightButtons>
-						<Button onClick={handleCancel} variant="text">
-							Cancel
-						</Button>
-						<Button
-							disabled={!isFormValid || isSaving}
-							onClick={handleSave}
-							variant="primary"
-						>
-							Save
-						</Button>
-					</RightButtons>
-				</FooterButtons>
+						</RightButtons>
+					</FooterButtons>
+				</FooterSection>
 			}
 			isOpen={isOpen}
 			label={item ? "Edit Travel Place" : "Add Travel Place"}

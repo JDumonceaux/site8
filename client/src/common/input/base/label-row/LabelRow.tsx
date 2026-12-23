@@ -1,4 +1,3 @@
-import type { TooltipProps as TooltipProperties } from "@common/tooltip/Tooltip";
 import * as Label from "@radix-ui/react-label";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import { type JSX, type LabelHTMLAttributes, memo, type Ref } from "react";
@@ -57,10 +56,6 @@ export type LabelRowProps = Omit<
   Alignment of label text
   */
 	textAlign?: "left" | "right";
-	/**
-  Props for the required-tooltip asterisk
-  */
-	tooltipProps?: TooltipProperties;
 };
 
 const LabelRow = memo(
@@ -77,7 +72,6 @@ const LabelRow = memo(
 		requiredText = "Required",
 		secondaryLabel,
 		textAlign = "left",
-		tooltipProps,
 		...rest
 	}: LabelRowProps): JSX.Element => {
 		return (
@@ -99,11 +93,8 @@ const LabelRow = memo(
 						{isRequired ? (
 							<>
 								<VisuallyHidden.Root>{requiredText}</VisuallyHidden.Root>
-								<Tooltip.Asterix
-									content="Required"
-									triggerColor="currentColor"
-									{...tooltipProps}
-								/>
+								{/* Screen readers get requiredText and the input's required state. */}
+								<RequiredMark aria-hidden="true"> *</RequiredMark>
 							</>
 						) : null}
 					</Text>
@@ -152,6 +143,10 @@ const Text = styled.div<{
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+`;
+
+const RequiredMark = styled.span`
+  color: inherit;
 `;
 
 const SecondaryText = styled.span`

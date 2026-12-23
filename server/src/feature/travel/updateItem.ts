@@ -10,7 +10,7 @@ import {
 	ok,
 } from "../../lib/http/ResponseHelper.js";
 import { getTravelService } from "../../utils/ServiceFactory.js";
-import { parsePlaceId } from "./placeEdits.js";
+import { describePlaceIssues, parsePlaceId } from "./placeEdits.js";
 
 /**
  * Handles PUT /api/travel/:id: applies the edited fields to a place.
@@ -31,7 +31,7 @@ export const updateItem = async (
 		const result = v.safeParse(PlaceInputSchema, req.body);
 
 		if (!result.success) {
-			badRequest(res, `Invalid place: ${v.summarize(result.issues)}`);
+			badRequest(res, describePlaceIssues(result.issues));
 			return;
 		}
 

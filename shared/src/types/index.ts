@@ -16,6 +16,8 @@ export type { Page, Pages, Parent } from "./Pages.js";
 export { PageSchema, ParentSchema } from "./Pages.js";
 export type { Place, PlaceInput, Places } from "./Places.js";
 export {
+	latitudeSchema,
+	longitudeSchema,
 	PlaceImageSchema,
 	PlaceInputSchema,
 	PlaceSchema,

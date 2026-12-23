@@ -27,9 +27,11 @@ const TravelPage = (): JSX.Element => {
 	}>();
 
 	const { data, error, isError, isLoading, refetch } = useTravel();
-	const { setErrorMessage, setMessage } = useSnackbar();
+	const { setMessage } = useSnackbar();
 	const [editingItem, setEditingItem] = useState<null | Place>(null);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
+	// Shown inside the dialog, where a snackbar would cover its buttons.
+	const [saveError, setSaveError] = useState("");
 
 	const { filteredData, pageTitle, sortedCountryGroups } = useTravelFiltering({
 		city,
@@ -41,11 +43,12 @@ const TravelPage = (): JSX.Element => {
 	const handleCloseDialog = useCallback(() => {
 		setIsDialogOpen(false);
 		setEditingItem(null);
+		setSaveError("");
 	}, []);
 
 	const { copyPlace, deletePlace, isSaving, savePlace } = useTravelMutations({
 		onCopyError: (copyError: Error) => {
-			setErrorMessage(`Failed to copy place: ${copyError.message}`);
+			setSaveError(`Failed to copy place: ${copyError.message}`);
 		},
 		onCopySuccess: () => {
 			setMessage("Place copied successfully");
@@ -56,7 +59,7 @@ const TravelPage = (): JSX.Element => {
 				placeDeleteError instanceof Error
 					? placeDeleteError.message
 					: "Unknown error";
-			setErrorMessage(`Failed to delete place: ${errorMessage}`);
+			setSaveError(`Failed to delete place: ${errorMessage}`);
 		},
 		onDeleteSuccess: () => {
 			setMessage("Place deleted successfully");
@@ -65,7 +68,7 @@ const TravelPage = (): JSX.Element => {
 		onUpdateError: (updateError: Error) => {
 			const errorMessage =
 				updateError instanceof Error ? updateError.message : "Unknown error";
-			setErrorMessage(`Failed to update place: ${errorMessage}`);
+			setSaveError(`Failed to save place: ${errorMessage}`);
 		},
 		onUpdateSuccess: () => {
 			setMessage("Place updated successfully");
@@ -75,6 +78,7 @@ const TravelPage = (): JSX.Element => {
 
 	const handleSaveItem = useCallback(
 		(updatedItem: Place) => {
+			setSaveError("");
 			savePlace(updatedItem);
 		},
 		[savePlace],
@@ -82,6 +86,7 @@ const TravelPage = (): JSX.Element => {
 
 	const handleCopyItem = useCallback(
 		(itemId: number) => {
+			setSaveError("");
 			copyPlace(itemId);
 		},
 		[copyPlace],
@@ -89,6 +94,7 @@ const TravelPage = (): JSX.Element => {
 
 	const handleDeleteItem = useCallback(
 		(itemId: number) => {
+			setSaveError("");
 			deletePlace(itemId);
 		},
 		[deletePlace],
@@ -156,6 +162,7 @@ const TravelPage = (): JSX.Element => {
 				onCopy={handleCopyItem}
 				onDelete={handleDeleteItem}
 				onSave={handleSaveItem}
+				saveError={saveError}
 			/>
 		</>
 	);

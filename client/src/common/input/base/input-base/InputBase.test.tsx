@@ -367,6 +367,10 @@ describe("Material text-field accessibility and states", () => {
 		view.rerender(<Input.Text label="Name" required={true} />);
 		expect(input).toBeRequired();
 		expect(input).toHaveAccessibleName(/Name.*Required/u);
+		// The star is plain text, not a focusable button read as "star".
+		expect(view.queryByRole("button", { name: "*" })).toBeNull();
+		expect(input).toHaveAccessibleName("Name Required");
+		expect(view.getByText("*")).toBeVisible();
 		view.rerender(<Input.Text label="Name" readOnly={true} value="Geddis" />);
 		expect(input).toHaveAccessibleName("Name (Read only)");
 	});

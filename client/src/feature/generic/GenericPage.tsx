@@ -59,8 +59,6 @@ const GenericPage = ({ title }: GenericPageProps): JSX.Element => {
 
 	const query = useGenericPage(pageId);
 
-	console.log("query data in GenericPage:", pageId);
-
 	const pageData: Page | undefined = query.data;
 	const deferredData = useDeferredValue(pageData);
 

@@ -20,6 +20,7 @@ const ImagesPage = (): JSX.Element => {
 		error,
 		folderFilter,
 		foldersError,
+		foldersTitle,
 		handleCardDragStart,
 		handleCardSelect,
 		handleCloseDialog,
@@ -27,6 +28,7 @@ const ImagesPage = (): JSX.Element => {
 		handleFolderDragLeave,
 		handleFolderDragOver,
 		handleFolderDrop,
+		handleMoveSelected,
 		handleOpenEdit,
 		handleSaveImage,
 		imageItems,
@@ -59,8 +61,11 @@ const ImagesPage = (): JSX.Element => {
 				<WithSideMenu
 					menu={
 						<MenuPanel aria-labelledby="image-folders">
-							<FolderTitle id="image-folders">Folders (2025)</FolderTitle>
-							<Hint>Drag images onto a folder to move them.</Hint>
+							<FolderTitle id="image-folders">{foldersTitle}</FolderTitle>
+							<Hint>
+								Select images, then drag them onto a folder or choose the
+								folder.
+							</Hint>
 							<DataState
 								error={foldersError}
 								errorMessage="Unable to load folders."
@@ -68,6 +73,9 @@ const ImagesPage = (): JSX.Element => {
 								isLoading={isFoldersLoading}
 								loadingLines={6}
 							>
+								{availableFolders.length === 0 ? (
+									<Hint>No folders for this year yet.</Hint>
+								) : null}
 								<FolderList>
 									{availableFolders.map((folder) => (
 										<FolderItem
@@ -81,7 +89,19 @@ const ImagesPage = (): JSX.Element => {
 												handleFolderDrop(event, folder);
 											}}
 										>
-											{folder}
+											{selectedCount > 0 ? (
+												<FolderButton
+													aria-label={`Move ${String(selectedCount)} selected ${selectedCount === 1 ? "image" : "images"} to ${folder}`}
+													onClick={() => {
+														handleMoveSelected(folder);
+													}}
+													type="button"
+												>
+													{folder}
+												</FolderButton>
+											) : (
+												folder
+											)}
 										</FolderItem>
 									))}
 								</FolderList>
@@ -178,6 +198,33 @@ const FolderList = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+`;
+
+const FolderButton = styled.button`
+  align-self: stretch;
+  flex: 1;
+  margin: 0 -16px;
+  padding: 0 16px;
+  border: none;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--md-sys-color-on-surface) 8%,
+      transparent
+    );
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
 `;
 
 const FolderItem = styled.li<{ $isDropTarget: boolean }>`

@@ -54,13 +54,19 @@ const Items = memo(({ data, onEdit }: ItemsProps): JSX.Element | null => {
 								{item.urls && item.urls.length > 0 ? (
 									<Urls>
 										{item.urls.map((urlItem) => (
-											<li key={`${urlItem.type}-${urlItem.url}`}>
-												{urlItem.type}
+											<li
+												key={`${urlItem.role ?? urlItem.type}-${urlItem.url}`}
+											>
+												{urlItem.role ?? urlItem.type}
 												{urlItem.name ? ": " : " "}
 												<TextLink
 													href={urlItem.url}
 													target="_blank"
-													text={urlItem.name ?? urlItem.url}
+													text={
+														urlItem.name === undefined || urlItem.name === ""
+															? urlItem.url
+															: urlItem.name
+													}
 												/>
 											</li>
 										))}
@@ -76,15 +82,18 @@ const Items = memo(({ data, onEdit }: ItemsProps): JSX.Element | null => {
 							</Text>
 							{Array.isArray(item.images) && item.images.length > 0 ? (
 								<Images>
-									{item.images.map((image) => (
-										<Image
-											alt={image.description ?? image.name ?? item.name}
-											key={image.id}
-											loading="lazy"
-											src={`/images/${image.folder ?? ""}/${image.fileName ?? ""}`}
-											title={image.name ?? image.description ?? ""}
-										/>
-									))}
+									{item.images.map((image) =>
+										// src comes from images.json; skip an image the server could not resolve.
+										image.src ? (
+											<Image
+												alt={image.alt ?? image.description ?? item.name}
+												key={image.id}
+												loading="lazy"
+												src={image.src}
+												title={image.title ?? ""}
+											/>
+										) : null,
+									)}
 								</Images>
 							) : null}
 						</Columns>

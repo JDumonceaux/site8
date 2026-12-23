@@ -29,6 +29,7 @@ type UseImagesPageControllerResult = {
 	readonly error: unknown;
 	readonly folderFilter: string;
 	readonly foldersError: unknown;
+	readonly foldersTitle: string;
 	readonly handleCardDragStart: (imageId: number) => void;
 	readonly handleCardSelect: (imageId: number) => void;
 	readonly handleCloseDialog: () => void;
@@ -42,6 +43,7 @@ type UseImagesPageControllerResult = {
 		event: DragEvent<HTMLLIElement>,
 		folder: string,
 	) => void;
+	readonly handleMoveSelected: (folder: string) => void;
 	readonly handleOpenEdit: (image: ImageItem) => void;
 	readonly handleSaveImage: (
 		image: ImageItem,
@@ -145,6 +147,8 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	const count = imageItems.length;
 	const selectedCount = selectedImageIds.size;
 	const availableFolders = foldersData?.items ?? EMPTY_FOLDERS;
+	// The server names the year it lists, such as "Image Folders 2026".
+	const foldersTitle = foldersData?.metadata.title ?? "Image Folders";
 
 	const selectedImageSrcs = imageItems
 		.filter((item) => selectedImageIds.has(item.seq))
@@ -182,11 +186,8 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 		[],
 	);
 
-	const handleFolderDrop = useCallback(
-		(event: DragEvent<HTMLLIElement>, folder: string): void => {
-			event.preventDefault();
-			setDragOverFolder(null);
-
+	const handleMoveSelected = useCallback(
+		(folder: string): void => {
 			if (isMovePending || selectedImageSrcs.length === 0) return;
 
 			moveImages({
@@ -195,6 +196,15 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 			});
 		},
 		[isMovePending, moveImages, selectedImageSrcs],
+	);
+
+	const handleFolderDrop = useCallback(
+		(event: DragEvent<HTMLLIElement>, folder: string): void => {
+			event.preventDefault();
+			setDragOverFolder(null);
+			handleMoveSelected(folder);
+		},
+		[handleMoveSelected],
 	);
 
 	const handleOpenEdit = useCallback((image: ImageItem): void => {
@@ -237,6 +247,7 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 		error,
 		folderFilter,
 		foldersError,
+		foldersTitle,
 		handleCardDragStart,
 		handleCardSelect,
 		handleCloseDialog,
@@ -244,6 +255,7 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 		handleFolderDragLeave,
 		handleFolderDragOver,
 		handleFolderDrop,
+		handleMoveSelected,
 		handleOpenEdit,
 		handleSaveImage,
 		imageItems,

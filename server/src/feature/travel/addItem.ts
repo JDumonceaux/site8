@@ -8,6 +8,7 @@ import {
 	internalError,
 } from "../../lib/http/ResponseHelper.js";
 import { getTravelService } from "../../utils/ServiceFactory.js";
+import { describePlaceIssues } from "./placeEdits.js";
 
 /**
  * Handles POST /api/travel: creates a place from the edited fields.
@@ -20,7 +21,7 @@ export const addItem = async (
 		const result = v.safeParse(PlaceInputSchema, req.body);
 
 		if (!result.success) {
-			badRequest(res, `Invalid place: ${v.summarize(result.issues)}`);
+			badRequest(res, describePlaceIssues(result.issues));
 			return;
 		}
 

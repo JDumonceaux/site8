@@ -154,12 +154,16 @@ class ApiClient {
 				await interceptor(error, context);
 			}
 
-			logError(error, {
-				componentName: "ApiClient",
-				method,
-				status: error instanceof ApiError ? error.status : undefined,
-				url,
-			});
+			// A caller that cancels (such as TanStack Query on unmount) expects
+			// the rejection, so it is not an error worth logging.
+			if (options.signal?.aborted !== true) {
+				logError(error, {
+					componentName: "ApiClient",
+					method,
+					status: error instanceof ApiError ? error.status : undefined,
+					url,
+				});
+			}
 
 			throw error;
 		}

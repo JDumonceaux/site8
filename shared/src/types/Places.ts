@@ -5,17 +5,23 @@ const tagsSchema = v.array(v.string());
 
 export const PlaceUrlSchema = v.object({
 	name: v.optional(v.string()),
+	// What the link is for, such as "Official Website" or "menu".
+	role: v.optional(v.string()),
 	type: v.optional(v.string()),
 	url: v.string(),
 });
 
 export const PlaceImageSchema = v.object({
+	// alt, src and title are filled in from images.json by GET /api/travel.
+	alt: v.optional(v.string()),
 	description: v.optional(v.string()),
 	fileName: v.optional(v.string()),
 	folder: v.optional(v.string()),
 	id: v.pipe(v.number(), v.integer(), v.minValue(1)),
 	name: v.optional(v.string()),
 	role: v.optional(v.string()),
+	src: v.optional(v.string()),
+	title: v.optional(v.string()),
 });
 
 export const PlaceSchema = v.object({
@@ -37,9 +43,29 @@ export const PlaceSchema = v.object({
 });
 
 const optionalText = v.nullish(v.string());
-const latitudeSchema = v.pipe(v.number(), v.minValue(-90), v.maxValue(90));
-const longitudeSchema = v.pipe(v.number(), v.minValue(-180), v.maxValue(180));
-const placeNameSchema = v.pipe(v.string(), v.minLength(1));
+const LATITUDE_MESSAGE = "Latitude must be between -90 and 90.";
+const LONGITUDE_MESSAGE = "Longitude must be between -180 and 180.";
+
+/**
+ * A latitude in degrees. The edit dialog checks the same range.
+ */
+export const latitudeSchema = v.pipe(
+	v.number(LATITUDE_MESSAGE),
+	v.minValue(-90, LATITUDE_MESSAGE),
+	v.maxValue(90, LATITUDE_MESSAGE),
+);
+/**
+ * A longitude in degrees. The edit dialog checks the same range.
+ */
+export const longitudeSchema = v.pipe(
+	v.number(LONGITUDE_MESSAGE),
+	v.minValue(-180, LONGITUDE_MESSAGE),
+	v.maxValue(180, LONGITUDE_MESSAGE),
+);
+const placeNameSchema = v.pipe(
+	v.string("Name is required."),
+	v.minLength(1, "Name is required."),
+);
 
 /**
  * Body of POST /api/travel and PUT /api/travel/:id: the fields the edit

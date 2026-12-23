@@ -63,6 +63,7 @@ export const protectedContentRoutes = (
 		<Route element={protectedLayoutElement}>
 			{GENERIC_CONTENT_PATHS.map((path) => (
 				<Route key={path} path={path}>
+					<Route element={<GenericPage />} index={true} />
 					<Route element={<GenericPage />} path="*" />
 				</Route>
 			))}

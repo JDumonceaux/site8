@@ -1,4 +1,13 @@
 import type { Place } from "@site8/shared";
+import type * as v from "valibot";
+
+/**
+ * Joins the messages of a failed place check, such as
+ * "Latitude must be between -90 and 90.", for the client to show as is.
+ */
+export const describePlaceIssues = (
+	issues: readonly v.BaseIssue<unknown>[],
+): string => issues.map((issue) => issue.message).join(" ");
 
 /**
 Result of a change to one place, found by id.
