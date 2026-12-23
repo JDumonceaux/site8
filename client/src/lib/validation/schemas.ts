@@ -85,11 +85,19 @@ export const optionalUrl = (message = "Please enter a valid URL") =>
 // ============================================================================
 
 /**
+ * Accepts a number, or a string converted with `Number()`
+ */
+const numberInput = v.union([
+	v.number(),
+	v.pipe(v.string(), v.transform(Number)),
+]);
+
+/**
  * Required number field
  */
 export const requiredNumber = (message = "Please enter a valid number") =>
 	v.pipe(
-		v.union([v.number(), v.pipe(v.string(), v.transform(Number))]),
+		numberInput,
 		v.number(message),
 	);
 
@@ -97,7 +105,7 @@ export const requiredNumber = (message = "Please enter a valid number") =>
  * Optional number field
  */
 export const optionalNumber = v.optional(
-	v.pipe(v.union([v.number(), v.pipe(v.string(), v.transform(Number))])),
+	v.pipe(numberInput),
 );
 
 /**
@@ -105,7 +113,7 @@ export const optionalNumber = v.optional(
  */
 export const minNumber = (min: number, message?: string) =>
 	v.pipe(
-		v.union([v.number(), v.pipe(v.string(), v.transform(Number))]),
+		numberInput,
 		v.number(),
 		v.minValue(min, message ?? `Must be at least ${min}`),
 	);
@@ -115,7 +123,7 @@ export const minNumber = (min: number, message?: string) =>
  */
 export const maxNumber = (max: number, message?: string) =>
 	v.pipe(
-		v.union([v.number(), v.pipe(v.string(), v.transform(Number))]),
+		numberInput,
 		v.number(),
 		v.maxValue(max, message ?? `Must be at most ${max}`),
 	);
@@ -125,7 +133,7 @@ export const maxNumber = (max: number, message?: string) =>
  */
 export const rangeNumber = (min: number, max: number, message?: string) =>
 	v.pipe(
-		v.union([v.number(), v.pipe(v.string(), v.transform(Number))]),
+		numberInput,
 		v.number(),
 		v.minValue(min, message ?? `Must be between ${min} and ${max}`),
 		v.maxValue(max, message ?? `Must be between ${min} and ${max}`),
@@ -136,7 +144,7 @@ export const rangeNumber = (min: number, max: number, message?: string) =>
  */
 export const positiveNumber = (message = "Must be a positive number") =>
 	v.pipe(
-		v.union([v.number(), v.pipe(v.string(), v.transform(Number))]),
+		numberInput,
 		v.number(),
 		v.minValue(0, message),
 	);
@@ -149,7 +157,7 @@ export const positiveNumber = (message = "Must be a positive number") =>
  * US phone number pattern
  */
 
-const US_PHONE_REGEX = /^[\s\d()+-]+$/;
+const US_PHONE_REGEX = /^[\s\d()+-]+$/u;
 
 /**
  * Required telephone field with basic validation
@@ -244,10 +252,10 @@ export const optionalArray = <T>(
  * Create a conditional schema based on another field's value
  */
 export const conditionalSchema = <T>(
-	condition: boolean,
+	shouldUseSchema: boolean,
 	schema: v.BaseSchema<T, T, v.BaseIssue<unknown>>,
 	fallbackSchema: v.BaseSchema<T, T, v.BaseIssue<unknown>>,
-) => (condition ? schema : fallbackSchema);
+) => (shouldUseSchema ? schema : fallbackSchema);
 
 /**
  * Combine multiple validation messages

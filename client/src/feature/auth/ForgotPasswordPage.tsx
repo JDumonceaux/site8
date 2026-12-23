@@ -15,9 +15,9 @@ const schema = v.object({
 	emailAddress,
 });
 
-type FormValues = v.InferOutput<typeof schema>;
-
 const ForgotPasswordPage = (): JSX.Element => {
+	type FormValues = v.InferOutput<typeof schema>;
+
 	const title = "Forgot Password";
 
 	const { authResetPassword } = useAuth();

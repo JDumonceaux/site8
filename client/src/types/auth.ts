@@ -7,7 +7,7 @@ import {
 } from "@lib/utils/constants";
 import * as v from "valibot";
 
-export const deleteCode = v.pipe(
+export const deletionCode = v.pipe(
 	v.string(),
 	v.minLength(1, "Required"),
 	v.check(

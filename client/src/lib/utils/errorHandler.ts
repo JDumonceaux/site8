@@ -89,34 +89,50 @@ export const getKnownErrorMessage = (error: unknown): string | undefined => {
 /**
  * Gets a user-friendly error message from an error object
  */
+const FRIENDLY_ERROR_RULES: readonly {
+	readonly matches: (error: Error) => boolean;
+	readonly message: string;
+}[] = [
+	{
+		matches: (error) =>
+			error.name === "NetworkError" || error.message.includes("network"),
+		message:
+			"Network connection issue. Please check your internet connection and try again.",
+	},
+	{
+		matches: (error) =>
+			error.name === "TimeoutError" || error.message.includes("timeout"),
+		message: "Request timed out. Please try again.",
+	},
+	{
+		matches: (error) =>
+			error.message.includes("401") || error.message.includes("unauthorized"),
+		message: "Your session has expired. Please log in again.",
+	},
+	{
+		matches: (error) =>
+			error.message.includes("403") || error.message.includes("forbidden"),
+		message: "You do not have permission to perform this action.",
+	},
+	{
+		matches: (error) =>
+			error.message.includes("404") || error.message.includes("not found"),
+		message: "The requested resource was not found.",
+	},
+	{
+		matches: (error) =>
+			error.message.includes("500") || error.message.includes("server"),
+		message:
+			"A server error occurred. Our team has been notified. Please try again later.",
+	},
+];
+
 export const getUserFriendlyErrorMessage = (error: unknown): string => {
 	if (error instanceof Error) {
 		// Check for specific error types
-		if (error.name === "NetworkError" || error.message.includes("network")) {
-			return "Network connection issue. Please check your internet connection and try again.";
-		}
-
-		if (error.name === "TimeoutError" || error.message.includes("timeout")) {
-			return "Request timed out. Please try again.";
-		}
-
-		if (
-			error.message.includes("401") ||
-			error.message.includes("unauthorized")
-		) {
-			return "Your session has expired. Please log in again.";
-		}
-
-		if (error.message.includes("403") || error.message.includes("forbidden")) {
-			return "You do not have permission to perform this action.";
-		}
-
-		if (error.message.includes("404") || error.message.includes("not found")) {
-			return "The requested resource was not found.";
-		}
-
-		if (error.message.includes("500") || error.message.includes("server")) {
-			return "A server error occurred. Our team has been notified. Please try again later.";
+		const rule = FRIENDLY_ERROR_RULES.find(({ matches }) => matches(error));
+		if (rule) {
+			return rule.message;
 		}
 
 		// Return the error message if it looks user-friendly (no technical jargon)
@@ -155,13 +171,8 @@ export const withErrorHandling = <T, Args extends unknown[]>(
  * @deprecated Use getUserFriendlyErrorMessage instead
  */
 export const httpErrorHandler = (error: unknown): null | string => {
-	// Handle standard errors
-	if (error instanceof Error) {
-		return error.message;
-	}
-
-	// Fallback message for unrecognized errors
-	return "Unknown error ...";
+	// Handle standard errors; fall back to a generic message for anything else
+	return error instanceof Error ? error.message : "Unknown error ...";
 };
 
 /**

@@ -13,9 +13,9 @@ type UseMatchedImagesReturn = {
  * Custom hook to fetch matched images from the server
  * @returns Query state with matched images data
  */
-const useUnmatchedImages = (enabled = true): UseMatchedImagesReturn => {
+const useUnmatchedImages = (isEnabled = true): UseMatchedImagesReturn => {
 	const { data, isError, isPending } = useQuery<ImageFile[]>({
-		enabled,
+		enabled: isEnabled,
 		queryFn: async ({ signal }): Promise<ImageFile[]> => {
 			const response = await apiClient.get<Collection<ImageFile>>(
 				ServiceUrl.ENDPOINT_IMAGES_MATCHED,

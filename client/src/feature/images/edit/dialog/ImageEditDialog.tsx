@@ -54,6 +54,53 @@ const getImageDescription = (image: ImageItem | null): string => {
 	return typeof description === "string" ? description : "";
 };
 
+type IdentifyStatus = "error" | "idle" | "returned" | "sent";
+
+const getIdentifyStatusTone = (
+	status: IdentifyStatus,
+): "error" | "info" | "success" => {
+	if (status === "error") {
+		return "error";
+	}
+
+	return status === "returned" ? "success" : "info";
+};
+
+const getSelectableFolders = (
+	availableFolders: readonly string[],
+	currentFolder: string,
+): readonly string[] =>
+	availableFolders.includes(currentFolder)
+		? availableFolders
+		: [currentFolder, ...availableFolders];
+
+type FieldInputs = {
+	readonly description: null | string;
+	readonly fileName: null | string;
+	readonly targetFolder: null | string;
+	readonly title: null | string;
+};
+
+const resolveFieldValues = (image: ImageItem | null, inputs: FieldInputs) => {
+	const originalFileName = image ? getFileNameFromSource(image.src) : "";
+
+	return {
+		currentFolder: image?.currentFolder ?? "Root",
+		descriptionValue: inputs.description ?? getImageDescription(image),
+		originalFileName,
+		targetFileName: inputs.fileName ?? originalFileName,
+		targetFolder: inputs.targetFolder ?? "",
+		titleValue: inputs.title ?? image?.title ?? "",
+	};
+};
+
+const getFooterMessage = (
+	hasValidationErrors: boolean,
+	saveError: string | undefined,
+): null | string => {
+	return hasValidationErrors ? "Please correct errors" : (saveError ?? null);
+};
+
 const ImageEditDialog = ({
 	availableFolders,
 	image,
@@ -65,9 +112,6 @@ const ImageEditDialog = ({
 	onSave,
 	saveError,
 }: ImageEditDialogProps): JSX.Element => {
-	type IdentifyStatus = "error" | "idle" | "returned" | "sent";
-	const currentFolder = image?.currentFolder ?? "Root";
-
 	const [targetFolderInput, setTargetFolderInput] = useState<null | string>(
 		null,
 	);
@@ -80,23 +124,30 @@ const ImageEditDialog = ({
 	const [identifyStatus, setIdentifyStatus] = useState<IdentifyStatus>("idle");
 	const [identifyStatusMessage, setIdentifyStatusMessage] = useState("");
 	const [isDeleteConfirmed, setIsDeleteConfirmed] = useState(false);
-	const [deleteWarning, setDeleteWarning] = useState("");
+	const [confirmDeleteWarning, setConfirmDeleteWarning] = useState("");
 	const confirmDeleteFieldRef = useRef<HTMLDivElement>(null);
 	const { identifyImage, isPending: isIdentifying } = useIdentifyImage();
 
-	const selectableFolders = availableFolders.includes(currentFolder)
-		? availableFolders
-		: [currentFolder, ...availableFolders];
-	const targetFolderOptions = selectableFolders.map((folder) => ({
+	const {
+		currentFolder,
+		descriptionValue,
+		originalFileName,
+		targetFileName,
+		targetFolder,
+		titleValue,
+	} = resolveFieldValues(image, {
+		description: descriptionInput,
+		fileName: targetFileNameInput,
+		targetFolder: targetFolderInput,
+		title: titleValueInput,
+	});
+	const targetFolderOptions = getSelectableFolders(
+		availableFolders,
+		currentFolder,
+	).map((folder) => ({
 		key: folder,
 		value: folder,
 	}));
-	const targetFolder = targetFolderInput ?? "";
-	const titleValue = titleValueInput ?? image?.title ?? "";
-	const imageDescription = getImageDescription(image);
-	const descriptionValue = descriptionInput ?? imageDescription;
-	const originalFileName = image ? getFileNameFromSource(image.src) : "";
-	const targetFileName = targetFileNameInput ?? originalFileName;
 
 	const resetLocalState = (): void => {
 		setTargetFolderInput(null);
@@ -106,7 +157,7 @@ const ImageEditDialog = ({
 		setIdentifyStatus("idle");
 		setIdentifyStatusMessage("");
 		setIsDeleteConfirmed(false);
-		setDeleteWarning("");
+		setConfirmDeleteWarning("");
 	};
 
 	const isWorking = isSaving || isDeleting;
@@ -119,12 +170,7 @@ const ImageEditDialog = ({
 		title: titleValue,
 	});
 	const canSave = validation.isValid;
-	const identifyStatusTone =
-		identifyStatus === "error"
-			? "error"
-			: identifyStatus === "returned"
-				? "success"
-				: "info";
+	const identifyStatusTone = getIdentifyStatusTone(identifyStatus);
 	const isShowIdentifyStatus = identifyStatus !== "idle";
 
 	return (
@@ -132,8 +178,7 @@ const ImageEditDialog = ({
 			footer={
 				<FooterSection>
 					<FooterMessageArea aria-live="polite">
-						{validation.hasValidationErrors ? "Please correct errors" : null}
-						{!validation.hasValidationErrors && saveError ? saveError : null}
+						{getFooterMessage(validation.hasValidationErrors, saveError)}
 					</FooterMessageArea>
 					{isShowIdentifyStatus ? (
 						<IdentifyStatusSection
@@ -149,7 +194,7 @@ const ImageEditDialog = ({
 								disabled={!canDelete}
 								onClick={() => {
 									if (!isDeleteConfirmed) {
-										setDeleteWarning(
+										setConfirmDeleteWarning(
 											'Please check "Confirm delete?" before deleting.',
 										);
 										requestAnimationFrame(() => {
@@ -182,7 +227,7 @@ const ImageEditDialog = ({
 							</Button>
 						</DeleteButtonGroup>
 						<Button
-							disabled={!image || isWorking || isIdentifying}
+							disabled={isWorking || isIdentifying || !image}
 							onClick={() => {
 								if (!image) {
 									return;
@@ -217,7 +262,7 @@ const ImageEditDialog = ({
 									} catch (error) {
 										const errorMessage =
 											error instanceof Error ? error.message : String(error);
-										const isTimeoutOrAbort = /timeout|abort/i.test(
+										const isTimeoutOrAbort = /timeout|abort/iu.test(
 											errorMessage,
 										);
 
@@ -246,21 +291,18 @@ const ImageEditDialog = ({
 						<Button
 							disabled={!canSave}
 							onClick={() => {
-								if (!validation.isValid) {
+								if (!image || !validation.isValid) {
 									return;
 								}
 
-								if (image) {
-									const saveFileName =
-										targetFileName.trim() || originalFileName;
-									onSave(
-										image,
-										targetFolder,
-										saveFileName,
-										descriptionValue,
-										titleValue,
-									);
-								}
+								const saveFileName = targetFileName.trim() || originalFileName;
+								onSave(
+									image,
+									targetFolder,
+									saveFileName,
+									descriptionValue,
+									titleValue,
+								);
 							}}
 							variant="primary"
 						>
@@ -405,10 +447,12 @@ const ImageEditDialog = ({
 							lineId={DELETE_CONFIRM_LINE}
 							onChange={(_lineId, _fieldName, event) => {
 								setIsDeleteConfirmed(event.target.checked);
-								setDeleteWarning("");
+								setConfirmDeleteWarning("");
 							}}
 						/>
-						{deleteWarning ? <WarningText>{deleteWarning}</WarningText> : null}
+						{confirmDeleteWarning ? (
+							<WarningText>{confirmDeleteWarning}</WarningText>
+						) : null}
 					</FormField>
 				</Form>
 			</ScrollableContent>

@@ -14,9 +14,9 @@ const selectAppSettingsData = (state: RootState) => state.appSettings.data;
 export type UseAppSettingsReturn = {
 	data: AppSettings | null | undefined;
 	reset: () => void;
-	setShowAll: (showAll: boolean) => void;
-	setShowPages: (showPages: boolean) => void;
-	setShowUnmatched: (showUnmatched: boolean) => void;
+	setShowAll: (isShowingAll: boolean) => void;
+	setShowPages: (isShowingPages: boolean) => void;
+	setShowUnmatched: (isShowingUnmatched: boolean) => void;
 	showAll: boolean | undefined;
 	showPages: boolean | undefined;
 	showUnmatched: boolean | undefined;
@@ -30,16 +30,16 @@ const useAppSettings = (): UseAppSettingsReturn => {
 		dispatch(save(updates));
 	};
 
-	const setShowAll = (showAll: boolean) => {
-		saveSettings({ ...initialState, ...data, showAll });
+	const setShowAll = (isShowingAll: boolean) => {
+		saveSettings({ ...initialState, ...data, showAll: isShowingAll });
 	};
 
-	const setShowPages = (showPages: boolean) => {
-		saveSettings({ ...initialState, ...data, showPages });
+	const setShowPages = (isShowingPages: boolean) => {
+		saveSettings({ ...initialState, ...data, showPages: isShowingPages });
 	};
 
-	const setShowUnmatched = (showUnmatched: boolean) => {
-		saveSettings({ ...initialState, ...data, showUnmatched });
+	const setShowUnmatched = (isShowingUnmatched: boolean) => {
+		saveSettings({ ...initialState, ...data, showUnmatched: isShowingUnmatched });
 	};
 
 	const reset = () => {

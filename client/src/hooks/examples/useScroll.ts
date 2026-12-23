@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-const useScroll = ({
+export default function useScroll({
 	isWindow = false,
 	smooth = true,
 	threshold = 450,
-} = {}) => {
+} = {}) {
 	const [isAtBottom, setIsAtBottom] = useState(false);
 	const ref = useRef(isWindow ? globalThis : null);
 
@@ -19,7 +19,7 @@ const useScroll = ({
 	const goBottom = () => {
 		const element =
 			ref.current instanceof Window ? document.documentElement : ref.current;
-		if (ref.current != null && element != null && "scrollHeight" in element) {
+		if (element != null && ref.current != null && "scrollHeight" in element) {
 			ref.current.scrollTo({
 				behavior: smooth ? "smooth" : "auto",
 				top: element.scrollHeight,
@@ -56,6 +56,5 @@ const useScroll = ({
 	}, [isWindow]);
 
 	return { goBottom, goTop, isAtBottom, ref };
-};
+}
 
-export default useScroll;

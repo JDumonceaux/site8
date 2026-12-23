@@ -12,55 +12,14 @@ describe("getSRC", () => {
 		expect(result).toBe("https://example.com/images/image.jpg");
 	});
 
-	test("should return undefined if fileName is empty", () => {
+	test.each([
+		["fileName is empty", "images", ""],
+		["fileName is whitespace", "images", " ".repeat(3)],
+		["folder is empty", "", "image.jpg"],
+		["folder is whitespace", " ".repeat(3), "image.jpg"],
+		["both folder and fileName are empty", "", ""],
+	])("should return undefined if %s", (_case, folder, fileName) => {
 		expect.hasAssertions();
-
-		const folder = "images";
-		const fileName = "";
-
-		const result = getSRC(folder, fileName);
-
-		expect(result).toBeUndefined();
-	});
-
-	test("should return undefined if fileName is whitespace", () => {
-		expect.hasAssertions();
-
-		const folder = "images";
-		const fileName = "   ";
-
-		const result = getSRC(folder, fileName);
-
-		expect(result).toBeUndefined();
-	});
-
-	test("should return undefined if folder is empty", () => {
-		expect.hasAssertions();
-
-		const folder = "";
-		const fileName = "image.jpg";
-
-		const result = getSRC(folder, fileName);
-
-		expect(result).toBeUndefined();
-	});
-
-	test("should return undefined if folder is whitespace", () => {
-		expect.hasAssertions();
-
-		const folder = "   ";
-		const fileName = "image.jpg";
-
-		const result = getSRC(folder, fileName);
-
-		expect(result).toBeUndefined();
-	});
-
-	test("should return undefined if both folder and fileName are empty", () => {
-		expect.hasAssertions();
-
-		const folder = "";
-		const fileName = "";
 
 		const result = getSRC(folder, fileName);
 

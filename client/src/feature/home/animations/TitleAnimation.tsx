@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { keyframes, styled } from "styled-components";
 
 const TitleAnimation = (): JSX.Element => (
-	<TitleElement aria-level={1} role="heading">
+	<TitleElement>
 		React Notes
 	</TitleElement>
 );
@@ -16,7 +16,8 @@ const riseIn = keyframes`
   to { transform: translateY(0); }
 `;
 
-const TitleElement = styled.div`
+const TitleElement = styled.h1`
+	margin: 0;
 	background: linear-gradient(
 		0deg,
 		var(--md-sys-color-primary) 0%,

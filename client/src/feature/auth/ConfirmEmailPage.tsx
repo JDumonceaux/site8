@@ -36,7 +36,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 		setFormValues((prev) => ({ ...prev, [fieldName]: value }));
 	};
 
-	const validateForm = (): boolean => {
+	const isFormValid = (): boolean => {
 		const result = safeParse(schema, formValues);
 		setErrors(result.error ?? null);
 		return result.success;
@@ -49,7 +49,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 	): Promise<ActionResult> => {
 		try {
 			// Validate form
-			if (!validateForm()) {
+			if (!isFormValid()) {
 				return {
 					message: "Validation failed. Please check the form fields.",
 					success: false,
@@ -109,7 +109,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 			<Meta title={title} />
 			<AuthContainer
 				error={
-					actionState.message || typeof error === "string" ? undefined : error
+					typeof error === "string" || actionState.message ? undefined : error
 				}
 				leftImage={<img alt="" src="/images/bowler.jpg" />}
 				title="Confirm email"

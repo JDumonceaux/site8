@@ -26,14 +26,12 @@ const findMenuItemByPath = (
 
 	// Find parent item
 	const parent = items.find(
-		(item) => item.title?.toLowerCase().replaceAll(/\s+/g, "-") === parentName,
+		(item) => item.title?.toLowerCase().replaceAll(/\s+/gu, "-") === parentName,
 	);
 
-	if (!parent?.items) return undefined;
-
 	// Find child item
-	return parent.items.find(
-		(item) => item.title?.toLowerCase().replaceAll(/\s+/g, "-") === pageName,
+	return parent?.items?.find(
+		(item) => item.title?.toLowerCase().replaceAll(/\s+/gu, "-") === pageName,
 	);
 };
 

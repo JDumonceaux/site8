@@ -53,11 +53,11 @@ type UseAsyncOperationReturn<TError = unknown> = {
 export const useAsyncOperation = <
 	TError = unknown,
 >(): UseAsyncOperationReturn<TError> => {
-	type AsyncOperationState<TError = unknown> = {
+	type AsyncOperationState = {
 		error: null | TError;
 		isLoading: boolean;
 	};
-	const [state, setState] = useState<AsyncOperationState<TError>>({
+	const [state, setState] = useState<AsyncOperationState>({
 		error: null,
 		isLoading: false,
 	});

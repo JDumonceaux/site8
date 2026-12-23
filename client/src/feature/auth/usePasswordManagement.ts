@@ -32,6 +32,9 @@ export const usePasswordManagement = (authState: AuthState) => {
 				void navigate("/");
 				break;
 			}
+			default: {
+				break;
+			}
 		}
 	};
 

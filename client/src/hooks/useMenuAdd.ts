@@ -19,7 +19,6 @@ const pageSchema = v.object({
 });
 
 type FormType = v.InferOutput<typeof pageSchema>;
-type FormKeys = keyof FormType;
 
 // Default form values
 const initialFormValues: FormType = {
@@ -31,6 +30,8 @@ const initialFormValues: FormType = {
 };
 
 const useMenuAdd = () => {
+	type FormKeys = keyof FormType;
+
 	const { error, isLoading, putData } = useApiRequest<MenuAdd>();
 
 	const [formValues, setFormValues] = useState(initialFormValues);
@@ -48,7 +49,7 @@ const useMenuAdd = () => {
 	const hasError = (fieldName: FormKeys): boolean =>
 		getFieldErrors(fieldName) != null;
 
-	const validateForm = (): boolean => {
+	const isFormValid = (): boolean => {
 		const result = safeParse(pageSchema, formValues);
 		setErrors(result.error ?? null);
 		return result.success;
@@ -59,7 +60,9 @@ const useMenuAdd = () => {
 		name: formValues.name,
 		parentItems: [
 			{
+				// eslint-disable-next-line unicorn/prefer-number-coercion -- parseInt keeps lenient form parsing ("" -> NaN, "12abc" -> 12); Number() would change results
 				id: Number.parseInt(formValues.parent, 10),
+				// eslint-disable-next-line unicorn/prefer-number-coercion -- parseInt keeps lenient form parsing ("" -> NaN, "12abc" -> 12); Number() would change results
 				seq: Number.parseInt(formValues.seq, 10),
 				sortby: formValues.sortby,
 			},
@@ -68,7 +71,7 @@ const useMenuAdd = () => {
 		type: formValues.type,
 	});
 
-	const submitForm = async (): Promise<boolean> => {
+	const isSubmitSuccessful = async (): Promise<boolean> => {
 		const data = getUpdates();
 		const result = await putData(ServiceUrl.ENDPOINT_MENUS, data);
 		setIsSaved(result != null);
@@ -156,8 +159,8 @@ const useMenuAdd = () => {
 		pageSchema,
 		setFieldValue,
 		setFormValues,
-		submitForm,
-		validateForm,
+		submitForm: isSubmitSuccessful,
+		validateForm: isFormValid,
 	};
 };
 

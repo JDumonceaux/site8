@@ -25,7 +25,7 @@ const formatFolderLabel = (folderPath: string): string => {
 	return folderPath
 		.split("/")
 		.filter(Boolean)
-		.map((part) => capitalizePart(part.replaceAll(/[-_]/g, " ")))
+		.map((part) => capitalizePart(part.replaceAll(/[-_]/gu, " ")))
 		.join(" / ");
 };
 
@@ -41,15 +41,9 @@ const Items = memo(
 			return null;
 		}
 
-		const groupedItems = items.reduce((groups, item) => {
-			const folder = item.currentFolder
-				? formatFolderLabel(item.currentFolder)
-				: "Root";
-			const current = groups.get(folder) ?? [];
-			current.push(item);
-			groups.set(folder, current);
-			return groups;
-		}, new Map<string, ImageItem[]>());
+		const groupedItems = Map.groupBy(items, (item) =>
+			item.currentFolder ? formatFolderLabel(item.currentFolder) : "Root",
+		);
 
 		return (
 			<Container>
@@ -63,8 +57,9 @@ const Items = memo(
 									draggable={true}
 									key={item.seq}
 									onDragStart={(event: DragEvent<HTMLElement>) => {
-										event.dataTransfer.effectAllowed = "move";
-										event.dataTransfer.setData("text/plain", String(item.seq));
+										const { dataTransfer } = event;
+dataTransfer.effectAllowed = "move";
+										dataTransfer.setData("text/plain", String(item.seq));
 										onCardDragStart(item.seq);
 									}}
 								>

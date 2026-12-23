@@ -1,8 +1,6 @@
 import useAppInitializer from "./useAppInitializer";
 
-const AppInitializer = () => {
+export default function AppInitializer() {
 	useAppInitializer();
 	return null;
-};
-
-export default AppInitializer;
+}

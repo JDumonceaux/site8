@@ -12,31 +12,21 @@ describe("getUserFriendlyErrorMessage", () => {
 		);
 	});
 
-	test("returns timeout message for timeout errors", () => {
+	test.each([
+		["timeout", "timeout", "Request timed out. Please try again."],
+		["not-found", "404", "The requested resource was not found."],
+		[
+			"session-expired",
+			"401 unauthorized",
+			"Your session has expired. Please log in again.",
+		],
+	])("returns %s message for matching errors", (_kind, message, expected) => {
 		expect.hasAssertions();
 
-		const error = new Error("timeout");
+		const error = new Error(message);
 		const errorMessage = getUserFriendlyErrorMessage(error);
 
-		expect(errorMessage).toBe("Request timed out. Please try again.");
-	});
-
-	test("returns not-found message for 404-like errors", () => {
-		expect.hasAssertions();
-
-		const error = new Error("404");
-		const errorMessage = getUserFriendlyErrorMessage(error);
-
-		expect(errorMessage).toBe("The requested resource was not found.");
-	});
-
-	test("returns session-expired message for 401-like errors", () => {
-		expect.hasAssertions();
-
-		const error = new Error("401 unauthorized");
-		const errorMessage = getUserFriendlyErrorMessage(error);
-
-		expect(errorMessage).toBe("Your session has expired. Please log in again.");
+		expect(errorMessage).toBe(expected);
 	});
 
 	test("returns generic fallback for unknown non-Error shapes", () => {

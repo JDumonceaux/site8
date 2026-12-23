@@ -14,16 +14,14 @@ export const formatValidationErrors = (
 	const flattened = flatten(
 		issues as [BaseIssue<unknown>, ...BaseIssue<unknown>[]],
 	);
-	return Object.entries(flattened.nested ?? {}).reduce<Record<string, string>>(
-		(accumulator, [key, value]) => {
-			if (value && value.length > 0) {
-				const [firstError] = value;
-				accumulator[key] = firstError;
-			}
-			return accumulator;
-		},
-		{},
-	);
+	const result: Record<string, string> = {};
+	const entries = Object.entries(flattened.nested ?? {});
+	for (const [key, value] of entries) {
+		if (!value || value.length === 0) continue;
+		const [firstError] = value;
+		result[key] = firstError;
+	}
+	return result;
 };
 
 export const createFormAction = <TInput, TOutput>(

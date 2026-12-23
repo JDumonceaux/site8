@@ -15,28 +15,28 @@ const BASE_VALID_ARGS = {
 } as const;
 
 describe("validateEditForm — title validation", () => {
-	test("save is disabled when title is blank", () => {
+	test.each([
+		{
+			isExpectedValid: false,
+			name: "save is disabled when title is blank",
+			title: "",
+		},
+		{
+			isExpectedValid: false,
+			name: "save is disabled when title is whitespace only",
+			title: " ".repeat(3),
+		},
+		{
+			isExpectedValid: true,
+			name: "save is enabled when title is present",
+			title: "My Photo",
+		},
+	])("$name", ({ isExpectedValid, title }) => {
 		expect.assertions(1);
 
-		const result = validateEditForm({ ...BASE_VALID_ARGS, title: "" });
+		const result = validateEditForm({ ...BASE_VALID_ARGS, title });
 
-		expect(result.isValid).toBe(false);
-	});
-
-	test("save is disabled when title is whitespace only", () => {
-		expect.assertions(1);
-
-		const result = validateEditForm({ ...BASE_VALID_ARGS, title: "   " });
-
-		expect(result.isValid).toBe(false);
-	});
-
-	test("save is enabled when title is present", () => {
-		expect.assertions(1);
-
-		const result = validateEditForm({ ...BASE_VALID_ARGS, title: "My Photo" });
-
-		expect(result.isValid).toBe(true);
+		expect(result.isValid).toBe(isExpectedValid);
 	});
 
 	test("hasValidationErrors is true when title is blank", () => {
@@ -164,22 +164,20 @@ describe("getFolderLabelFromSource", () => {
 		);
 	});
 
-	test("returns Root for a top-level image (no subfolder)", () => {
+	test.each([
+		{
+			name: "returns Root for a top-level image (no subfolder)",
+			source: "/images/photo.jpg",
+		},
+		{
+			name: "returns Root when source does not start with image base",
+			source: "/other/path/photo.jpg",
+		},
+		{ name: "returns Root for empty source", source: "" },
+	])("$name", ({ source }) => {
 		expect.assertions(1);
 
-		expect(getFolderLabelFromSource("/images/photo.jpg")).toBe("Root");
-	});
-
-	test("returns Root when source does not start with image base", () => {
-		expect.assertions(1);
-
-		expect(getFolderLabelFromSource("/other/path/photo.jpg")).toBe("Root");
-	});
-
-	test("returns Root for empty source", () => {
-		expect.assertions(1);
-
-		expect(getFolderLabelFromSource("")).toBe("Root");
+		expect(getFolderLabelFromSource(source)).toBe("Root");
 	});
 
 	test("returns single folder for one level deep", () => {

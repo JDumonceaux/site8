@@ -20,9 +20,9 @@ const schema = v.object({
 	password,
 });
 
-type FormValues = v.InferOutput<typeof schema>;
-
 const SignupPage = (): JSX.Element => {
+	type FormValues = v.InferOutput<typeof schema>;
+
 	const title = "Sign-Up";
 
 	const { authSignInWithRedirect, authSignUp } = useAuth();

@@ -27,8 +27,8 @@ const ImageSelector = ({ onSelectImage }: ImageSelectorProps): JSX.Element => {
 	}, []);
 
 	const handleShowUnmatched = useCallback(
-		(checked: boolean): void => {
-			setShowUnmatched(checked);
+		(isChecked: boolean): void => {
+			setShowUnmatched(isChecked);
 		},
 		[setShowUnmatched],
 	);
@@ -59,15 +59,14 @@ const ImageSelector = ({ onSelectImage }: ImageSelectorProps): JSX.Element => {
 		[data, onSelectImage],
 	);
 
-	const filteredData = useMemo(
-		() =>
-			data
-				? selectedItem
-					? data.filter((x: ImageFile) => x.id === selectedItem.id)
-					: data
-				: [],
-		[data, selectedItem],
-	);
+	const filteredData = useMemo(() => {
+		if (!data) {
+			return [];
+		}
+		return selectedItem
+			? data.filter((x: ImageFile) => x.id === selectedItem.id)
+			: data;
+	}, [data, selectedItem]);
 
 	const itemCount = useDeferredValue(filteredData.length);
 

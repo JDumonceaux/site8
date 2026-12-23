@@ -51,7 +51,7 @@ export const useValibotValidation = <
 	/**
 	 * Validate entire form data against schema
 	 */
-	const validate = useCallback(
+	const isDataValid = useCallback(
 		(data: OutputType): boolean => {
 			const result = safeParse(schema, data);
 
@@ -64,12 +64,13 @@ export const useValibotValidation = <
 			const fieldErrors: ValidationErrors<OutputType> = {};
 			for (const issue of result.issues) {
 				const path = issue.path?.[0];
-				if (path && typeof path.key === "string") {
-					const fieldName = path.key as keyof OutputType;
-					// Take first error message for each field
-					if (!fieldErrors[fieldName]) {
-						fieldErrors[fieldName] = issue.message;
-					}
+				if (!path || typeof path.key !== "string") {
+					continue;
+				}
+				const fieldName = path.key as keyof OutputType;
+				// Take first error message for each field
+				if (!Object.hasOwn(fieldErrors, fieldName)) {
+					fieldErrors[fieldName] = issue.message;
 				}
 			}
 
@@ -82,7 +83,7 @@ export const useValibotValidation = <
 	/**
 	 * Validate a single field
 	 */
-	const validateField = useCallback(
+	const isFieldValid = useCallback(
 		<K extends keyof OutputType>(
 			field: K,
 			value: OutputType[K],
@@ -147,8 +148,8 @@ export const useValibotValidation = <
 		errors,
 		hasErrors,
 		setError,
-		validate,
-		validateField,
+		validate: isDataValid,
+		validateField: isFieldValid,
 	};
 };
 

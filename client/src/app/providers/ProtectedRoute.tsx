@@ -9,11 +9,11 @@ import { Navigate, Outlet } from "react-router-dom";
 const ProtectedRoute = (): JSX.Element => {
 	const { authorized } = useAuth();
 
-	if (env.USE_AUTH && !authorized) {
-		return <Navigate replace={true} to="/signin" />;
-	}
-
-	return <Outlet />;
+	return !authorized && env.USE_AUTH ? (
+		<Navigate replace={true} to="/signin" />
+	) : (
+		<Outlet />
+	);
 };
 
 ProtectedRoute.displayName = "ProtectedRoute";

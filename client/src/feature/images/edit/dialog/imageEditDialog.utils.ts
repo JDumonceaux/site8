@@ -13,7 +13,7 @@ const EXTENSION_WARNING_MESSAGES = {
 } as const;
 
 const getFileExtension = (fileName: string): string => {
-	const match = /\.[^./\\]+$/.exec(fileName);
+	const match = /\.[^./\\]+$/u.exec(fileName);
 	return match?.[0] ?? "";
 };
 
@@ -36,7 +36,7 @@ export const toSuggestedFileName = (
 	title: string,
 	currentFileName: string,
 ): string => {
-	const baseName = title.trim().toLowerCase().replaceAll(/\s+/g, "_");
+	const baseName = title.trim().toLowerCase().replaceAll(/\s+/gu, "_");
 	const extension = getFileExtension(currentFileName);
 	return `${baseName}${extension}`;
 };

@@ -272,10 +272,7 @@ const InputBase = ({
 						}
 
 						event.preventDefault();
-						{
-							const option = filteredOptions[activeOptionIndex];
-							if (option) handleOptionSelect(option);
-						}
+						handleOptionSelect(filteredOptions[activeOptionIndex]);
 
 						break;
 					}

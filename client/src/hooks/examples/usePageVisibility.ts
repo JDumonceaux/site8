@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 
-const usePageVisibility = () => {
+export default function usePageVisibility() {
 	const [isPageVisible, setIsPageVisible] = useState(!document.hidden);
 
 	useLayoutEffect(() => {
@@ -14,6 +14,5 @@ const usePageVisibility = () => {
 	}, []);
 
 	return { isPageVisible };
-};
+}
 
-export default usePageVisibility;

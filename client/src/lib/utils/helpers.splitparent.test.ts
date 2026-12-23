@@ -16,47 +16,16 @@ describe("splitParent", () => {
 		expect(result).toEqual(expected);
 	});
 
-	test("should return undefined for an empty input string", () => {
+	test.each([
+		["an empty input string", ""],
+		["an input string with odd number of values", "1,2,3"],
+		["an input string with non-numeric values", "1,2,3,4,5,a,6"],
+		["undefined input", undefined],
+	])("should return undefined for %s", (_case, input) => {
 		expect.hasAssertions();
-
-		const input = "";
-		const expected = undefined;
 
 		const result = splitParent(input);
 
-		expect(result).toEqual(expected);
-	});
-
-	test("should return undefined for an input string with odd number of values", () => {
-		expect.hasAssertions();
-
-		const input = "1,2,3";
-		const expected = undefined;
-
-		const result = splitParent(input);
-
-		expect(result).toEqual(expected);
-	});
-
-	test("should return undefined for an input string with non-numeric values", () => {
-		expect.hasAssertions();
-
-		const input = "1,2,3,4,5,a,6";
-		const expected = undefined;
-
-		const result = splitParent(input);
-
-		expect(result).toEqual(expected);
-	});
-
-	test("should return undefined for undefined input", () => {
-		expect.hasAssertions();
-
-		const input = undefined;
-		const expected = undefined;
-
-		const result = splitParent(input);
-
-		expect(result).toEqual(expected);
+		expect(result).toBeUndefined();
 	});
 });
