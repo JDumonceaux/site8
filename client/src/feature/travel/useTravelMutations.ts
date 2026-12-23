@@ -19,6 +19,8 @@ type UseTravelMutationsOptions = {
 type UseTravelMutationsReturn = {
 	copyPlace: (itemId: number) => void;
 	deletePlace: (itemId: number) => void;
+	// True while a save, copy or delete is in progress.
+	isSaving: boolean;
 	savePlace: (item: Place) => void;
 };
 
@@ -41,7 +43,7 @@ const useTravelMutations = ({
 		void queryClient.invalidateQueries({ queryKey: ["travel-menu"] });
 	};
 
-	const { mutate: savePlace } = useMutation({
+	const { isPending: isSavePending, mutate: savePlace } = useMutation({
 		mutationFn: async (item: Place) => {
 			const { method, url } = getPlaceSaveRequest(item);
 			const body = toPlaceRequestBody(item);
@@ -58,7 +60,7 @@ const useTravelMutations = ({
 		},
 	});
 
-	const { mutate: copyPlace } = useMutation({
+	const { isPending: isCopyPending, mutate: copyPlace } = useMutation({
 		mutationFn: async (itemId: number) => {
 			return apiClient.post(`${getPlaceUrl(itemId)}/copy`, {});
 		},
@@ -71,7 +73,7 @@ const useTravelMutations = ({
 		},
 	});
 
-	const { mutate: deletePlace } = useMutation({
+	const { isPending: isDeletePending, mutate: deletePlace } = useMutation({
 		mutationFn: async (itemId: number) => {
 			return apiClient.delete(getPlaceUrl(itemId));
 		},
@@ -87,6 +89,7 @@ const useTravelMutations = ({
 	return {
 		copyPlace,
 		deletePlace,
+		isSaving: isSavePending || isCopyPending || isDeletePending,
 		savePlace,
 	};
 };

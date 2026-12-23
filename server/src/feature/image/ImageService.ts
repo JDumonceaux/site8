@@ -3,7 +3,7 @@ import { access, mkdir, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
-import { CURRENT_YEAR } from "../../utils/constants.js";
+import { getCurrentYear } from "../../utils/constants.js";
 import { getFileService } from "../../utils/ServiceFactory.js";
 import type { ImagesIndexFile, ImagesIndexItem } from "../images/Image.js";
 import {
@@ -383,7 +383,8 @@ export class ImageService {
 		if (!targetFolderName) {
 			throw new Error("Target folder not found");
 		}
-		return normalizeFolder(path.join(String(CURRENT_YEAR), targetFolderName));
+		const year = String(getCurrentYear());
+		return normalizeFolder(path.join(year, targetFolderName));
 	}
 
 	// -------------------------------------------------------------------------
@@ -422,7 +423,7 @@ export class ImageService {
 	): Promise<string | undefined> {
 		const yearDir = path.join(
 			FilePath.getImageDirAbsolute(),
-			String(CURRENT_YEAR),
+			String(getCurrentYear()),
 		);
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- path is constructed from a known base directory constant
 		const dirEntries = await readdir(yearDir, { withFileTypes: true });

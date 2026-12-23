@@ -41,31 +41,23 @@ export const useCodeItemsManager = (
 	}, []);
 
 	const handleMoveCodeUp = useCallback((index: number) => {
-		setCodeItems((current) => {
-			if (index === 0) return current;
-			const newCodeItems = [...current];
-			const itemAtIndex = newCodeItems[index];
-			const itemBefore = newCodeItems[index - 1];
-			if (index >= 1 && index < newCodeItems.length) {
-				newCodeItems[index - 1] = itemAtIndex;
-				newCodeItems[index] = itemBefore;
-			}
-			return newCodeItems;
-		});
+		setCodeItems((current) =>
+			index < 1 || index >= current.length
+				? current
+				: current
+						.with(index - 1, current[index])
+						.with(index, current[index - 1]),
+		);
 	}, []);
 
 	const handleMoveCodeDown = useCallback((index: number) => {
-		setCodeItems((current) => {
-			if (index === current.length - 1) return current;
-			const newCodeItems = [...current];
-			const itemAtIndex = newCodeItems[index];
-			const itemAfter = newCodeItems[index + 1];
-			if (index >= 0 && index < newCodeItems.length - 1) {
-				newCodeItems[index] = itemAfter;
-				newCodeItems[index + 1] = itemAtIndex;
-			}
-			return newCodeItems;
-		});
+		setCodeItems((current) =>
+			index < 0 || index >= current.length - 1
+				? current
+				: current
+						.with(index, current[index + 1])
+						.with(index + 1, current[index]),
+		);
 	}, []);
 
 	const handleUpdateCode = useCallback(

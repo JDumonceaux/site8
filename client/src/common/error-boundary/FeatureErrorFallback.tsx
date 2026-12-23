@@ -1,3 +1,4 @@
+import Button from "@common/button/Button";
 import type { JSX } from "react";
 import type { FallbackProps } from "react-error-boundary";
 
@@ -23,7 +24,7 @@ const FeatureErrorFallback = ({
 		<Container aria-live="assertive" role="alert">
 			<Title>Something went wrong</Title>
 			<Message>{getErrorDetail(error)}</Message>
-			<RetryButton onClick={resetErrorBoundary} type="button">
+			<RetryButton onClick={resetErrorBoundary} type="button" variant="filled">
 				Try again
 			</RetryButton>
 		</Container>
@@ -37,9 +38,9 @@ const Container = styled.div`
   margin: 2rem auto;
   padding: 1rem;
   max-width: 36rem;
-  background: light-dark(#fee, #4a1a1a);
-  color: light-dark(#900, #ff6b6b);
-  border-radius: var(--border-radius-md);
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+  border-radius: var(--md-sys-shape-corner-extra-small);
 `;
 
 const Title = styled.p`
@@ -55,22 +56,6 @@ const Message = styled.p`
   word-break: break-word;
 `;
 
-const RetryButton = styled.button`
+const RetryButton = styled(Button)`
   margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  font-size: 1rem;
-  cursor: pointer;
-  background: var(--status-info);
-  color: var(--text-inverted-color);
-  border: none;
-  border-radius: 4px;
-  transition: background-color 0.2s ease;
-
-  &:hover {
-    background: light-dark(#0056b3, #1976d2);
-  }
-
-  &:active {
-    background: light-dark(#004085, #1565c0);
-  }
 `;

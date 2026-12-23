@@ -100,22 +100,13 @@ export type Tests = {
 /**
  * TestGroup with item count for sections list
  */
-export type TestsSectionGroup = {
-	readonly comments?: string;
-	readonly id: number;
+export type TestsSectionGroup = Readonly<Omit<TestGroup, "items">> & {
 	readonly itemCount: number;
-	readonly name: string;
-	readonly sectionId?: number;
-	readonly sectionName?: string;
-	readonly tags?: string[];
 };
 
 /**
  * TestSection with groups including item counts
  */
-export type TestsSection = {
-	readonly description?: string;
+export type TestsSection = Readonly<Omit<TestSection, "groups">> & {
 	readonly groups: TestsSectionGroup[];
-	readonly id: number;
-	readonly name: string;
 };

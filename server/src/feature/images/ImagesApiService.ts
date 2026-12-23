@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Collection, Image, ImageFile, ImageFiles } from "@site8/shared";
 import FilePath from "../../lib/filesystem/FilePath.js";
 import type { FileService } from "../../lib/filesystem/FileService.js";
-import { CURRENT_YEAR } from "../../utils/constants.js";
+import { getCurrentYear } from "../../utils/constants.js";
 import type { ImageFileLocation, ImagesIndexFile } from "./Image.js";
 import type { ImagesFileService } from "./ImagesFileService.js";
 import type { ImagesService } from "./ImagesService.js";
@@ -130,7 +130,7 @@ export class ImagesApiService {
 	public async getFolderNames(): Promise<Collection<string>> {
 		const yearDir = path.join(
 			FilePath.getImageDirAbsolute(),
-			String(CURRENT_YEAR),
+			String(getCurrentYear()),
 		);
 
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path built from validated constant
@@ -145,7 +145,7 @@ export class ImagesApiService {
 		return {
 			items,
 			metadata: {
-				title: `Image Folders ${String(CURRENT_YEAR)}`,
+				title: `Image Folders ${String(getCurrentYear())}`,
 				totalItems: items.length,
 			},
 		};
@@ -185,10 +185,8 @@ export class ImagesApiService {
 		imageSrcs: readonly string[],
 		targetFolderLabel: string,
 	): Promise<MoveImagesResult> {
-		const yearDir = path.join(
-			FilePath.getImageDirAbsolute(),
-			String(CURRENT_YEAR),
-		);
+		const year = String(getCurrentYear());
+		const yearDir = path.join(FilePath.getImageDirAbsolute(), year);
 		const targetFolderName =
 			await this.resolveFolderNameByLabel(targetFolderLabel);
 
@@ -199,9 +197,7 @@ export class ImagesApiService {
 		}
 
 		const destinationFolderAbsolute = path.join(yearDir, targetFolderName);
-		const targetFolder = normalizeFolder(
-			path.join(String(CURRENT_YEAR), targetFolderName),
-		);
+		const targetFolder = normalizeFolder(path.join(year, targetFolderName));
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path built from validated constant
 		await mkdir(destinationFolderAbsolute, { recursive: true });
 
@@ -371,7 +367,7 @@ export class ImagesApiService {
 	): Promise<string | undefined> {
 		const yearDir = path.join(
 			FilePath.getImageDirAbsolute(),
-			String(CURRENT_YEAR),
+			String(getCurrentYear()),
 		);
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path built from validated constant
 		const dirEntries = await readdir(yearDir, { withFileTypes: true });

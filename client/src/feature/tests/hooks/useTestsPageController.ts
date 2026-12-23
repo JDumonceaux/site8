@@ -21,6 +21,7 @@ type UseTestsPageControllerResult = {
 	readonly filteredSections: readonly TestSection[];
 	readonly isDialogOpen: boolean;
 	readonly isGrouped: boolean;
+	readonly isSaving: boolean;
 	readonly isSectionsLoading: boolean;
 	readonly isSettingsOpen: boolean;
 	readonly itemGroupIdMap: ReadonlyMap<number, number>;
@@ -133,35 +134,36 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 		setEditingGroupId(null);
 	}, []);
 
-	const { createTest, deleteTest, moveTest, updateTest } = useTestMutations({
-		onCreateError: (error: Error) => {
-			setMessage(`Failed to add item: ${error.message}`);
-		},
-		onCreateSuccess: () => {
-			setMessage("Item added successfully");
-			closeDialog();
-		},
-		onDeleteError: (error: Error) => {
-			setMessage(`Failed to delete item: ${error.message}`);
-		},
-		onDeleteSuccess: () => {
-			setMessage("Item deleted successfully");
-			closeDialog();
-		},
-		onMoveError: (error: Error) => {
-			setErrorMessage(`Failed to move item: ${error.message}`);
-		},
-		onMoveSuccess: () => {
-			setMessage("Item moved successfully");
-		},
-		onUpdateError: (error: Error) => {
-			setMessage(`Failed to update item: ${error.message}`);
-		},
-		onUpdateSuccess: () => {
-			setMessage("Item updated successfully");
-			closeDialog();
-		},
-	});
+	const { createTest, deleteTest, isSaving, moveTest, updateTest } =
+		useTestMutations({
+			onCreateError: (error: Error) => {
+				setMessage(`Failed to add item: ${error.message}`);
+			},
+			onCreateSuccess: () => {
+				setMessage("Item added successfully");
+				closeDialog();
+			},
+			onDeleteError: (error: Error) => {
+				setMessage(`Failed to delete item: ${error.message}`);
+			},
+			onDeleteSuccess: () => {
+				setMessage("Item deleted successfully");
+				closeDialog();
+			},
+			onMoveError: (error: Error) => {
+				setErrorMessage(`Failed to move item: ${error.message}`);
+			},
+			onMoveSuccess: () => {
+				setMessage("Item moved successfully");
+			},
+			onUpdateError: (error: Error) => {
+				setMessage(`Failed to update item: ${error.message}`);
+			},
+			onUpdateSuccess: () => {
+				setMessage("Item updated successfully");
+				closeDialog();
+			},
+		});
 
 	const editItem = useCallback((item: Test, groupId: number) => {
 		setEditingItem(item);
@@ -215,6 +217,7 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 		filteredSections,
 		isDialogOpen,
 		isGrouped,
+		isSaving,
 		isSectionsLoading,
 		isSettingsOpen,
 		itemGroupIdMap,

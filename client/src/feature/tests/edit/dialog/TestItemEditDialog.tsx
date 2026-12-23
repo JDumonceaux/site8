@@ -32,6 +32,7 @@ const testItemSchema = v.object({
 type TestItemEditDialogProps = {
 	readonly groupId: null | number;
 	readonly isOpen: boolean;
+	readonly isSaving?: boolean;
 	readonly item: null | Test;
 	readonly onClose: () => void;
 	readonly onDelete?: (itemId: number) => void;
@@ -41,6 +42,7 @@ type TestItemEditDialogProps = {
 const TestItemEditDialog = ({
 	groupId,
 	isOpen,
+	isSaving = false,
 	item,
 	onClose,
 	onDelete,
@@ -107,12 +109,20 @@ const TestItemEditDialog = ({
 				<FooterButtons>
 					<LeftButtons>
 						{item && onDelete ? (
-							<Button onClick={handleDelete} variant="secondary">
+							<Button
+								disabled={isSaving}
+								onClick={handleDelete}
+								variant="secondary"
+							>
 								Delete
 							</Button>
 						) : null}
 						{item ? (
-							<Button onClick={handleCopy} variant="secondary">
+							<Button
+								disabled={isSaving}
+								onClick={handleCopy}
+								variant="secondary"
+							>
 								Copy
 							</Button>
 						) : null}
@@ -122,7 +132,7 @@ const TestItemEditDialog = ({
 							Cancel
 						</Button>
 						<Button
-							disabled={!isFormValid}
+							disabled={!isFormValid || isSaving}
 							onClick={handleSave}
 							variant="primary"
 						>

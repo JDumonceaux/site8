@@ -134,8 +134,10 @@ const Grid = styled.div`
 const ImageButton = styled.button<{ $selected: boolean }>`
   padding: 0;
   border: ${({ $selected }) =>
-		$selected ? "2px solid var(--focus-ring-color)" : "1px solid #ddd"};
-  border-radius: var(--border-radius-md);
+		$selected
+			? "2px solid var(--md-sys-color-primary)"
+			: "1px solid var(--md-sys-color-outline-variant)"};
+  border-radius: var(--md-sys-shape-corner-extra-small);
   overflow: hidden;
   background: transparent;
   cursor: pointer;
@@ -147,7 +149,7 @@ const ImageButton = styled.button<{ $selected: boolean }>`
   }
 
   &:focus-visible {
-    outline: var(--focus-outline-width) solid var(--focus-ring-color);
+    outline: 3px solid var(--md-sys-color-secondary);
     outline-offset: 2px;
   }
 `;

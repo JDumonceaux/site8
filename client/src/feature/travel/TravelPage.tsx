@@ -43,7 +43,7 @@ const TravelPage = (): JSX.Element => {
 		setEditingItem(null);
 	}, []);
 
-	const { copyPlace, deletePlace, savePlace } = useTravelMutations({
+	const { copyPlace, deletePlace, isSaving, savePlace } = useTravelMutations({
 		onCopyError: (copyError: Error) => {
 			setErrorMessage(`Failed to copy place: ${copyError.message}`);
 		},
@@ -149,6 +149,7 @@ const TravelPage = (): JSX.Element => {
 			</Layout.Main>
 			<TravelItemEditDialog
 				isOpen={isDialogOpen}
+				isSaving={isSaving}
 				item={editingItem}
 				key={editingItem?.id ?? "new"}
 				onClose={handleCloseDialog}

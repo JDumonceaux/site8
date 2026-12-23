@@ -48,6 +48,7 @@ const placeItemSchema = v.object({
 
 type TravelItemEditDialogProps = {
 	readonly isOpen: boolean;
+	readonly isSaving?: boolean;
 	readonly item: null | Place;
 	readonly onClose: () => void;
 	readonly onCopy?: (itemId: number) => void;
@@ -57,6 +58,7 @@ type TravelItemEditDialogProps = {
 
 const TravelItemEditDialog = ({
 	isOpen,
+	isSaving = false,
 	item,
 	onClose,
 	onCopy,
@@ -114,12 +116,20 @@ const TravelItemEditDialog = ({
 				<FooterButtons>
 					<LeftButtons>
 						{item && onDelete ? (
-							<Button onClick={handleDelete} variant="secondary">
+							<Button
+								disabled={isSaving}
+								onClick={handleDelete}
+								variant="secondary"
+							>
 								Delete
 							</Button>
 						) : null}
 						{item && onCopy ? (
-							<Button onClick={handleCopy} variant="secondary">
+							<Button
+								disabled={isSaving}
+								onClick={handleCopy}
+								variant="secondary"
+							>
 								Copy
 							</Button>
 						) : null}
@@ -129,7 +139,7 @@ const TravelItemEditDialog = ({
 							Cancel
 						</Button>
 						<Button
-							disabled={!isFormValid}
+							disabled={!isFormValid || isSaving}
 							onClick={handleSave}
 							variant="primary"
 						>

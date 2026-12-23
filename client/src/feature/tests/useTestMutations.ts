@@ -18,6 +18,8 @@ type UseTestMutationsOptions = {
 type UseTestMutationsReturn = {
 	createTest: (params: { groupId: number; item: Test }) => void;
 	deleteTest: (itemId: number) => void;
+	// True while a create, update or delete is in progress.
+	isSaving: boolean;
 	moveTest: (params: {
 		currentGroupId: number;
 		itemId: number;
@@ -42,7 +44,7 @@ const useTestMutations = ({
 }: UseTestMutationsOptions = {}): UseTestMutationsReturn => {
 	const queryClient = useQueryClient();
 
-	const { mutate: createTest } = useMutation({
+	const { isPending: isCreatePending, mutate: createTest } = useMutation({
 		mutationFn: async ({ groupId, item }: { groupId: number; item: Test }) => {
 			return apiClient.post(ServiceUrl.ENDPOINT_TESTS, {
 				groupId,
@@ -67,7 +69,7 @@ const useTestMutations = ({
 		},
 	});
 
-	const { mutate: updateTest } = useMutation({
+	const { isPending: isUpdatePending, mutate: updateTest } = useMutation({
 		mutationFn: async ({ groupId, item }: { groupId: number; item: Test }) => {
 			return apiClient.put(
 				ENDPOINT_TEST(item.id),
@@ -87,7 +89,7 @@ const useTestMutations = ({
 		},
 	});
 
-	const { mutate: deleteTest } = useMutation({
+	const { isPending: isDeletePending, mutate: deleteTest } = useMutation({
 		mutationFn: async (itemId: number) => {
 			return apiClient.delete(ENDPOINT_TEST(itemId));
 		},
@@ -139,6 +141,7 @@ const useTestMutations = ({
 	return {
 		createTest,
 		deleteTest,
+		isSaving: isCreatePending || isUpdatePending || isDeletePending,
 		moveTest,
 		updateTest,
 	};

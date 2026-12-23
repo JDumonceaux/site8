@@ -28,6 +28,7 @@ const TestsPage = (): JSX.Element => {
 		filteredSections,
 		isDialogOpen,
 		isGrouped,
+		isSaving,
 		isSectionsLoading,
 		isSettingsOpen,
 		itemGroupIdMap,
@@ -107,6 +108,7 @@ const TestsPage = (): JSX.Element => {
 			<TestItemEditDialog
 				groupId={editingGroupId}
 				isOpen={isDialogOpen}
+				isSaving={isSaving}
 				item={editingItem}
 				key={editingItem?.id ?? "new"}
 				onClose={closeDialog}

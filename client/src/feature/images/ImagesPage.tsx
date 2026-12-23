@@ -37,7 +37,6 @@ const ImagesPage = (): JSX.Element => {
 		isFoldersError,
 		isFoldersLoading,
 		isLoading,
-		isMovePending,
 		isUpdatePending,
 		matchedFilter,
 		saveError,
@@ -106,9 +105,7 @@ const ImagesPage = (): JSX.Element => {
 						error={error}
 						errorMessage="Unable to load images."
 						isError={isError}
-						isLoading={
-							isLoading || isMovePending || isDeletePending || isUpdatePending
-						}
+						isLoading={isLoading}
 					>
 						<Items
 							items={imageItems}

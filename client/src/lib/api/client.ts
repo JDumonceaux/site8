@@ -1,7 +1,7 @@
 import { logError } from "@lib/utils/errorHandler";
 import { buildBody, mergeHeaders } from "./requestBuilder";
 import { parseResponseBody, toApiError } from "./responseParser";
-import { delay, shouldRetry } from "./retryPolicy";
+import { delay, getRetryCount, shouldRetry } from "./retryPolicy";
 import {
 	type ApiClientConfig,
 	ApiError,
@@ -139,7 +139,11 @@ class ApiClient {
 		} catch (error) {
 			clearTimeout(timeoutId);
 
-			const retryRetries = options.retries ?? this._config.retryRetries;
+			const retryRetries = getRetryCount(
+				method,
+				options.retries,
+				this._config.retryRetries,
+			);
 			if (attempt < retryRetries && shouldRetry(error)) {
 				await delay(options.retryDelayMs ?? this._config.retryDelayMs);
 				return this.attemptRequest<TResponse>(url, options, attempt + 1);
