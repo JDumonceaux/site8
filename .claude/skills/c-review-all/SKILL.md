@@ -90,7 +90,7 @@ Sorting findings belong to `sort`.
 ### Dead code
 
 - Exports and components that nothing imports, ignoring their own tests and stories. Search for the name across all three packages before calling it unused.
-- Placeholder components, empty folders, duplicate copies (such as `client/src/app/snackbar` and `client/src/common/snackbar`), and leftover reports, probe files or screenshots at the repository root. Another session may still be using these, so ask.
+- Placeholder components, empty folders, duplicate copies of a component, and leftover reports, probe files or screenshots at the repository root. Another session may still be using these, so ask.
 - Run `npx fallow` at the root as a starting point; it reads `.fallowrc.json` (see the `fallow` skill in `.agents/skills/`).
 
 ### Bugs
@@ -168,7 +168,7 @@ For the client, run this in `client/`, changing both paths to the scope:
 npx vitest run src/common --coverage --coverage.reporter=text --coverage.include="src/common/**" --coverage.exclude="**/*.{test,stories}.{ts,tsx}"
 ```
 
-Server and shared have no tests or test runner. Report the riskiest untested logic there (data services, handlers that write, shared utilities) and propose a runner as a separate item.
+Server tests run with Vitest in Node (`npm --prefix server test`) and so far cover only a few pure functions; shared has no tests or runner. Report the riskiest untested logic (data services, handlers that write, shared utilities), and propose a shared runner as a separate item. Use the `c-testing` skill for the conventions.
 
 - Rank gaps by risk: real logic and widely used files first, thin wrappers and icons last.
 - Coverage shows that code ran, not that a test checked it. Look at the assertions before calling a file tested.
@@ -176,7 +176,7 @@ Server and shared have no tests or test runner. Report the riskiest untested log
 
 ### Skills and docs
 
-Review the files in `.claude/skills/`, `.claude/agents/`, `client/.agents/skills/`, `.github/instructions/` and `.github/skills/`, plus `CLAUDE.md`, `.claude/config.md`, `.github/copilot-instructions.md` and the READMEs. For each one:
+Review the files in `.claude/skills/`, `.claude/agents/`, `.agents/skills/`, `.github/instructions/` and `.github/skills/`, plus `CLAUDE.md`, `.claude/config.md`, `.github/copilot-instructions.md` and the READMEs. For each one:
 
 - **Accurate**: every path, command, API and version it names still exists and works. Run the commands that only read, and test scripts on sample data in a temporary folder. Never write to the real files in `server/data/`.
 - **Current**: compare with the installed package versions and, for outside APIs, the official docs.

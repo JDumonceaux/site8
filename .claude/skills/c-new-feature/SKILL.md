@@ -149,7 +149,7 @@ const useThingsQuery = createQueryHook<Things>({
 export default useThingsQuery;
 ```
 
-If the endpoint depends on an ID or a filter, use `createParameterizedQueryHook` from the same file, or `useQuery` directly as `client/src/feature/images/useImages.ts` does, and include every parameter in `queryKey`.
+If the endpoint depends on an ID or a filter, call `useQuery` directly as `client/src/feature/images/useImages.ts` and `client/src/feature/generic/useGenericPage.ts` do, and include every parameter in `queryKey`.
 
 **Saving data:** use `useMutation` with `apiClient`, following `client/src/feature/travel/useTravelMutations.ts`. The hook must:
 
@@ -177,7 +177,7 @@ const ThingsPage = lazy(async () => import('../../feature/things/ThingsPage'));
 
 ### 4e. Feedback and external calls
 
-Every user action shows success or failure. Never swallow an error silently. Use `setMessage` and `setErrorMessage` from `useSnackbar`, the default export of `@app/snackbar/useSnackbar`. Report each result once: in the mutation hook or in the component, not both. On the server, log failures with `Logger.error(...)`.
+Every user action shows success or failure. Never swallow an error silently. Use `setMessage` and `setErrorMessage` from `useSnackbar`, the default export of `@common/snackbar/useSnackbar`. Report each result once: in the mutation hook or in the component, not both. On the server, log failures with `Logger.error(...)`.
 
 For external APIs such as Gemini:
 
@@ -187,13 +187,14 @@ For external APIs such as Gemini:
 
 ### 4f. Tests
 
-Add tests beside the code, following the closest existing ones:
+Add tests beside the code, following the closest existing ones and the `c-testing` skill:
 
 | Code | Test |
 | ---- | ---- |
 | Client hook or logic | Loaded data, the error state, and the result of each action. Vitest browser mode (`client/vitest.config.ts`) |
 | Client page | The main states (loading, error, loaded) with Testing Library |
-| Server handler or service, shared utility | Server and shared have no test runner yet. Ask before adding one; until then, verify by calling the endpoint against a copy of the data file, never the real one in `server/data/` |
+| Server logic | Put the logic in a pure function and test it with Vitest in Node (`server/vitest.config.mjs`), as `feature/travel/placeEdits.test.ts` does. Verify the endpoint itself by calling it, then revert any change to `server/data/` |
+| Shared utility | Shared has no test runner yet. Ask before adding one |
 
 ---
 
@@ -211,6 +212,6 @@ If `shared/` changed, build it first and type-check both `client/` and `server/`
 
 `npm run lint` is Biome only. Also run `npx eslint <changed files>` inside each package; it catches file naming and other rules that Biome does not cover.
 
-Run the new tests and those that cover the changed code: `npx vitest run <path>` in `client/`.
+Run the new tests and those that cover the changed code: `npx vitest run <path>` in `client/` or `server/`.
 
 Fix errors you introduced and report unrelated existing failures separately. Do not add lint exceptions without the user's approval.

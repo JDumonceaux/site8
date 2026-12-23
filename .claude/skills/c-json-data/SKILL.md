@@ -40,7 +40,7 @@ export class TravelService extends BaseDataService<Places> {
 
 Files on disk go through `FileService` (`server/src/lib/filesystem/FileService.ts`): `readFile<T>(path, schema?)`, `writeFile(data, path)`, `writeFileSync`, `getFile`, `getDataFile(name)`, `createFolder`. Build paths with `FilePath` (`server/src/lib/filesystem/FilePath.ts`): `getDataDir('x.json')`, `getPagesDir('page1-en.txt')`, `getDataDirAbsolute()`, `getImageDirAbsolute()` (`client/public/images`).
 
-Get services through `server/src/utils/ServiceFactory.ts`, never with `new` in a handler. It keeps one instance of each (`getPagesService()`, `getTravelService()`, `getImagesService()`, `getTestsService()`, `getFileService()`, …); `serviceContainer.reset()` clears them in tests.
+Get services through `server/src/utils/ServiceFactory.ts`, never with `new` in a handler. It keeps one instance of each (`getPagesService()`, `getTravelService()`, `getImagesService()`, `getTestsService()`, `getFileService()`, …). The container itself is not exported, so tests cannot reset it; test pure functions instead (see `server/src/**/*.test.ts`).
 
 `PagesService` (`server/src/feature/pages/PagesService.ts`) is the smallest subclass: a constructor and a `fixAllEntries` override that runs `cleanUpData` from `@site8/shared` on every page.
 
@@ -231,12 +231,12 @@ node -e "const d=require('./server/data/places.json');console.log(Object.keys(d)
    });
    ```
 
-   `server/src/lib/RouterRegistry.ts` registers every `*Router.js` in the routes folder that exports `routeConfig`. The router export must have the same name as the file (`quotesRouter.ts` exports `quotesRouter`), or it is skipped with a warning. For several routes, use `express.Router()` with `asyncHandler` from `utils/routerUtils.ts`, as in `travelRouter.ts`.
+   `server/src/lib/RouterRegistry.ts` registers every `*Router.js` or `*Router.ts` file in the routes folder that exports `routeConfig`. The router export must have the same name as the file (`quotesRouter.ts` exports `quotesRouter`), or it is skipped with a warning. For several routes, use `express.Router()` with `asyncHandler` from `utils/routerUtils.ts`, as in `travelRouter.ts`.
 
 ### Endpoints that change data
 
 - Set `mutations: true` in `routeConfig`; the registry then adds the mutation rate limiter.
-- Give the service `addItem(data): Promise<number>`, `getItem(id)`, `updateItem(data): Promise<number>` and `deleteItem(id): Promise<T | undefined>` (the `CrudService` type in `lib/http/genericHandlerTypes.ts`), and use `createPostHandler`, `createPutHandler`, `createPatchHandler` and `createDeleteHandler` from `lib/http/genericHandlers.ts`. They validate the body with a Valibot schema (400 with "Validation error: …"), honor `Prefer: return=representation`, and set `Location` on 201. `createDeleteHandler` reads the ID from the request body, not the URL. No router uses these factories yet, so test the first one end to end; `testsRouter.ts` shows the hand-written alternative.
+- There are no generic write handlers; write each one by hand, as `feature/travel/` does (`addItem.ts`, `updateItem.ts`, `deleteItem.ts`, `copyItem.ts`, routed in `travelRouter.ts`). Check the body with `v.safeParse` and an input schema from `@site8/shared` (400 with `v.summarize(result.issues)`), take the ID from the URL, and answer with the `ResponseHelper` helpers (`created` sets `Location` on 201).
 - Inside the service: read with `this.getItems()`, build a new object, check for an existing ID, take the ID from `getNextId()`, and save with `this.writeData()`, all in one method (pitfall 1). Run `cleanUpData` from `@site8/shared` on a new item to trim strings, drop empty fields and sort keys.
 
 ---
@@ -244,7 +244,7 @@ node -e "const d=require('./server/data/places.json');console.log(Object.keys(d)
 ## Verify
 
 1. From `server/`: `npm run typecheck`, `npm run lint`, `npx biome check <touched files>`, `npm run build`. After changing `shared/`, run `npm --prefix shared run build` first.
-2. Start the built server: `npm start` in `server/`, or `npm run start:server` from the root. It listens on port 3005 by default. The router registry only loads compiled `*Router.js` files, so `npm run dev` (tsx on the `.ts` sources) registers no routes.
+2. Start the built server: `npm start` in `server/`, or `npm run start:server` from the root. It listens on port 3005 by default. `npm run dev` (tsx on the `.ts` sources) also registers every router.
 3. Call the endpoint (`curl http://localhost:3005/api/quotes`) and, for writes, compare the data file before and after with `git diff server/data/`. Revert test writes.
 
 Say which of these you could not run.

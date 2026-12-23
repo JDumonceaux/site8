@@ -233,7 +233,8 @@ npm --prefix shared run build
 npm --prefix client run typecheck
 npm --prefix server run typecheck
 npm run lint
-npm --prefix client test -- --run   # server and shared have no tests yet
+npm --prefix client test -- --run
+npm --prefix server test            # shared has no tests yet
 ```
 
 Stop on the first failure and report it before continuing.
@@ -262,8 +263,8 @@ If the user says **"plan only"** or **"plan mode"**, stop after Phase 2 and wait
 ## Project-Specific Notes (site8)
 
 - `shared/src/types/` and `client/src/types/` — Valibot schemas co-locate with types (for example `Places.ts`, `Tests.ts`, `PageSchema.ts`); `v.InferOutput<typeof Schema>` already derives types correctly. Look for duplicated manual type declarations that duplicate what the schema already infers.
-- **No enums** — the code uses string literal unions and `as const` objects (`erasableSyntaxOnly` rejects enums), so `Record<K, V>` is straightforward.
-- **`verbatimModuleSyntax: true`** — All type imports must use `import type`. When adding new utility type imports, check they come from existing imports; `Partial`, `Record` etc. are global — no import needed.
+- **No enums** — the code uses string literal unions and `as const` objects (a convention; no tsconfig sets `erasableSyntaxOnly`), so `Record<K, V>` is straightforward.
+- **`verbatimModuleSyntax: true`** (client and server) — All type imports must use `import type`. When adding new utility type imports, check they come from existing imports; `Partial`, `Record` etc. are global — no import needed.
 - Avoid `any`; use `unknown` + type guards. If a utility type opportunity requires adding `any`, skip it.
 
 ### Runtime Support

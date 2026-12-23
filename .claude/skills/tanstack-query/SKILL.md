@@ -11,7 +11,7 @@ This covers the project's conventions, not the whole library. For API details, r
 
 - For a GET with a fixed endpoint, use `createQueryHook` from `@hooks/createQueryHook`.
 - Send every request through `apiClient` from `@lib/api`. Never use `fetch` or Axios.
-- Never call `apiClient` directly in a component. Put it in a hook. (`client/src/feature/file-upload/FileUploadPage.tsx` still does; do not copy it.)
+- Never call `apiClient` directly in a component. Put it in a hook.
 - Filter on the server. Do not filter rows in `select` or in components.
 - Keep server data in React Query. Do not copy it into Redux or `useState`, except as the draft of an edit form. Redux (`client/src/store/`) holds app state such as the snackbar.
 - Put a hook beside its feature. Use `client/src/hooks/` only when several features share it.
@@ -46,7 +46,7 @@ const query = useQuery({
 });
 ```
 
-`createParameterizedQueryHook` exists in the same file but nothing uses it yet. Note that the factory hooks take an optional `signal` argument instead of using the one from `queryFn`, so they are not cancelled on unmount unless the caller passes one.
+Note that the factory hooks take an optional `signal` argument instead of using the one from `queryFn`, so they are not cancelled on unmount unless the caller passes one.
 
 ### Loading states
 
@@ -68,7 +68,7 @@ To keep the old rows on screen while a new page or filter loads, set `placeholde
 
 Two places set them. Override them only for a reason specific to one query.
 
-| Setting | `QueryClient` in `client/src/app/providers/AppProvider.tsx` | `USEQUERY_DEFAULT_OPTIONS` in `client/src/lib/utils/constants.ts` |
+| Setting | `QueryClient` from `createQueryClient` in `client/src/app/providers/queryClient.ts` | `USEQUERY_DEFAULT_OPTIONS` in `client/src/lib/utils/constants.ts` |
 | --- | --- | --- |
 | `staleTime` | 5 minutes | 5 minutes |
 | `gcTime` | 10 minutes | 5 minutes |
@@ -76,13 +76,13 @@ Two places set them. Override them only for a reason specific to one query.
 | Refetch on reconnect | Off | Off |
 | Refetch on mount | Library default (on, when stale) | Off |
 | Query retries | None when the error has a numeric `status` (any `ApiError`, 4xx or 5xx); up to 3 for other failures such as timeouts and network errors, with exponential backoff | `retryDelay` 1 second |
-| Mutation retries | 1, and every mutation error is logged with `logError` | n/a |
+| Mutation retries | None (`retry: 0`), so a save is never sent twice by React Query. The default `onError` logs with `logError`, but a hook that sets its own `onError` replaces it | n/a |
 
 Every existing hook spreads `USEQUERY_DEFAULT_OPTIONS`, so in practice queries do not refetch on focus or mount, and a screen that is not invalidated after a write keeps showing old data for 5 minutes.
 
-`apiClient` (`client/src/lib/api/client.ts`) also retries on its own: once, after 300 ms, for status 408, 429, 502, 503, 504 and network `TypeError`s. Its default timeout is 10 seconds, and it logs every failed request with `logError`.
+`apiClient` (`client/src/lib/api/client.ts`) retries on its own: once, after 300 ms, for status 408, 429, 502, 503, 504 and network `TypeError`s, but only for GET, PUT and DELETE. POST and PATCH are not resent unless the call passes `retries` (`getRetryCount` in `client/src/lib/api/retryPolicy.ts`), because sending them twice can create two records. Its default timeout is 10 seconds (`timeoutMs` per call), and it logs every failed request with `logError`, whatever the hook does.
 
-Because both the `QueryClient` and `apiClient` retry mutations, a write that reached the server before failing can be applied twice. For a non-idempotent write (POST that adds an item), pass `retry: 0` to `useMutation` and `{ retries: 0 }` to `apiClient`.
+Do not add `retry` to a mutation or `retries` to a POST unless the server ignores a repeated request; a write that reached the server before failing would be applied twice. Return `isPending` from the hook so the caller can disable its Save button while a write is in progress, as `useTravelMutations` does with `isSaving`.
 
 ## Mutations
 
@@ -121,9 +121,9 @@ const useDeletePlace = (
 };
 ```
 
-- Return `isPending` (under any name) so the form can block a second submit. `useTravelMutations` does not yet; add it when you touch it.
-- Tell the user the result with `setMessage` / `setErrorMessage` from `@app/snackbar/useSnackbar`, either in the hook or in the caller's callbacks, not both.
-- `apiClient` and the `QueryClient` already log failures. Use `onError` to tell the user, not to log again.
+- Return `isPending` (under any name) so the form can block a second submit, as `useTravelMutations` does with `isSaving`.
+- Tell the user the result with `setMessage` / `setErrorMessage` from `@common/snackbar/useSnackbar`, either in the hook or in the caller's callbacks, not both.
+- `apiClient` already logs every failed request. Use `onError` to tell the user, not to log again.
 - If you use `mutateAsync`, it rejects on failure even when `onError` is set, so the caller must handle the rejection.
 
 ### Invalidation
@@ -150,7 +150,9 @@ The value returned from `onMutate` reaches the other callbacks as `onMutateResul
 
 ## Tests
 
-Client tests run in Vitest browser mode (`client/vitest.config.ts`). No test covers a React Query hook yet; when adding one, mock `apiClient`, not `fetch`, and give each test its own `QueryClient` so that cached data cannot leak between tests:
+Client tests run in Vitest browser mode (`client/vitest.config.ts`); the `c-testing` skill covers the general rules. `useTravelMutations.test.tsx` and `useTestMutations.test.tsx` are the models for hook tests. Give each test its own `QueryClient` so that cached data cannot leak between tests; for a component, pass `QueryWrapper` from `client/src/test/QueryWrapper.tsx` as `render`'s wrapper.
+
+To control the reply, spy on `globalThis.fetch`, as the existing tests do. That runs the real `apiClient`, including its retry and timeout rules. Spy on `apiClient` instead only when the test is about the hook's own logic:
 
 ```tsx
 import useTravel from '@feature/travel/useTravel';

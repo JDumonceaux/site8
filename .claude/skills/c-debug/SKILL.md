@@ -137,13 +137,13 @@ If type-check passes in `client/` and `vite build` fails:
 
 ## § Test Failures
 
-Only the client has tests today (Vitest, `*.test.ts(x)` beside the code). Server and shared have no test runner or `test` script yet; if you need one there, ask before adding it.
+Client and server have Vitest tests (`*.test.ts(x)` beside the code); shared has none yet. See the `c-testing` skill for how each package runs them.
 
-1. Run only the failing file, inside `client/`: `npx vitest run <test file>`
+1. Run only the failing file, inside `client/` or `server/`: `npx vitest run <test file>`
 2. Compare the expected and actual values, and read the code under test
 3. Decide whether the code or the test is wrong. Check `git log` and `git diff` for a recent intended change. Do not change an assertion only to make it pass; if the intended behavior is unclear, ask
 
-Client tests run in Vitest browser mode (Chromium via Playwright, `client/vitest.config.ts`), with jest-dom matchers from `client/src/test/setup.ts`. Run `npx playwright install chromium` if the browser is missing. Never switch a test to JSDOM to make it pass.
+Client tests run in Vitest browser mode (Chromium via Playwright, `client/vitest.config.ts`), with jest-dom matchers from `client/src/test/setup.ts`. Run `npx playwright install chromium` if the browser is missing. Never switch a test to JSDOM to make it pass. Server tests run in Node (`server/vitest.config.mjs`), which supplies dummy env values; a test that fails on a missing env variable or reaches Gemini is importing more than it should.
 
 ---
 

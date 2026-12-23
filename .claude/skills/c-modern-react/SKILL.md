@@ -16,21 +16,21 @@ Finds places in `client/src/` where a React 19 API improves the code, presents a
 
 ## Status
 
-Checked 2026-12-22 against site8's install: React 19.2.7, `@types/react` 19.2.17, React Router 7.17.0. The 19.0 and 19.2 APIs below are stable and import from `react`. The 19.3 APIs (`ViewTransition`, `addTransitionType`, Fragment refs) are **not exported by React 19.2.7**; list candidates for them as blocked until React is upgraded with `c-update-packages`.
+Checked 2026-12-23 against site8's install: React 19.3.1, `@types/react` 19.3.4, React Router 7.18.8. Every API below is stable and imports from `react`.
 
 | API | Since | Use for | In the client today |
 | --- | --- | --- | --- |
-| `useEffectEvent` | 19.2 | Reading the latest props or state in an Effect without re-running it | `app/usePreloadResources.ts`, `feature/auth/SignoutPage.tsx`, the travel and tests form-state hooks, `hooks/examples/*` |
-| `use(Context)`, `<Context value>` | 19.0 | Replacing `useContext` and `<Context.Provider>` | The client defines no React contexts of its own; nothing to swap |
+| `useEffectEvent` | 19.2 | Reading the latest props or state in an Effect without re-running it | `app/usePreloadResources.ts`, `common/date-picker/DatePicker.tsx`, `common/menus/useOutsidePress.ts`, `feature/auth/SignoutPage.tsx`, the travel and tests form-state hooks |
+| `use(Context)`, `<Context value>` | 19.0 | Replacing `useContext` and `<Context.Provider>` | `common/layout/Layout.tsx` (`AppBarActionsContext`, read with `use` and provided with `<Context value>`) |
 | `<Activity>` | 19.2 | Keeping the state and DOM of hidden UI | `feature/tests/TestsPage.tsx` |
-| `<ViewTransition>` | 19.3 | Animating UI that enters, exits, moves, or changes | Not available in 19.2.7 |
-| `addTransitionType` | 19.3 | Choosing an animation by cause, such as next or previous | Not available in 19.2.7 |
+| `<ViewTransition>` | 19.3 | Animating UI that enters, exits, moves, or changes | `common/layout/Layout.tsx`, around the routed page |
+| `addTransitionType` | 19.3 | Choosing an animation by cause, such as next or previous | Not used |
 | `useTransition`, `startTransition` | 18 | Keeping the UI responsive during a slow re-render | `feature/generic/SubjectMenu.tsx`, `feature/travel/TravelMenu.tsx`, `feature/travel/useMenuExpansion.ts` |
-| `useDeferredValue` | 18 | Letting a slow child lag behind an input | `common/custom/image-selector/ImageSelector.tsx`, `feature/generic/GenericPage.tsx`, `feature/generic/GenericImagePage.tsx` |
+| `useDeferredValue` | 18 | Letting a slow child lag behind an input | `feature/generic/GenericPage.tsx` |
 | `useOptimistic` | 19.0 | Showing a result before an Action finishes | Not used |
-| `useActionState` | 19.0 | Form pending and error state from an Action | The `feature/auth/*Page.tsx` forms, `hooks/useMenuAdd.ts` |
-| Fragment refs | 19.3 | Focus, events, or observers on a group without a wrapper element | Not available in 19.2.7 |
-| `use(promise)` | 19.0 | Reading a cached promise under `Suspense` | Not used |
+| `useActionState` | 19.0 | Form pending and error state from an Action | The `feature/auth/*Page.tsx` forms |
+| Fragment refs | 19.3 | Focus, events, or observers on a group without a wrapper element | Not used |
+| `use(promise)` | 19.0 | Reading a cached promise under `Suspense` | Not used (`use` reads only `AppBarActionsContext`) |
 
 Usage goes stale, so grep before relying on the last column. If the React version has changed, or an API is unfamiliar, read `https://react.dev/reference/react/<ApiName>` first.
 
@@ -39,7 +39,7 @@ Usage goes stale, so grep before relying on the last column. If the React versio
 - **React Query owns server data.** It already tracks pending and error state and caches results. Do not replace it with `use(promise)`, `useActionState`, or `useOptimistic`.
 - **Filtering happens on the server.** Never add client-side filtering, and do not use `useDeferredValue` to justify it.
 - **React Router starts the transitions.** It wraps navigation in `startTransition` by default, so do not wrap `navigate()` calls.
-- **React Compiler does not run.** `babel-plugin-react-compiler` is installed and `eslint-plugin-react-compiler` checks its rules, but `react()` in `client/vite.config.mts` is not given the Babel plugin, so nothing is compiled. Do not remove `useMemo`, `useCallback`, or `memo` as redundant.
+- **React Compiler does not run.** `babel-plugin-react-compiler` 1.0 is installed and `eslint-plugin-react-hooks` 7 checks the compiler rules (`react-hooks/purity`, `immutability`, `refs`, `set-state-in-render`, `preserve-manual-memoization` and others, through `client/eslint.config.react.mjs`), but `react()` in `client/vite.config.mts` is not given the Babel plugin, so nothing is compiled. Do not remove `useMemo`, `useCallback`, or `memo` as redundant.
 - **No SSR.** Ignore hydration, Server Component, and `cacheSignal` advice.
 - **Validation** inside an Action uses Valibot.
 
@@ -96,7 +96,7 @@ Not candidates:
 
 ### `<ViewTransition>` and `addTransitionType`
 
-Blocked until React 19.3. When it is available, start with route changes (the routed page in `feature/layouts/`), then smaller cases:
+`common/layout/Layout.tsx` already wraps the routed page in `<ViewTransition>`. For new uses, look at smaller cases:
 
 - list items that are added, removed, or reordered
 - an element that continues onto the next view (a shared `name`)

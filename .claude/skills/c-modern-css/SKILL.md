@@ -153,7 +153,7 @@ This is visual only. If the current link must be announced, keep setting `aria-c
 
 ### Scroll-driven animations
 
-Ties a style to scroll position. Use this, not scroll-state queries, to replace listeners that only toggle a style, because it works in every current browser. Nothing in the client uses it yet; `client/src/hooks/examples/useScroll.ts` is the only scroll listener.
+Ties a style to scroll position. Use this, not scroll-state queries, to replace listeners that only toggle a style, because it works in every current browser. The app bar and side sheet already use it (`client/src/common/appbar/appbar.tsx`, `client/src/common/side-sheet/SideSheet.tsx`, inside `@supports`); copy their pattern rather than adding a scroll listener.
 
 ```css
 /* keyframes\`from, to { box-shadow: var(--shadow-md); }\` */
@@ -171,7 +171,7 @@ Ties a style to scroll position. Use this, not scroll-state queries, to replace 
 
 ### Anchored menus and popovers
 
-Places a popover next to its trigger, with no measuring or scroll listeners. The top layer also stops dialogs and scrollers from clipping it. Nothing in the client uses it yet: menus and tooltips use Radix (`@radix-ui/react-dropdown-menu`, `@radix-ui/react-tooltip`), which positions them itself. Use this for new non-Radix panels.
+Places a popover next to its trigger, with no measuring or scroll listeners. The top layer also stops dialogs and scrollers from clipping it. The client already uses it for its own menus and popovers (`client/src/common/menus/MenuLayout.tsx`, `PopoverPanel.tsx`, `date-picker/DatePickerLayout.tsx` and the combobox in `input/base/input-base/InputBaseLayout.tsx`). Only tooltips use Radix (`@radix-ui/react-tooltip`), which positions them itself. Build new panels on `PopoverPanel` before writing new anchor CSS.
 
 ```tsx
 panel.showPopover({ source: trigger }); // source becomes the anchor
@@ -185,7 +185,7 @@ position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --fit-h
 margin: 4px 0;
 ```
 
-- There are no `@position-try` rules yet. If you add named fallbacks such as `--fit-height`, put them in `client/src/styles/main.css` so every component can use them, or drop them from the list above.
+- Shared `@position-try` rules (`--fit-height`, `--pin-to-bottom`) live in `client/src/styles/main.css`, so every component can use them. Add new named fallbacks there too.
 - The `self-` keywords follow the element's own direction; the plain ones follow the page's.
 - In a child's ref callback, a parent ref is still null on first mount. Use `parentElement` as the source.
 - If you use `anchor()` without `position-area`, also set `position-anchor: auto`. Otherwise current browsers ignore the source.
@@ -193,7 +193,7 @@ margin: 4px 0;
 
 ### Auto-growing text areas
 
-`field-sizing: content` makes a field fit its text. It ignores `rows`, so set `min-height` from it with `lh` units, and set a `max-height`. `Input.TextArea` (`client/src/common/input/text-area/`) does not use it yet; add it inside `@supports (field-sizing: content)`.
+`field-sizing: content` makes a field fit its text. It ignores `rows`, so set `min-height` from it with `lh` units, and set a `max-height`. `Input.TextArea` (`client/src/common/input/text-area/TextArea.tsx`) already uses it inside `@supports (field-sizing: content)`; follow it for other auto-growing fields.
 
 ### Scroll-state queries
 
