@@ -22,7 +22,7 @@ const TravelMenu = ({ onPlaceSelect, ref }: TravelMenuProps): JSX.Element => {
 		country?: string;
 		item?: string;
 	}>();
-	const { getRootMenuItems: rootItems, isError, isLoading } = useTravelMenu();
+	const { isError, isLoading, rootMenuItems: rootItems } = useTravelMenu();
 	const { expandedItems, setExpandedItems } = useMenuExpansion({
 		city,
 		country,
@@ -45,9 +45,9 @@ const TravelMenu = ({ onPlaceSelect, ref }: TravelMenuProps): JSX.Element => {
 			// If item has no children, it's a place (leaf node)
 			// Call onPlaceSelect with the original place ID (stored in lineId)
 			if (
+				onPlaceSelect != null &&
 				menuItem.lineId != null &&
-				menuItem.lineId !== 0 &&
-				onPlaceSelect != null
+				menuItem.lineId !== 0
 			) {
 				onPlaceSelect(menuItem.lineId);
 			}
@@ -100,23 +100,29 @@ const TravelMenu = ({ onPlaceSelect, ref }: TravelMenuProps): JSX.Element => {
 		return render(rootItems, 0);
 	}, [expandedItems, handleToggle, rootItems]);
 
+	const renderContent = (): JSX.Element => {
+		if (isLoading) {
+			return <TravelMenuSkeleton />;
+		}
+
+		if (isError) {
+			return <Message text="Unable to load the travel menu." tone="error" />;
+		}
+
+		return (
+			<>
+				<StyledTitle>Travel destinations</StyledTitle>
+				<ItemLink $level={0} end={true} to="/travel">
+					All sites
+				</ItemLink>
+				{renderMenuItems}
+			</>
+		);
+	};
+
 	return (
 		<MenuPanel aria-label="Travel destinations" ref={ref}>
-			<MenuPanelContent>
-				{isLoading ? (
-					<TravelMenuSkeleton />
-				) : isError ? (
-					<Message text="Unable to load the travel menu." tone="error" />
-				) : (
-					<>
-						<StyledTitle>Travel destinations</StyledTitle>
-						<ItemLink $level={0} end={true} to="/travel">
-							All sites
-						</ItemLink>
-						{renderMenuItems}
-					</>
-				)}
-			</MenuPanelContent>
+			<MenuPanelContent>{renderContent()}</MenuPanelContent>
 		</MenuPanel>
 	);
 };

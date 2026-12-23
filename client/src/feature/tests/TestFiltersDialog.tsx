@@ -34,7 +34,7 @@ export type TestFiltersDialogProps = {
 	/**
 	Callback to update isGrouped state
 	*/
-	setIsGrouped: (grouped: boolean) => void;
+	setIsGrouped: (isGroupedView: boolean) => void;
 	/**
 	Callback to update section filter
 	*/

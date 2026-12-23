@@ -11,6 +11,32 @@ type UseTestFiltersResult = {
 	readonly tagFilter: string;
 };
 
+type TestSectionGroup = NonNullable<TestSection["groups"]>[number];
+
+const getGroupTags = (group: TestSectionGroup): string[] => [
+	...(group.tags ?? []),
+	...(group.items ?? []).flatMap((item) => item.tags ?? []),
+];
+
+// Keep a group if it has the tag or has items with the tag
+const filterGroupByTag = (
+	group: TestSectionGroup,
+	tag: string,
+): null | TestSectionGroup => {
+	// Check if group has the tag or if any items have the tag
+	const groupHasTag = group.tags?.includes(tag);
+	const filteredItems = group.items?.filter((item) => item.tags?.includes(tag));
+
+	// Include group if it has the tag or has items with the tag
+	if (groupHasTag || (filteredItems && filteredItems.length > 0)) {
+		return {
+			...group,
+			items: groupHasTag ? group.items : filteredItems,
+		};
+	}
+	return null;
+};
+
 export const useTestFilters = (
 	sections: readonly TestSection[],
 ): UseTestFiltersResult => {
@@ -36,10 +62,7 @@ export const useTestFilters = (
 			[
 				...new Set(
 					sections.flatMap((section) =>
-						(section.groups ?? []).flatMap((group) => [
-							...(group.tags ?? []),
-							...(group.items ?? []).flatMap((item) => item.tags ?? []),
-						]),
+						(section.groups ?? []).flatMap(getGroupTags),
 					),
 				),
 			]
@@ -64,22 +87,7 @@ export const useTestFilters = (
 		return sectionFiltered.map((section) => {
 			const filteredGroups =
 				section.groups
-					?.map((group) => {
-						// Check if group has the tag or if any items have the tag
-						const groupHasTag = group.tags?.includes(tagFilter);
-						const filteredItems = group.items?.filter((item) =>
-							item.tags?.includes(tagFilter),
-						);
-
-						// Include group if it has the tag or has items with the tag
-						if (groupHasTag || (filteredItems && filteredItems.length > 0)) {
-							return {
-								...group,
-								items: groupHasTag ? group.items : filteredItems,
-							};
-						}
-						return null;
-					})
+					?.map((group) => filterGroupByTag(group, tagFilter))
 					.filter((group) => group !== null) ?? [];
 
 			return {

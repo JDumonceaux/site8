@@ -47,7 +47,7 @@ class ApiClient {
 
 	public async patch<TResponse = unknown>(
 		url: string,
-		body?: ApiRequestOptions["body"],
+		body: ApiRequestOptions["body"],
 		options: ApiRequestOptions = {},
 	): Promise<TResponse> {
 		return this.request<TResponse>(url, { ...options, body, method: "PATCH" });
@@ -55,7 +55,7 @@ class ApiClient {
 
 	public async post<TResponse = unknown>(
 		url: string,
-		body?: ApiRequestOptions["body"],
+		body: ApiRequestOptions["body"],
 		options: ApiRequestOptions = {},
 	): Promise<TResponse> {
 		return this.request<TResponse>(url, { ...options, body, method: "POST" });
@@ -63,7 +63,7 @@ class ApiClient {
 
 	public async put<TResponse = unknown>(
 		url: string,
-		body?: ApiRequestOptions["body"],
+		body: ApiRequestOptions["body"],
 		options: ApiRequestOptions = {},
 	): Promise<TResponse> {
 		return this.request<TResponse>(url, { ...options, body, method: "PUT" });
@@ -73,89 +73,14 @@ class ApiClient {
 		url: string,
 		options: ApiRequestOptions = {},
 	): Promise<TResponse> {
-		const method = options.method ?? "GET";
 		const retryRetries = options.retries ?? this._config.retryRetries;
-		const retryDelayMs = options.retryDelayMs ?? this._config.retryDelayMs;
-
-		for (let attempt = 0; attempt <= retryRetries; attempt += 1) {
-			const timeoutMs = options.timeoutMs ?? this._config.timeoutMs;
-			const abortController = new AbortController();
-			const timeoutId = setTimeout(() => {
-				abortController.abort(
-					new Error(`Request timeout after ${timeoutMs}ms`),
-				);
-			}, timeoutMs);
-
-			if (options.signal) {
-				options.signal.addEventListener(
-					"abort",
-					() => {
-						abortController.abort(options.signal?.reason);
-					},
-					{ once: true },
-				);
-			}
-
-			const headers = mergeHeaders(
-				this._config.defaultHeaders,
-				options.headers,
+		if (retryRetries < 0) {
+			throw new Error(
+				`Unexpected API client state for ${options.method ?? "GET"} ${url}`,
 			);
-
-			const init: RequestInit = {
-				...options,
-				body: buildBody(options.body, headers),
-				headers,
-				method,
-				signal: abortController.signal,
-			};
-
-			let context: ApiRequestContext = { init, url };
-
-			try {
-				for (const interceptor of this._requestInterceptors) {
-					context = await interceptor(context);
-				}
-
-				let response = await fetch(context.url, context.init);
-
-				for (const interceptor of this._responseInterceptors) {
-					response = await interceptor(response, context);
-				}
-
-				if (!response.ok) {
-					throw await toApiError(response, method, context.url);
-				}
-
-				clearTimeout(timeoutId);
-
-				return response.status === 204
-					? (undefined as TResponse)
-					: ((await parseResponseBody(response)) as TResponse);
-			} catch (error) {
-				clearTimeout(timeoutId);
-
-				const hasRetryAttemptsLeft = attempt < retryRetries;
-				if (hasRetryAttemptsLeft && shouldRetry(error)) {
-					await delay(retryDelayMs);
-					continue;
-				}
-
-				for (const interceptor of this._errorInterceptors) {
-					await interceptor(error, context);
-				}
-
-				logError(error, {
-					componentName: "ApiClient",
-					method,
-					status: error instanceof ApiError ? error.status : undefined,
-					url,
-				});
-
-				throw error;
-			}
 		}
 
-		throw new Error(`Unexpected API client state for ${method} ${url}`);
+		return this.attemptRequest<TResponse>(url, options, 0);
 	}
 
 	public useErrorInterceptor(interceptor: ApiErrorInterceptor): void {
@@ -168,6 +93,95 @@ class ApiClient {
 
 	public useResponseInterceptor(interceptor: ApiResponseInterceptor): void {
 		this._responseInterceptors.push(interceptor);
+	}
+
+	private async attemptRequest<TResponse>(
+		url: string,
+		options: ApiRequestOptions,
+		attempt: number,
+	): Promise<TResponse> {
+		const method = options.method ?? "GET";
+		const { signal, timeoutId } = this.createRequestSignal(options);
+		const headers = mergeHeaders(this._config.defaultHeaders, options.headers);
+
+		const init: RequestInit = {
+			...options,
+			body: buildBody(options.body, headers),
+			headers,
+			method,
+			signal,
+		};
+
+		let context: ApiRequestContext = { init, url };
+
+		try {
+			for (const interceptor of this._requestInterceptors) {
+				// eslint-disable-next-line no-await-in-loop -- interceptors run in order; each receives the previous one's context
+				context = await interceptor(context);
+			}
+
+			let response = await fetch(context.url, context.init);
+
+			for (const interceptor of this._responseInterceptors) {
+				// eslint-disable-next-line no-await-in-loop -- interceptors run in order; each receives the previous one's response
+				response = await interceptor(response, context);
+			}
+
+			if (!response.ok) {
+				throw await toApiError(response, method, context.url);
+			}
+
+			clearTimeout(timeoutId);
+
+			return response.status === 204
+				? (undefined as TResponse)
+				: ((await parseResponseBody(response)) as TResponse);
+		} catch (error) {
+			clearTimeout(timeoutId);
+
+			const retryRetries = options.retries ?? this._config.retryRetries;
+			if (attempt < retryRetries && shouldRetry(error)) {
+				await delay(options.retryDelayMs ?? this._config.retryDelayMs);
+				return this.attemptRequest<TResponse>(url, options, attempt + 1);
+			}
+
+			for (const interceptor of this._errorInterceptors) {
+				// eslint-disable-next-line no-await-in-loop -- error interceptors run in registration order, one at a time
+				await interceptor(error, context);
+			}
+
+			logError(error, {
+				componentName: "ApiClient",
+				method,
+				status: error instanceof ApiError ? error.status : undefined,
+				url,
+			});
+
+			throw error;
+		}
+	}
+
+	private createRequestSignal(options: ApiRequestOptions): {
+		signal: AbortSignal;
+		timeoutId: ReturnType<typeof setTimeout>;
+	} {
+		const timeoutMs = options.timeoutMs ?? this._config.timeoutMs;
+		const abortController = new AbortController();
+		const timeoutId = setTimeout(() => {
+			abortController.abort(new Error(`Request timeout after ${timeoutMs}ms`));
+		}, timeoutMs);
+
+		if (options.signal) {
+			options.signal.addEventListener(
+				"abort",
+				() => {
+					abortController.abort(options.signal?.reason);
+				},
+				{ once: true },
+			);
+		}
+
+		return { signal: abortController.signal, timeoutId };
 	}
 }
 

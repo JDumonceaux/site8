@@ -9,7 +9,7 @@ const DATA_URL_PATTERN =
 
 export const sanitizeUrl = (url: string): string => {
 	const temp = url;
-	if (temp === "null" || temp.length === 0 || temp === "about:blank")
+	if (temp === "null" || temp === "about:blank" || temp.length === 0)
 		return "about:blank";
 	if (SAFE_URL_PATTERN.test(temp) || DATA_URL_PATTERN.test(temp)) return temp;
 

@@ -12,7 +12,7 @@ const useTestGroupsQuery = createQueryHook<TestGroupsResponse>({
 	queryKey: ["tests", "groups"],
 });
 
-const useTestGroups = () => {
+export default function useTestGroups() {
 	const query = useTestGroupsQuery();
 
 	return {
@@ -22,6 +22,4 @@ const useTestGroups = () => {
 		isError: query.isError,
 		isLoading: query.isLoading,
 	};
-};
-
-export default useTestGroups;
+}

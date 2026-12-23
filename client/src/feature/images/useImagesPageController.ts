@@ -65,7 +65,7 @@ export type UseImagesPageControllerResult = {
 	readonly selectedCount: number;
 	readonly selectedImageIds: Set<number>;
 	readonly setFolderFilter: (value: string) => void;
-	readonly setIsFiltersOpen: (value: boolean) => void;
+	readonly setIsFiltersOpen: (isOpen: boolean) => void;
 	readonly setMatchedFilter: (value: MatchedFilter) => void;
 };
 
@@ -117,8 +117,8 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 			);
 			setSelectedImageIds(new Set<number>());
 		},
-		(deleteError) => {
-			setErrorMessage(deleteError.message);
+		(imageDeleteError) => {
+			setErrorMessage(imageDeleteError.message);
 		},
 	);
 
@@ -175,7 +175,8 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	const handleFolderDragOver = useCallback(
 		(event: DragEvent<HTMLLIElement>, folder: string): void => {
 			event.preventDefault();
-			event.dataTransfer.dropEffect = "move";
+			const { dataTransfer } = event;
+			dataTransfer.dropEffect = "move";
 			setDragOverFolder(folder);
 		},
 		[],
@@ -186,7 +187,7 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 			event.preventDefault();
 			setDragOverFolder(null);
 
-			if (selectedImageSrcs.length === 0 || isMovePending) return;
+			if (isMovePending || selectedImageSrcs.length === 0) return;
 
 			moveImages({
 				imageSrcs: selectedImageSrcs,

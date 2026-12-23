@@ -26,9 +26,7 @@ const Items = memo(({ data, onEdit }: ItemsProps): JSX.Element | null => {
 				<Card as="article" key={item.id}>
 					<Body>
 						<Header>
-							<Title aria-level={3} role="heading">
-								{item.name}
-							</Title>
+							<Title>{item.name}</Title>
 							{onEdit ? (
 								<IconButton
 									aria-label={`Edit ${item.name}`}
@@ -121,7 +119,7 @@ const Header = styled.div`
 	gap: 16px;
 `;
 
-const Title = styled.div`
+const Title = styled.h3`
 	flex: 1;
 	min-width: 0;
 	color: var(--md-sys-color-on-surface);

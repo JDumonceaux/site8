@@ -15,13 +15,6 @@ type SimpleSliceConfig<T> = {
 };
 
 /**
- * Shape of a simple slice state with a single data property
- */
-type SimpleSliceState<T> = {
-	data: T;
-};
-
-/**
  * Factory function to create Redux slices with a simple data structure.
  * Generates a slice with a single `data` property and a `save` action.
  *
@@ -43,7 +36,14 @@ export const createSimpleSlice = <T>({
 	initialData,
 	name,
 }: SimpleSliceConfig<T>) => {
-	const initialState: SimpleSliceState<T> = {
+	/**
+	 * Shape of a simple slice state with a single data property
+	 */
+	type SimpleSliceState = {
+		data: T;
+	};
+
+	const initialState: SimpleSliceState = {
 		data: initialData,
 	};
 

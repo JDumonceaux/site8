@@ -21,7 +21,7 @@ export type UseTravelMenuReturn = {
 	data?: TravelMenuResponse;
 	error: unknown;
 	findMenuItem: (id: number) => MenuItem | undefined;
-	getRootMenuItems: MenuItem[];
+	rootMenuItems: MenuItem[];
 	isError: boolean;
 	isLoading: boolean;
 };
@@ -38,10 +38,9 @@ const useTravelMenu = (): UseTravelMenuReturn => {
 			if (item.id === id) {
 				return item;
 			}
-			if (item.items != null) {
-				const found = findMenuItemRecursive(item.items, id);
-				if (found != null) return found;
-			}
+			if (item.items == null) continue;
+			const found = findMenuItemRecursive(item.items, id);
+			if (found != null) return found;
 		}
 		return undefined;
 	};
@@ -53,13 +52,13 @@ const useTravelMenu = (): UseTravelMenuReturn => {
 	};
 
 	// Get root level menu items (countries) - memoized to prevent re-renders
-	const getRootMenuItems = useMemo(() => data?.items ?? [], [data?.items]);
+	const rootMenuItems = useMemo(() => data?.items ?? [], [data?.items]);
 
 	return {
 		data,
 		error,
 		findMenuItem,
-		getRootMenuItems,
+		rootMenuItems,
 		isError,
 		isLoading,
 	};

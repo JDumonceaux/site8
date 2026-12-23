@@ -8,7 +8,7 @@ const useTestsQuery = createQueryHook<Tests>({
 	queryKey: ["tests"],
 });
 
-const useTests = () => {
+export default function useTests() {
 	const query = useTestsQuery();
 
 	return {
@@ -17,6 +17,4 @@ const useTests = () => {
 		isError: query.isError,
 		isLoading: query.isLoading,
 	};
-};
-
-export default useTests;
+}

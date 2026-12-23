@@ -28,8 +28,9 @@ export const splitParent = (
 	for (let index = 0; index < parts.length; index += 2) {
 		const idStr = parts[index];
 		const seqStr = parts[index + 1];
-		if (idStr === undefined || seqStr === undefined) continue;
+		// eslint-disable-next-line unicorn/prefer-number-coercion -- parseInt is lenient ("" -> NaN, "12abc" -> 12); Number() would change which items are kept
 		const id = Number.parseInt(idStr, 10);
+		// eslint-disable-next-line unicorn/prefer-number-coercion -- parseInt is lenient ("" -> NaN, "12abc" -> 12); Number() would change which items are kept
 		const seq = Number.parseInt(seqStr, 10);
 		if (!Number.isNaN(id) && !Number.isNaN(seq)) {
 			result.push({ id, seq });

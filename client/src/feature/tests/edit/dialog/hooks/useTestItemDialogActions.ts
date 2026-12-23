@@ -105,6 +105,7 @@ export const useTestItemDialogActions = ({
 		if (
 			!item ||
 			!onDelete ||
+			// eslint-disable-next-line no-alert -- native confirm is the intended delete prompt; swapping in ConfirmationDialog would change the UI flow
 			!globalThis.confirm(
 				`Are you sure you want to delete "${item.name}"? This action cannot be undone.`,
 			)

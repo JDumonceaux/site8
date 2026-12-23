@@ -12,7 +12,7 @@ type TravelItemFormFieldsProps = {
 	readonly onTextFieldChange: (
 		field: PlaceTextField,
 	) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-	readonly onVisitedChange: (value: boolean) => void;
+	readonly onVisitedChange: (isVisited: boolean) => void;
 };
 
 const toFieldErrors = (error: string | undefined): FieldError[] | undefined => {

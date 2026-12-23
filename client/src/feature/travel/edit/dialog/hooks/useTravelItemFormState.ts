@@ -25,7 +25,7 @@ type UseTravelItemFormStateResult = {
 		field: Exclude<keyof PlaceFormValues, "visited">,
 		value: string,
 	) => void;
-	readonly setVisited: (value: boolean) => void;
+	readonly setVisited: (isVisited: boolean) => void;
 };
 
 export const useTravelItemFormState = ({
@@ -60,10 +60,10 @@ export const useTravelItemFormState = ({
 		[],
 	);
 
-	const setVisited = useCallback((value: boolean) => {
+	const setVisited = useCallback((isVisited: boolean) => {
 		setFormValues((current) => ({
 			...current,
-			visited: value,
+			visited: isVisited,
 		}));
 	}, []);
 

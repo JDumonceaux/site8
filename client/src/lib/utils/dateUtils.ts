@@ -24,7 +24,7 @@ export const getDateTime = (
 	if (parts == null) return null;
 
 	parts.hour = adjustHour(parts.hour, parts.meridiem);
-	return validateParts(parts) ? buildDate(parts) : null;
+	return arePartsInRange(parts) ? buildDate(parts) : null;
 };
 
 // ——— Helpers ———
@@ -114,7 +114,7 @@ const adjustHour = (hour: number, meridiem?: string): number => {
 /**
 Ensure each part is within its valid range
 */
-const validateParts = (parts: {
+const arePartsInRange = (parts: {
 	day: number;
 	hour: number;
 	minute: number;

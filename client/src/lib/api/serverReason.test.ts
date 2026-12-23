@@ -87,7 +87,7 @@ describe("ApiError message", () => {
 			.spyOn(console, "error")
 			.mockImplementation(() => undefined);
 
-		await expect(apiClient.put("/api/test")).rejects.toMatchObject({
+		await expect(apiClient.put("/api/test", undefined)).rejects.toMatchObject({
 			message: expected,
 			status,
 		});

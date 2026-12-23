@@ -35,7 +35,8 @@ const SectionsGroupsList = ({
 	const handleDragOver = useCallback(
 		(event: React.DragEvent<HTMLLIElement>): void => {
 			event.preventDefault();
-			event.dataTransfer.dropEffect = "move";
+			const { dataTransfer } = event;
+			dataTransfer.dropEffect = "move";
 		},
 		[],
 	);
@@ -83,9 +84,9 @@ const SectionsGroupsList = ({
 													event.dataTransfer.getData("application/json"),
 												) as { currentGroupId: number; itemId: number };
 												if (
+													onMoveItem &&
 													data.itemId &&
-													data.currentGroupId !== group.id &&
-													onMoveItem
+													data.currentGroupId !== group.id
 												) {
 													onMoveItem(
 														data.itemId,

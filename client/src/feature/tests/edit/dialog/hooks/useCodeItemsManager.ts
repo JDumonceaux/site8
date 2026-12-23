@@ -46,7 +46,7 @@ export const useCodeItemsManager = (
 			const newCodeItems = [...current];
 			const itemAtIndex = newCodeItems[index];
 			const itemBefore = newCodeItems[index - 1];
-			if (itemAtIndex !== undefined && itemBefore !== undefined) {
+			if (index >= 1 && index < newCodeItems.length) {
 				newCodeItems[index - 1] = itemAtIndex;
 				newCodeItems[index] = itemBefore;
 			}
@@ -60,7 +60,7 @@ export const useCodeItemsManager = (
 			const newCodeItems = [...current];
 			const itemAtIndex = newCodeItems[index];
 			const itemAfter = newCodeItems[index + 1];
-			if (itemAtIndex !== undefined && itemAfter !== undefined) {
+			if (index >= 0 && index < newCodeItems.length - 1) {
 				newCodeItems[index] = itemAfter;
 				newCodeItems[index + 1] = itemAtIndex;
 			}

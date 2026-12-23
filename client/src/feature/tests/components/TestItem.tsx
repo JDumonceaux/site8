@@ -35,11 +35,12 @@ const TestItem = ({ groupId, item, onEdit }: TestItemProps): JSX.Element => {
 	};
 
 	const handleDragStart = (event: React.DragEvent<HTMLLIElement>): void => {
-		event.dataTransfer.setData(
+		const { dataTransfer } = event;
+		dataTransfer.setData(
 			"application/json",
 			JSON.stringify({ currentGroupId: groupId, itemId: item.id }),
 		);
-		event.dataTransfer.effectAllowed = "move";
+		dataTransfer.effectAllowed = "move";
 	};
 
 	return (

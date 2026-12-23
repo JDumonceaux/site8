@@ -7,7 +7,7 @@ const useTestsSectionsQuery = createQueryHook<Collection<TestsSection>>({
 	queryKey: ["tests", "sections"],
 });
 
-const useTestsSections = () => {
+export default function useTestsSections() {
 	const query = useTestsSectionsQuery();
 
 	return {
@@ -16,6 +16,4 @@ const useTestsSections = () => {
 		isError: query.isError,
 		isLoading: query.isLoading,
 	};
-};
-
-export default useTestsSections;
+}

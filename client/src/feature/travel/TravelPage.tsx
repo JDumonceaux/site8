@@ -51,9 +51,11 @@ const TravelPage = (): JSX.Element => {
 			setMessage("Place copied successfully");
 			handleCloseDialog();
 		},
-		onDeleteError: (deleteError: Error) => {
+		onDeleteError: (placeDeleteError: Error) => {
 			const errorMessage =
-				deleteError instanceof Error ? deleteError.message : "Unknown error";
+				placeDeleteError instanceof Error
+					? placeDeleteError.message
+					: "Unknown error";
 			setErrorMessage(`Failed to delete place: ${errorMessage}`);
 		},
 		onDeleteSuccess: () => {

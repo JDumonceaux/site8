@@ -178,7 +178,6 @@ it("marks the current page and selected row with forced colors", async () => {
 		getComputedStyle(screen.getByText("Current")).backgroundColor,
 	).not.toBe(getComputedStyle(screen.getByText("Other")).backgroundColor);
 	const [selected, unselected] = screen.getAllByRole("listitem");
-	if (!selected || !unselected) throw new Error("Expected two list items");
 	expect(getComputedStyle(selected).outlineStyle).toBe("solid");
 	expect(getComputedStyle(unselected).outlineStyle).toBe("none");
 });

@@ -39,14 +39,10 @@ export const safeParse = <T>(
 		const flattened = flatten<BaseSchema<unknown, T, BaseIssue<unknown>>>(
 			result.issues,
 		);
-		formatted = Object.entries(flattened.nested ?? {}).reduce<
-			Record<string, string[]>
-		>((accumulator, [key, value]) => {
-			if (value && Array.isArray(value)) {
-				accumulator[key] = value as string[];
-			}
-			return accumulator;
-		}, {});
+		const arrayEntries = Object.entries(flattened.nested ?? {})
+			.filter(([, value]) => Array.isArray(value))
+			.map(([key, value]): [string, string[]] => [key, value as string[]]);
+		formatted = Object.fromEntries(arrayEntries);
 	}
 
 	return {

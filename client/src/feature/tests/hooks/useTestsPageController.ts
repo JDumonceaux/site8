@@ -34,8 +34,8 @@ type UseTestsPageControllerResult = {
 	readonly saveItem: (updatedItem: Test, groupId: number) => void;
 	readonly sectionFilter: string;
 	readonly sectionNames: readonly string[];
-	readonly setIsGrouped: (value: boolean) => void;
-	readonly setIsSettingsOpen: (value: boolean) => void;
+	readonly setIsGrouped: (isGroupedView: boolean) => void;
+	readonly setIsSettingsOpen: (isOpen: boolean) => void;
 	readonly setSectionFilter: (value: string) => void;
 	readonly setTagFilter: (value: string) => void;
 	readonly tagFilter: string;
@@ -112,8 +112,10 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 	const itemGroupIdMap = useMemo(() => {
 		const map = new Map<number, number>();
 		for (const section of sections) {
-			for (const group of section.groups ?? []) {
-				for (const item of group.items ?? []) {
+			const groups = section.groups ?? [];
+			for (const group of groups) {
+				const items = group.items ?? [];
+				for (const item of items) {
 					map.set(item.id, group.id);
 				}
 			}
