@@ -1,14 +1,15 @@
 /**
- * Combines an array of parent items (each with id and seq) into a comma-separated string.
- * Returns an empty string if items is undefined.
- * If items is an empty array, returns "0,0".
+ * Combines an array of parent items (each with id and seq) into a comma-separated
+ * "id,seq" string that splitParent can read back. Items missing either value are
+ * skipped, so the pairs stay aligned.
+ * Returns an empty string if items is undefined, and "0,0" if no item is complete.
  */
 export const combineParent = (
 	items?: { id?: number; seq?: number }[],
 ): string => {
 	if (items == null) return "";
-	const values = items.flatMap((item) =>
-		[item.id, item.seq].filter((v) => v !== undefined).map(String),
+	const values = items.flatMap(({ id, seq }) =>
+		id === undefined || seq === undefined ? [] : [String(id), String(seq)],
 	);
 	return values.length > 0 ? values.join(",") : "0,0";
 };

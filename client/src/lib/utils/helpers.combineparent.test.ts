@@ -27,7 +27,7 @@ describe("combineParent", () => {
 		expect(result).toEqual(expected);
 	});
 
-	test('should return "1,2,3,4" for an input array with undefined values', () => {
+	test("should skip items that are missing an id or seq", () => {
 		expect.hasAssertions();
 
 		const input = [
@@ -35,19 +35,20 @@ describe("combineParent", () => {
 			{ id: undefined, seq: 4 },
 			{ id: 3, seq: undefined },
 			{ id: undefined, seq: undefined },
+			{ id: 5, seq: 6 },
 		];
-		const expected = "1,2,3,4";
+		const expected = "1,2,5,6";
 
 		const result = combineParent(input);
 
 		expect(result).toEqual(expected);
 	});
 
-	test('should return "0,0" for an undefined input', () => {
+	test("should return an empty string for an undefined input", () => {
 		expect.hasAssertions();
 
 		const input = undefined;
-		const expected = "0,0";
+		const expected = "";
 
 		const result = combineParent(input);
 
