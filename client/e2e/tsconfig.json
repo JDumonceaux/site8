@@ -1,0 +1,8 @@
+{
+	// Playwright specs run in Node, but page.evaluate callbacks run in the browser.
+	"extends": "../tsconfig.node.json",
+	"compilerOptions": {
+		"lib": ["ES2025", "DOM", "DOM.Iterable"]
+	},
+	"include": ["**/*.ts", "../playwright.config.ts"]
+}

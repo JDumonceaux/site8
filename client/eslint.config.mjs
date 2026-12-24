@@ -59,6 +59,15 @@ const config = [
 			"import/no-nodejs-modules": "off",
 		},
 	},
+	// End-to-end specs and their setup run in Node and read and write files in
+	// a temporary copy whose paths are built at run time.
+	{
+		files: ["e2e/**"],
+		rules: {
+			"import/no-nodejs-modules": "off",
+			"security/detect-non-literal-fs-filename": "off",
+		},
+	},
 	// SVG icons use role="img"; replacing them with img elements would change rendering.
 	{
 		files: ["src/common/icons/**/*.tsx"],
