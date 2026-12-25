@@ -5,7 +5,7 @@ description: How the site8 client fetches, caches and changes server data with T
 
 # TanStack Query in the site8 client
 
-This covers the project's conventions, not the whole library. For API details, read the types and comments in `client/node_modules/@tanstack/query-core/src/` (`types.ts`, `queryClient.ts`). They match the installed version (5.101).
+This covers the project's conventions, not the whole library. For API details, read the types and comments in `client/node_modules/@tanstack/query-core/src/` (`types.ts`, `queryClient.ts`). They match the installed version (5.108).
 
 ## Rules
 
@@ -128,7 +128,7 @@ const useDeletePlace = (
 
 ### Invalidation
 
-After a write, invalidate every query whose data could have changed. There are no shared invalidation helpers; each hook calls `queryClient.invalidateQueries({ queryKey })` for its keys. Search for `queryKey` to find every query on the same data, including ones in other features (`['images', 'matched']` is also read by `client/src/hooks/useUnmatchedImages.ts`).
+After a write, invalidate every query whose data could have changed. There are no shared invalidation helpers; each hook calls `queryClient.invalidateQueries({ queryKey })` for its keys. Search for `queryKey` to find every query on the same data, including ones in other features.
 
 Invalidating a prefix covers the longer keys, so `['images']` already refreshes `['images', 'all']` and `['images', 'matched']`; the extra calls in the image hooks are redundant.
 
@@ -140,13 +140,22 @@ By default, invalidate. Nothing in the client writes to the cache yet. When the 
 
 Update before the server responds only when the delay is noticeable and the change is easy to undo: in `onMutate`, cancel running fetches with `cancelQueries`, save the old value with `getQueryData`, write the new one, and return `{ previous }`; in `onError`, restore it; in `onSettled`, invalidate.
 
-List `onMutate` before `onError` and `onSettled`. TypeScript needs that order to infer the `onMutate` result, and the ESLint rule `@tanstack/query/mutation-property-order` (in the recommended set enabled by `client/eslint.config.react-query.mjs`) enforces it. `perfectionist/sort-objects` wants alphabetical order (`onError` first) and has no exception for `useMutation` options in site8, so the two will conflict; ask the user how to resolve it rather than adding a disable comment.
+List `onMutate` before `onError` and `onSettled`. TypeScript needs that order to infer the `onMutate` result, and the ESLint rule `@tanstack/query/mutation-property-order` (in the recommended set enabled by `client/eslint.config.react-query.mjs`) enforces it. `perfectionist/sort-objects` skips `useMutation` options for this reason.
 
 The value returned from `onMutate` reaches the other callbacks as `onMutateResult`. The `context` argument after it is something else: it holds the `QueryClient`, `mutationKey` and `meta`.
 
 ## Prefetching
 
-`fetchQuery`, `prefetchQuery` and `ensureQueryData` are the current API in the installed version, and nothing uses them yet. `QueryTimeComputed.STALE_TIME_PREFETCH` (1 minute) in `client/src/lib/utils/constants.ts` exists for prefetch staleness.
+These methods still work in v5 but will be removed in the next major version. Nothing in the client uses them; do not add new uses:
+
+| Deprecated | Use instead |
+| --- | --- |
+| `fetchQuery(options)` | `query(options)` |
+| `prefetchQuery(options)` | `query(options)`, with errors caught |
+| `ensureQueryData(options)` | `query({ ...options, staleTime: "static" })` |
+| `fetchInfiniteQuery`, `prefetchInfiniteQuery`, `ensureInfiniteQueryData` | `infiniteQuery`, in the same way |
+
+`QueryTimeComputed.STALE_TIME_PREFETCH` (1 minute) in `client/src/lib/utils/constants.ts` exists for prefetch staleness.
 
 ## Tests
 

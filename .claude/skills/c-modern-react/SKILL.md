@@ -20,9 +20,9 @@ Checked 2026-12-23 against site8's install: React 19.3.1, `@types/react` 19.3.4,
 
 | API | Since | Use for | In the client today |
 | --- | --- | --- | --- |
-| `useEffectEvent` | 19.2 | Reading the latest props or state in an Effect without re-running it | `app/usePreloadResources.ts`, `common/date-picker/DatePicker.tsx`, `common/menus/useOutsidePress.ts`, `feature/auth/SignoutPage.tsx`, the travel and tests form-state hooks |
+| `useEffectEvent` | 19.2 | Reading the latest props or state in an Effect without re-running it | `app/usePreloadResources.ts`, `common/date-picker/DatePicker.tsx`, `common/menus/useOutsidePress.ts`, `feature/auth/SignoutPage.tsx`, the travel form-state hook |
 | `use(Context)`, `<Context value>` | 19.0 | Replacing `useContext` and `<Context.Provider>` | `common/layout/Layout.tsx` (`AppBarActionsContext`, read with `use` and provided with `<Context value>`) |
-| `<Activity>` | 19.2 | Keeping the state and DOM of hidden UI | `feature/tests/TestsPage.tsx` |
+| `<Activity>` | 19.2 | Keeping the state and DOM of hidden UI | Not used |
 | `<ViewTransition>` | 19.3 | Animating UI that enters, exits, moves, or changes | `common/layout/Layout.tsx`, around the routed page |
 | `addTransitionType` | 19.3 | Choosing an animation by cause, such as next or previous | Not used |
 | `useTransition`, `startTransition` | 18 | Keeping the UI responsive during a slow re-render | `feature/generic/SubjectMenu.tsx`, `feature/travel/TravelMenu.tsx`, `feature/travel/useMenuExpansion.ts` |
@@ -39,7 +39,7 @@ Usage goes stale, so grep before relying on the last column. If the React versio
 - **React Query owns server data.** It already tracks pending and error state and caches results. Do not replace it with `use(promise)`, `useActionState`, or `useOptimistic`.
 - **Filtering happens on the server.** Never add client-side filtering, and do not use `useDeferredValue` to justify it.
 - **React Router starts the transitions.** It wraps navigation in `startTransition` by default, so do not wrap `navigate()` calls.
-- **React Compiler does not run.** `babel-plugin-react-compiler` 1.0 is installed and `eslint-plugin-react-hooks` 7 checks the compiler rules (`react-hooks/purity`, `immutability`, `refs`, `set-state-in-render`, `preserve-manual-memoization` and others, through `client/eslint.config.react.mjs`), but `react()` in `client/vite.config.mts` has no `compiler` option and neither `oxc-transform-react` nor `@rolldown/plugin-babel` is installed, so nothing is compiled. The `compiler` check in `c-review-all` tracks this. Do not remove `useMemo`, `useCallback`, or `memo` as redundant.
+- **React Compiler is on** for the build, dev server, tests and Storybook, through `client/vite.config.mts`. Do not add `useMemo`, `useCallback`, or `memo` by default. Before removing existing ones, follow the `compiler` check in `c-review-all`: the compiler skips some functions, and those still need them.
 - **No SSR.** Ignore hydration, Server Component, and `cacheSignal` advice.
 - **Validation** inside an Action uses Valibot.
 
@@ -109,13 +109,13 @@ Rules:
 - A `name` must be unique among everything mounted. Include the item's ID.
 - Never call `document.startViewTransition()`; React does.
 - Call `addTransitionType` inside the transition, then map the type in `enter`, `exit`, or `update`.
-- The reduced-motion block in `client/src/styles/reset.css` shortens CSS animations and transitions but does not target `::view-transition-*`. Add view-transition rules there, or in the animation's own media query.
+- `client/src/styles/reset.css` turns off view-transition animations for reduced motion. Any custom animation must be turned off there or in its own media query.
 
 ### `useTransition`, `startTransition`, and `useDeferredValue`
 
 Look for state updates that re-render something slow: large tables, trees, or tab content. Measure with the React Profiler first; without a measured delay, rank it Low.
 
-- `useDeferredValue` helps only if the slow child is wrapped in `memo`.
+- `useDeferredValue` helps only if the slow child can skip rendering when its props are unchanged. The compiler does this when it compiles the parent; if it skips the parent, wrap the child in `memo`.
 - Neither one reduces network requests. Debounce search inputs instead (there is no shared debounce hook yet).
 - Do not wrap the state update that controls a text input in a transition.
 

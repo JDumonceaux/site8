@@ -118,7 +118,7 @@ Shared components already handle these. Any custom interactive element must matc
 - Empty states say why nothing is shown and offer the next step.
 - Confirmations name the item affected and what will be lost.
 
-Keep existing labels unless the task is to change them; tests and stories often match on the text.
+Keep existing labels unless the task is to change them; tests and Storybook stories often match on the text.
 
 ## 6. Reviewing UI
 
@@ -139,8 +139,8 @@ List each finding with its file and line, the effect on the user, and the fix. S
 ## 7. Verify
 
 1. From `client/`, run `npm run typecheck`, `npx biome check <touched files>`, and `npx vitest run <related tests>`. Tests run in real Chromium; do not use JSDOM.
-2. For a new or changed shared component, add or update its `.stories.tsx` to cover variants, disabled, error and long text. site8 has no Storybook config yet, so the stories document cases but don't run.
-3. Look at the result in light and dark, at a wide width and at 600px or less, and go through it with the keyboard. Start the app with `npm run start:server` and `npm run start:client` from the repo root.
+2. For a new or changed shared component, add or update its `.stories.tsx` to cover variants, disabled, error and long text.
+3. Look at the result in light and dark, at a wide width and at 600px or less, and go through it with the keyboard. Storybook (`npm run storybook` in `client/`) has a color-scheme toolbar. Start the app with `npm run start:server` and `npm run start:client` from the repo root.
 4. For custom states, also check reduced motion, forced colors and increased contrast. `client/src/styles/highContrast.test.tsx` shows how to emulate them in a test.
 
 Say which of these you could not check.

@@ -68,7 +68,7 @@ Default interpretation for "update packages":
 
 Version validity requirements (mandatory):
 
-- Only write versions shown in the "Latest" column of `npm outdated` output.
+- Only write versions shown in the "Latest" column of `npm outdated` output, except for `@babel/core` (see below).
 - Never guess versions, infer versions by incrementing numbers, or fabricate patch/minor values.
 - The `npm outdated` command validates all versions against the npm registry automatically.
 - If a target version is missing from the `npm outdated` output, keep the current version and report it as intentionally skipped.
@@ -80,6 +80,7 @@ Additional rules:
 - Keep `@biomejs/biome` on the same version in all four manifests, and update the version in each `biome.json` `$schema` URL (client, server, shared) to match.
 - Keep `eslint` and the ESLint plugins the three packages share (`eslint-plugin-import`, `eslint-plugin-perfectionist`, `eslint-plugin-unicorn` and so on) on the same version in client, server and shared.
 - Keep cross-package shared dependencies aligned when required by repo conventions (for example `valibot`, which client, server and shared all use).
+- Keep `@babel/core` in client on 7.x: use the **Wanted** column of the row whose "Depended by" is `client`, not Latest. `babel-plugin-react-compiler` 1.0 rejects default prop values under Babel 8. When a newer compiler is released, check whether it supports Babel 8; if so, propose removing this rule and the matching ignore in `.github/dependabot.yml`.
 - Keep `typescript` unchanged unless TypeScript 7 rollout mode is explicitly requested.
 
 ## TypeScript 7 Rollout Mode

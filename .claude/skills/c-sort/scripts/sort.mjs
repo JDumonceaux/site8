@@ -12,10 +12,9 @@ const root = path.resolve(
 	"../../../..",
 );
 
-// The same paths as each package's eslint and eslint:root scripts. Client has no
-// .storybook folder; its stories live in src and are covered by "src".
+// The same paths as each package's eslint and eslint:root scripts.
 const packages = {
-	client: ["src", "*.{ts,mjs,mts}"],
+	client: ["src", "*.{ts,mjs,mts}", ".storybook"],
 	server: ["src", "*.mjs"],
 	shared: ["."],
 };

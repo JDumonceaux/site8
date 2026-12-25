@@ -28,10 +28,10 @@ Run from the repository root. Add `client`, `server`, `shared` or file paths to 
 
    | Finding | Risk |
    | --- | --- |
-   | `sort-enums` | Members without explicit values are numbered by position, so sorting changes their values. Off in client, where enums are banned |
+   | `sort-enums` | Members without explicit values are numbered by position, so sorting changes their values |
    | `sort-maps`, `sort-sets` | Iteration follows insertion order, which may drive display order or precedence |
    | `sort-objects` | Same, when the object is read with `Object.keys`, `Object.values` or `Object.entries`, or serialized and compared as text |
-   | `sort-switch-case` | Order matters with `switch (true)` and with fall-through cases. Off in client |
+   | `sort-switch-case` | Order matters with `switch (true)` and with fall-through cases |
 
    If sorting would change behavior, do not fix that file. Tell the user and let them choose between a code change and an exception. Never add an `eslint-disable` or change a rule without approval; see `.github/instructions/lint-policy.instructions.md`.
 
@@ -54,8 +54,7 @@ Run from the repository root. Add `client`, `server`, `shared` or file paths to 
 
 - **Positional function parameters.** No rule sorts them, and reordering them breaks callers. Only destructured params (`({ a, b })`) are sorted, by `sort-objects`.
 - **Union types in server.** `sort-union-types` is off there.
-- **Enums and switch cases in client.** `sort-enums` and `sort-switch-case` are off there.
-- **Imports and exports.** Biome's `organizeImports` owns these. Run `npx biome check --write <file>`. The ESLint configs still turn on `perfectionist/sort-imports`, `sort-named-imports`, `sort-exports` and `sort-named-exports` in all three packages, so the script reports and fixes them too; if Biome and perfectionist disagree on an order, stop and ask which rule should go.
-- **Class members.** `@typescript-eslint/member-ordering` sets the order of member kinds (fields, constructor, methods) and has no automatic fix. Within a kind, `perfectionist/sort-classes` is also on in all three packages; if the two conflict, report it rather than reordering by hand.
+- **Imports and exports.** Biome's `organizeImports` owns these. Run `npx biome check --write <file>`. `sort-imports`, `sort-named-imports` and `sort-exports` are off; only `sort-named-exports` is on.
+- **Class members.** `@typescript-eslint/member-ordering` owns these and has no automatic fix. `sort-classes` is off.
 
-The rules are set in each package's own `eslint.config.perfectionist.mjs` (`client/`, `server/`, `shared/`); there is no common file. If this list and the configs disagree, the configs are right.
+The rules are set in `shared/eslint.config.perfectionist.common.mjs` and each package's `eslint.config.perfectionist.mjs`. If this list and the configs disagree, the configs are right.

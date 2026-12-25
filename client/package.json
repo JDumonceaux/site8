@@ -23,8 +23,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
     "eslint": "eslint src e2e",
     "eslint:fix": "eslint src e2e --fix",
-    "eslint:root": "eslint \"*.{ts,mjs,mts}\"",
-    "eslint:root:fix": "eslint \"*.{ts,mjs,mts}\" --fix"
+    "eslint:root": "eslint \"*.{ts,mjs,mts}\" .storybook",
+    "eslint:root:fix": "eslint \"*.{ts,mjs,mts}\" .storybook --fix"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -56,11 +56,14 @@
     "valibot": "^1.6.0"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.21",
     "@biomejs/biome": "2.6.11",
     "@eslint-react/eslint-plugin": "^5.30.9",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@storybook/react": "^11.1.0",
+    "@storybook/react-vite": "^11.1.0",
     "@tanstack/eslint-plugin-query": "^5.108.9",
     "@tanstack/react-query-devtools": "^5.108.9",
     "@testing-library/dom": "^10.4.2",

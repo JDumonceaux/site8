@@ -2,7 +2,7 @@
 
 Material 3 components used across the client. Each folder holds one component or a small family, with its tests (`.test.tsx`) and Storybook stories (`.stories.tsx`) beside it.
 
-The components come from the magic project's Material 3 library. site8 has no Storybook config yet, so the stories are kept but do not run.
+The components come from the magic project's Material 3 library. Run `npm run storybook` from `client/` to browse them on port 6006.
 
 ## Folders
 

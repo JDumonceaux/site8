@@ -1,17 +1,18 @@
 ---
 name: c-testing
-description: "Write, run and fix Vitest tests in the site8 monorepo: client tests in browser mode (real Chromium, never JSDOM) and server tests in Node. Covers where tests go, the shared helpers (QueryWrapper, emulateMedia, jest-dom setup), how to fake fetch, timers and env values, what to test on the server when services cannot be reset, and how to check the tests themselves. Use when asked to add, write or improve tests, raise coverage, test a hook, component, handler or utility, or when the user says 'c-testing', 'add tests', 'write a test', 'test this'. For a failing test, start with c-debug."
+description: "Write, run and fix Vitest tests in the site8 monorepo: client tests in browser mode (real Chromium, never JSDOM) and server tests in Node, plus the Playwright end-to-end tests in client/e2e. Covers where tests go, the shared helpers (QueryWrapper, emulateMedia, jest-dom setup), how to fake fetch, timers and env values, what to test on the server when services cannot be reset, and how to check the tests themselves. Use when asked to add, write or improve tests, raise coverage, test a hook, component, handler or utility, or when the user says 'c-testing', 'add tests', 'write a test', 'test this', 'e2e', 'end-to-end'. For a failing test, start with c-debug."
 argument-hint: "Optional: file or folder to test"
 ---
 
 # Testing
 
-Both packages use Vitest. Tests sit beside the code they test, named `<file>.test.ts` or `<file>.test.tsx`. Follow the closest existing test before inventing a new pattern.
+Both packages use Vitest, and the client also has Playwright end-to-end tests. Vitest tests sit beside the code they test, named `<file>.test.ts` or `<file>.test.tsx`. Follow the closest existing test before inventing a new pattern.
 
 | Package | Runner | Environment | Run one file | Run all |
 | --- | --- | --- | --- | --- |
 | client | `client/vitest.config.ts` | Browser mode: real Chromium through Playwright | `npx vitest run <file>` in `client/` | `npm test -- --run` in `client/` |
 | server | `server/vitest.config.mjs` | Node | `npx vitest run <file>` in `server/` | `npm test` in `server/` |
+| end to end | `client/playwright.config.ts` | Real client and API in Chromium | `npx playwright test e2e/<file>` in `client/` | `npm run test:e2e` in `client/` |
 | shared | none yet | | | Ask before adding a runner |
 
 ## Rules
@@ -59,6 +60,17 @@ Services come from `ServiceFactory.ts`, whose container is not exported and cann
 When a handler holds logic worth testing, move that logic into a pure function next to it rather than mocking the service. Check the endpoint itself by calling the running server (see the `c-json-data` skill) and revert any change to `server/data/` afterwards.
 
 Server tests are excluded from `tsconfig.json`. Type-check them with `npm run typecheck:tests` in `server/`.
+
+## End to end
+
+`client/e2e/*.spec.ts` drives the real client and API. Use it for a journey that crosses both, such as saving a place and finding it again after a reload; test everything else with Vitest.
+
+- `e2e/support/startApi.mjs` copies the server and its data to a temporary folder on every run, and adds two sample images. The tests never touch `server/data/` or `client/public/images/`. Keep it that way.
+- Playwright starts its own servers: client on port 3000, API on 3105. It never reuses a running one, so port 3000 must be free. Sign-in is off.
+- The specs share one copy of the data and run one at a time. Give new items a distinct name, such as `E2E Place`, and delete them in the same test.
+- After a save, check the file as well as the page: `readItems("places.json")` and `imagePath(...)` in `e2e/support/data.ts` read the copy. Wrap file checks in `expect.poll`.
+- The Gemini key is a dummy, so do not test image identification here.
+- `npm run typecheck` and `npm run eslint` in `client/` cover `e2e` too.
 
 ## Checking the tests
 

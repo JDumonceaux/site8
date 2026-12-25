@@ -1,4 +1,5 @@
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { analyzer } from "vite-bundle-analyzer";
 
@@ -40,7 +41,11 @@ export default defineConfig(({ mode }) => ({
 			"styled-components",
 		],
 	},
-	plugins: [react(), analyzePlugin].filter((p): p is Plugin => !!p),
+	plugins: [
+		react(),
+		babel({ presets: [reactCompilerPreset()] }),
+		analyzePlugin,
+	].filter((p): p is Plugin => !!p),
 	preview: {
 		open: false,
 		port: 4173,

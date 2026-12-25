@@ -15,6 +15,9 @@ const E2E_ROOT = path.join(os.tmpdir(), "site8-e2e");
 process.env.E2E_ROOT = E2E_ROOT;
 
 export default defineConfig({
+	// The dev server compiles each page on its first visit, React Compiler
+	// included, which can take longer than the default 5 seconds.
+	expect: { timeout: 15_000 },
 	forbidOnly: Boolean(process.env.CI),
 	// The specs share one copy of the data, so they run one at a time.
 	fullyParallel: false,

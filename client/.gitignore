@@ -17,6 +17,7 @@ package-lock.json
 node_modules/
 dist/
 dist-ssr/
+storybook-static/
 *.local
 
 # ----------------------------------------------------------------------------

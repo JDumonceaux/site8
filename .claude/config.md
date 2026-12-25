@@ -31,7 +31,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 - **Radix UI** — Accessible primitives (dialog, tooltip, switch, label, …)
 - **AWS Amplify** — Authentication
 - **Valibot** — Schema validation for forms and API responses
-- **Vitest 4** + Testing Library; **Storybook 10** stories
+- **Vitest 5** + Testing Library; **Storybook 11** stories
 
 **Philosophy**: Functional arrow-function components, hook composition, data fetched through query hooks.
 

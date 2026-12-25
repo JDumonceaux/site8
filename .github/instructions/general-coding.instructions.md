@@ -100,7 +100,7 @@ applyTo: "**"
 ## Performance Best Practices
 
 - **Lazy load** routes and large components with React.lazy()
-- The React Compiler lint rule is on: write code the compiler can memoize, and reach for `useMemo`/`useCallback` only where profiling shows a need
+- **Let the React Compiler memoize**: do not add `useMemo`, `useCallback` or `memo` by default. Use them only in a function the compiler skips, or for a measured problem, and say why in a comment
 - Avoid **premature optimization** (measure before optimizing)
 - Use **code splitting** to reduce initial bundle size (`client/vite.config.mts` splits vendor chunks)
 - Optimize images (WebP format, lazy loading, responsive sizes)

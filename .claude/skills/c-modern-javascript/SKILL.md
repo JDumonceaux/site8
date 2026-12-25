@@ -158,7 +158,7 @@ const age = born.until("1962-11-20", { largestUnit: "year" }).years;
 ```
 
 - Months are 1 to 12, unlike `Date`.
-- Until then, use `Date` and `Intl.DateTimeFormat`. The client lists `date-fns` but nothing in `client/src` imports it; ask before adding a use.
+- Until then, keep `date-fns` in the client. Only `client/src/common/date-picker/DatePicker.tsx` uses it.
 - **Stored dates are strings in mixed formats.** `create_date` and `edit_date` in `server/data/*.json` are mostly ISO timestamps (`Instant`), but some are `MM/DD/YYYY` (for example `"03/06/2024"`). Parse them in one place, keep the stored format when writing back, and check every format before switching a field to Temporal.
 
 ## Usable now and easy to miss

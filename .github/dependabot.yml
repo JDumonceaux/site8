@@ -24,3 +24,7 @@ updates:
       # once its "typescript" peer range includes the newer version.
       - dependency-name: "typescript"
         versions: [">=6.1.0"]
+      # babel-plugin-react-compiler 1.0 rejects default prop values under
+      # Babel 8. Remove this once the compiler supports it.
+      - dependency-name: "@babel/core"
+        versions: [">=8.0.0"]

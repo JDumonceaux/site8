@@ -18,7 +18,7 @@ First version with support, from MDN browser-compat-data on 2026-12-20. Current 
 | `text-wrap: balance`, `dvh` units | 114 | 121 | 17.5 | Freely |
 | Scroll-driven animations (`animation-timeline`, `timeline-scope`) | 116 | 159 | 26 | Inside `@supports` |
 | `field-sizing: content` | 123 | 152 | 26.2 | Inside `@supports` |
-| Anchor positioning (`position-area`, `anchor()`, `anchor-size()`) | 144 | 148 | 26 | Inside `@supports`; ask before making it the floor for a menu |
+| Anchor positioning (`position-area`, `anchor()`, `anchor-size()`) | 144 | 148 | 26 | Accepted as the floor for menus in this app |
 | `sibling-index()`, `sibling-count()` | 138 | 154 | 26.2 | With a fallback |
 | Typed `attr()` | 133 | 155 | 27.3 | With a fallback |
 | `appearance: base-select`, `::picker(select)` | 135 | No (behind a flag) | 27 | Enhancement only |
@@ -37,13 +37,13 @@ If this table is more than a few months old, recheck the feature on MDN before r
 
 ## Features
 
-Examples are the contents of a styled-components template, using the custom properties in `client/src/styles/main.css`. Check that new syntax survives styled-components 6.4 (the installed version) by inspecting the generated `<style>` in the browser; it passes unknown at-rules and pseudo-elements through, but confirm once per feature.
+Examples are the contents of a styled-components template. All of this syntax compiles correctly in styled-components 6.7.
 
 ### Customizable select
 
 Styles a native `<select>` and its dropdown while keeping native keyboard and focus behavior. Replaces custom dropdowns.
 
-`client/src/common/input/input-select/InputSelect.tsx` renders a native `<select>` (wrapped by `Input.Select`). Add this there rather than writing another select.
+`client/src/common/input/input-select/InputSelect.tsx` (wrapped by `Input.Select`) already does this. Extend it rather than writing another select.
 
 ```css
 @supports (appearance: base-select) {
@@ -51,9 +51,9 @@ Styles a native `<select>` and its dropdown while keeping native keyboard and fo
   &::picker(select) {
     appearance: base-select; /* needed on both */
   }
-  &::picker(select) { border-radius: var(--border-radius-sm); }
+  &::picker(select) { border-radius: var(--md-sys-shape-corner-small); }
   &::picker-icon { display: none; }
-  option::checkmark { color: var(--primary-color); }
+  option::checkmark { color: var(--md-sys-color-primary); }
 }
 ```
 
@@ -131,8 +131,8 @@ scroll-marker-group: after; /* creates the dot container */
 &::scroll-button(*):disabled { opacity: 0.38; }
 
 &::scroll-marker-group { display: flex; justify-content: center; gap: 8px; }
-& > li::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--border-medium); }
-& > li::scroll-marker:target-current { background: var(--primary-color); }
+& > li::scroll-marker { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--md-sys-color-outline-variant); }
+& > li::scroll-marker:target-current { background: var(--md-sys-color-primary); }
 ```
 
 - Buttons and markers don't appear without `content`. The text after `/` is the accessible name.
@@ -156,7 +156,7 @@ This is visual only. If the current link must be announced, keep setting `aria-c
 Ties a style to scroll position. Use this, not scroll-state queries, to replace listeners that only toggle a style, because it works in every current browser. The app bar and side sheet already use it (`client/src/common/appbar/appbar.tsx`, `client/src/common/side-sheet/SideSheet.tsx`, inside `@supports`); copy their pattern rather than adding a scroll listener.
 
 ```css
-/* keyframes\`from, to { box-shadow: var(--shadow-md); }\` */
+/* keyframes\`from, to { box-shadow: var(--md-sys-elevation-level-2); }\` */
 @supports (animation-timeline: scroll()) {
   animation: ${scrolledShadow} linear forwards;
   animation-timeline: scroll(nearest); /* after the shorthand, which resets it */
@@ -206,7 +206,7 @@ top: 0;
 container-type: scroll-state;
 
 & > div {
-  @container scroll-state(stuck: top) { box-shadow: var(--shadow-md); }
+  @container scroll-state(stuck: top) { box-shadow: var(--md-sys-elevation-level-2); }
 }
 ```
 
@@ -233,7 +233,7 @@ The query styles **descendants** of the container, never the container itself. A
    | Mount flags or entry-only `keyframes` | `@starting-style` |
    | Custom listbox with plain single selection | Customizable select |
 
-2. Read each match. Rule out anything Radix positions (tooltips, dropdown menus, dialogs), paired enter/exit animations, and state that also drives behavior or ARIA.
+2. Read each match. Rule out anything Radix positions (tooltips), paired enter/exit animations, and state that also drives behavior or ARIA.
 3. Present a numbered list: file and line, current code, proposed code, benefit, and what unsupported browsers will show. Include what you ruled out and why. If nothing is worth changing, say so.
 4. Implement only the approved items.
 
