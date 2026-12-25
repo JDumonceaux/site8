@@ -79,7 +79,7 @@
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
-    "axe-core": "^4.11.1",
+    "axe-core": "^4.14.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "esbuild": "0.28.2",
     "eslint": "^10.17.0",
