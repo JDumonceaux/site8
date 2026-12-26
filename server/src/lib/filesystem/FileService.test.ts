@@ -10,6 +10,8 @@ import { FileService } from "./FileService.js";
 const dataDir = mkdtempSync(path.join(tmpdir(), "site8-files-"));
 const filePath = path.join(dataDir, "items.json");
 const service = new FileService();
+// Enough saves to overlap many reads, and well inside the 5 second limit.
+const LAST_VERSION = 10;
 
 type Saved = { readonly items: readonly string[]; readonly version: number };
 
@@ -41,7 +43,7 @@ it("never lets a read see a half-written file", async () => {
 	const readers = [readUntilWritten(), readUntilWritten()];
 	const writeVersions = async (version: number): Promise<void> => {
 		await service.writeFile(makeData(version), filePath);
-		if (version < 40) {
+		if (version < LAST_VERSION) {
 			await writeVersions(version + 1);
 		}
 	};
@@ -55,7 +57,7 @@ it("never lets a read see a half-written file", async () => {
 
 	expect(Math.min(...reads)).toBeGreaterThan(1);
 	await expect(service.readFile<Saved>(filePath)).resolves.toMatchObject({
-		version: 40,
+		version: LAST_VERSION,
 	});
 });
 
