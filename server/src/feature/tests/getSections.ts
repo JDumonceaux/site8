@@ -7,5 +7,4 @@ export const getSections = createCollectionHandler<TestsSection>({
 	defaultTitle: "Tests",
 	getService: getTestsSectionsService,
 	handlerName: "Tests:getSections",
-	return204OnEmpty: false,
 });

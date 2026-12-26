@@ -1,13 +1,9 @@
-import type { TestFile, TestGroup } from "@site8/shared";
+import type { TestFile, TestGroup, TestGroupsResponse } from "@site8/shared";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { BaseDataService } from "../../services/BaseDataService.js";
 import { Logger } from "../../utils/logger.js";
 import { getFileService } from "../../utils/ServiceFactory.js";
-
-export type TestGroupsResponse = {
-	readonly groups: TestGroup[];
-};
 
 /**
  * Service for retrieving all test groups

@@ -19,10 +19,6 @@ type SimpleCollectionHandlerConfig<T> = {
 	Handler name for logging
 	*/
 	handlerName: string;
-	/**
-	Whether to return 204 when no items found (default: false)
-	*/
-	return204OnEmpty?: boolean;
 };
 
 /**
@@ -38,8 +34,7 @@ type SimpleCollectionHandlerConfig<T> = {
  * export const getItems = createCollectionHandler<Test>({
  *   defaultTitle: 'Tests',
  *   getService: getTestsService,
- *   handlerName: 'Tests:getItems',
- *   return204OnEmpty: false
+ *   handlerName: 'Tests:getItems'
  * });
  * ```
  */
@@ -47,7 +42,7 @@ export const createCollectionHandler = <T>(
 	config: SimpleCollectionHandlerConfig<T>,
 ) => {
 	const defaultResponse: Collection<T> = {
-		items: undefined,
+		items: [],
 		metadata: { title: config.defaultTitle },
 	};
 
@@ -59,6 +54,5 @@ export const createCollectionHandler = <T>(
 		},
 		getItemCount: (data) => data.items?.length ?? 0,
 		handlerName: config.handlerName,
-		return204OnEmpty: config.return204OnEmpty ?? false,
 	});
 };

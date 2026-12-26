@@ -1,4 +1,9 @@
-import type { MenuItem, Place, Places } from "@site8/shared";
+import {
+	getPlaceCity,
+	type MenuItem,
+	type Place,
+	slugify,
+} from "@site8/shared";
 import { Logger } from "../../utils/logger.js";
 import type { TravelService } from "./TravelService.js";
 
@@ -25,24 +30,11 @@ export class PlacesMenuService {
 	 * Builds a recursive menu structure grouped by Country > City > Name
 	 * @returns Array of MenuItem representing countries with nested cities and places
 	 */
-	public async getPlacesMenu(): Promise<MenuItem[] | undefined> {
+	public async getPlacesMenu(): Promise<MenuItem[]> {
 		Logger.info("PlacesMenuService: getPlacesMenu called");
 
-		try {
-			const data: Places | undefined = await this.travelService.getAllItems();
-
-			if (!data?.items || data.items.length === 0) {
-				Logger.warn("PlacesMenuService: No places data available");
-				return undefined;
-			}
-
-			return this.buildRecursiveMenu(data.items);
-		} catch (error) {
-			Logger.error(
-				`PlacesMenuService: getPlacesMenu -> Error: ${String(error)}`,
-			);
-			return undefined;
-		}
+		const data = await this.travelService.getAllItems();
+		return this.buildRecursiveMenu(data.items ?? []);
 	}
 
 	/**
@@ -54,7 +46,7 @@ export class PlacesMenuService {
 		countrySlug: string,
 	): MenuItem[] {
 		// Group places by city
-		const citiesMap = Map.groupBy(places, (place) => place.city ?? "Unknown");
+		const citiesMap = Map.groupBy(places, getPlaceCity);
 
 		// Build city-level menu items
 		const cityMenuItems: MenuItem[] = [];
@@ -65,7 +57,7 @@ export class PlacesMenuService {
 		);
 		for (const [city, cityPlaces] of sortedCities) {
 			const cityId = countryId * ID_MULTIPLIER.COUNTRY_TO_CITY + cityIdOffset;
-			const citySlug = this.slugify(city);
+			const citySlug = slugify(city);
 			const cityUrl = `/travel/${countrySlug}/${citySlug}`;
 
 			const cityItem: MenuItem = {
@@ -104,7 +96,7 @@ export class PlacesMenuService {
 			.toSorted((a, b) => (a.name || "").localeCompare(b.name || ""))
 			.map((place, index) => {
 				const placeId = cityId * ID_MULTIPLIER.CITY_TO_PLACE + index + 1;
-				const placeSlug = this.slugify(place.name);
+				const placeSlug = slugify(place.name);
 				const placeUrl = `/travel/${countrySlug}/${citySlug}/${placeSlug}`;
 
 				return {
@@ -144,7 +136,7 @@ export class PlacesMenuService {
 			a.localeCompare(b),
 		);
 		for (const [country, countryPlaces] of sortedCountries) {
-			const countrySlug = this.slugify(country);
+			const countrySlug = slugify(country);
 			const countryUrl = `/travel/${countrySlug}`;
 			const countryItem: MenuItem = {
 				id: countryId,
@@ -161,17 +153,5 @@ export class PlacesMenuService {
 		}
 
 		return countryMenuItems;
-	}
-
-	/**
-	 * Convert a string to URL-friendly slug (lowercase, hyphens)
-	 */
-	private slugify(text: string): string {
-		return text
-			.toLowerCase()
-			.trim()
-			.replaceAll(/[^\s\w-]/gu, "") // Remove special characters
-			.replaceAll(/\s+/gu, "-") // Replace spaces with hyphens
-			.replaceAll(/-+/gu, "-"); // Replace multiple hyphens with single hyphen
 	}
 }

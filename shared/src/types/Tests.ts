@@ -90,6 +90,13 @@ export type TestFile = {
 };
 
 /**
+ * Response of GET /api/tests/groups
+ */
+export type TestGroupsResponse = {
+	readonly groups: TestGroup[];
+};
+
+/**
  * Tests collection type with groups and sections
  */
 export type Tests = {

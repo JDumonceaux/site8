@@ -1,7 +1,14 @@
 import { constants as fsConstants } from "node:fs";
 import { access, mkdir, readdir, rename } from "node:fs/promises";
 import path from "node:path";
-import type { Collection, Image, ImageFile, ImageFiles } from "@site8/shared";
+import type {
+	Collection,
+	Image,
+	ImageFile,
+	ImageFiles,
+	ImageMoveResponse,
+	MatchedFilter,
+} from "@site8/shared";
 import FilePath from "../../lib/filesystem/FilePath.js";
 import type { FileService } from "../../lib/filesystem/FileService.js";
 import { withFileLock } from "../../lib/filesystem/fileLock.js";
@@ -15,18 +22,13 @@ import {
 	isSiteFolder,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
+	TARGET_FOLDER_NOT_FOUND,
 	toCapitalizedFolderName,
 	toImageSrc as toImageSource,
 	toTitle,
 } from "./imageUtils.js";
 
-type MoveImagesResult = {
-	readonly movedCount: number;
-	/**
-	Sources not moved: invalid, or a file with that name is already in the target folder
-	*/
-	readonly skippedSrcs: readonly string[];
-};
+type MoveImagesResult = Omit<ImageMoveResponse, "ok">;
 
 const doesPathExist = async (absolutePath: string): Promise<boolean> => {
 	try {
@@ -50,7 +52,7 @@ type ImagesJsonEntry = {
 
 const filterByMatched = <T extends { readonly id?: number }>(
 	items: T[],
-	matchedFilter: "all" | "matchedOnly" | "unmatchedOnly",
+	matchedFilter: MatchedFilter,
 ): T[] => {
 	if (matchedFilter === "matchedOnly") {
 		return items.filter((item) => (item.id ?? 0) > 0);
@@ -98,7 +100,7 @@ export class ImagesApiService {
 
 	public async getAllItems(
 		folder?: string,
-		matchedFilter: "all" | "matchedOnly" | "unmatchedOnly" = "all",
+		matchedFilter: MatchedFilter = "all",
 	): Promise<ImageFiles> {
 		const files = this.expandImageFile(this.getDirectoryImages());
 		const imageRecords = await this.readImageItems();
@@ -193,9 +195,7 @@ export class ImagesApiService {
 				await this.resolveFolderNameByLabel(targetFolderLabel);
 
 			if (!targetFolderName) {
-				throw new Error(
-					`Target folder not found for label: ${targetFolderLabel}`,
-				);
+				throw new Error(TARGET_FOLDER_NOT_FOUND);
 			}
 
 			const destinationFolderAbsolute = path.join(yearDir, targetFolderName);
@@ -320,6 +320,7 @@ export class ImagesApiService {
 		return items.map((item, index) => ({
 			...item,
 			seq: index,
+			isTitleGenerated: true,
 			src: toImageSource(item.folder, item.fileName),
 			title: toTitle(item.fileName),
 		}));
@@ -350,7 +351,7 @@ export class ImagesApiService {
 			...file,
 			...(record.description && { description: record.description }),
 			id: record.id,
-			title: record.title ?? file.title,
+			...(record.title && { isTitleGenerated: undefined, title: record.title }),
 		};
 	}
 

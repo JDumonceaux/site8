@@ -9,8 +9,8 @@ import FilePath from "../../lib/filesystem/FilePath.js";
 import { BaseDataService } from "../../services/BaseDataService.js";
 import { Logger } from "../../utils/logger.js";
 import { getImagesFileService } from "../../utils/ServiceFactory.js";
-
 import { getNewIds } from "./imagesUtil.js";
+import { findImageRecords } from "./imageUtils.js";
 
 export class ImagesService extends BaseDataService<Images> {
 	public constructor() {
@@ -41,21 +41,29 @@ export class ImagesService extends BaseDataService<Images> {
 	public override async getItems(): Promise<Images> {
 		const data = await this.readFile();
 
-		// Build a fileName → folder map from the actual filesystem so that
-		// folder and src always reflect disk reality, not stale images.json values.
-		const fsItems = getImagesFileService().getItemsFromBaseDirectory() ?? [];
-		const folderByFileName = new Map(
-			fsItems.map((f) => [f.fileName, f.folder]),
+		// Read folder and src from the files on disk, because the values stored
+		// in images.json can be out of date.
+		const filesByName = Map.groupBy(
+			getImagesFileService().getItemsFromBaseDirectory() ?? [],
+			(file) => file.fileName.toLowerCase(),
 		);
 
 		return {
 			...data,
 			items: (data.items ?? []).map((item) => {
-				const resolvedFolder = folderByFileName.get(item.fileName) ?? "";
+				// A name can be in several folders; then only the stored folder says
+				// which file this record is for.
+				const files = findImageRecords(
+					filesByName.get(item.fileName.toLowerCase()) ?? [],
+					item.fileName,
+					item.folder,
+				);
+				const file = files.length === 1 ? files[0] : undefined;
+				const folder = file?.folder ?? "";
 				return {
 					...item,
-					folder: resolvedFolder,
-					src: this.toSrc(resolvedFolder, item.fileName),
+					folder,
+					src: this.toSrc(folder, file?.fileName ?? item.fileName),
 				};
 			}),
 		};

@@ -11,5 +11,4 @@ export const getTests = createCollectionHandler<Test>({
 	defaultTitle: "Tests",
 	getService: testsServiceAdapter,
 	handlerName: "Tests:getTests",
-	return204OnEmpty: false,
 });

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import type { ImageIdentifyInput, ImageIdentifyResponse } from "@site8/shared";
 import type { Request, Response } from "express";
 
 import {
@@ -19,32 +20,21 @@ import {
 	resolveSafeImagePath,
 } from "../images/imageUtils.js";
 
-type IdentifyItemResponse = {
-	readonly description?: string;
-	readonly ok: boolean;
-	readonly result: string;
-	readonly status: "returned";
-	readonly title?: string;
-};
-
 export const identifyItem = async (
 	req: Request,
-	res: Response<IdentifyItemResponse | { error: string }>,
+	res: Response<ImageIdentifyResponse | { error: string }>,
 ): Promise<void> => {
-	type IdentifyItemRequestBody = {
-		readonly src?: string;
-	};
 	const IDENTIFY_TIMEOUT_MS = 60_000;
 	Logger.debug("Identify request start", {
 		method: req.method,
-		src: (req.body as IdentifyItemRequestBody | undefined)?.src,
+		src: (req.body as Partial<ImageIdentifyInput> | undefined)?.src,
 		timeoutMs: IDENTIFY_TIMEOUT_MS,
 		url: req.url,
 	});
 	req.setTimeout(IDENTIFY_TIMEOUT_MS);
 	res.setTimeout(IDENTIFY_TIMEOUT_MS);
 
-	const body = req.body as IdentifyItemRequestBody;
+	const body = req.body as Partial<ImageIdentifyInput>;
 	const source = body.src?.trim();
 
 	if (!source) {

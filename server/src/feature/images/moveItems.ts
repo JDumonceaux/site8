@@ -1,26 +1,15 @@
+import type { ImageMoveInput, ImageMoveResponse } from "@site8/shared";
 import type { Request, Response } from "express";
 
 import { badRequest, ok } from "../../lib/http/ResponseHelper.js";
 import { getImagesApiService } from "../../utils/ServiceFactory.js";
-
-type MoveItemsResponse = {
-	readonly movedCount: number;
-	readonly ok: boolean;
-	/**
-	Sources not moved because the target folder already has that file name
-	*/
-	readonly skippedSrcs: readonly string[];
-};
+import { TARGET_FOLDER_NOT_FOUND } from "./imageUtils.js";
 
 export const moveItems = async (
 	req: Request,
-	res: Response<MoveItemsResponse | { error: string }>,
+	res: Response<ImageMoveResponse | { error: string }>,
 ): Promise<void> => {
-	type MoveItemsRequestBody = {
-		readonly imageSrcs?: readonly string[];
-		readonly targetFolder?: string;
-	};
-	const body = req.body as MoveItemsRequestBody;
+	const body = req.body as Partial<ImageMoveInput>;
 	const { imageSrcs } = body;
 
 	if (!Array.isArray(imageSrcs) || imageSrcs.length === 0) {
@@ -35,11 +24,16 @@ export const moveItems = async (
 		return;
 	}
 
-	const service = getImagesApiService();
-	const { movedCount, skippedSrcs } = await service.moveImagesToFolder(
-		imageSrcs,
-		targetFolder,
-	);
+	try {
+		const { movedCount, skippedSrcs } =
+			await getImagesApiService().moveImagesToFolder(imageSrcs, targetFolder);
 
-	ok(res, { movedCount, ok: true, skippedSrcs }, "Images:moveItems");
+		ok(res, { movedCount, ok: true, skippedSrcs }, "Images:moveItems");
+	} catch (error) {
+		if (error instanceof Error && error.message === TARGET_FOLDER_NOT_FOUND) {
+			badRequest(res, TARGET_FOLDER_NOT_FOUND);
+			return;
+		}
+		throw error;
+	}
 };

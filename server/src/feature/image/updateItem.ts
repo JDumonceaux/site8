@@ -1,13 +1,13 @@
+import {
+	ImageUpdateInputSchema,
+	type ImageUpdateResponse,
+} from "@site8/shared";
 import type { Request, Response } from "express";
+import * as v from "valibot";
 
 import { badRequest, conflict, ok } from "../../lib/http/ResponseHelper.js";
 import { getImageService } from "../../utils/ServiceFactory.js";
-
-type UpdateItemResponse = {
-	readonly id: number;
-	readonly ok: boolean;
-	readonly src: string;
-};
+import { TARGET_FOLDER_NOT_FOUND } from "../images/imageUtils.js";
 
 const isConflictMessage = (message: string): boolean =>
 	message === "File name already exists" ||
@@ -17,57 +17,26 @@ const BAD_REQUEST_MESSAGES = new Set([
 	"File extension cannot be changed",
 	"File name cannot contain /, \\ or ..",
 	"File name must be at least 3 characters",
-	"Image record is missing a fileName",
+	TARGET_FOLDER_NOT_FOUND,
 ]);
 
 export const updateItem = async (
 	req: Request,
-	res: Response<UpdateItemResponse | { error: string }>,
+	res: Response<ImageUpdateResponse | { error: string }>,
 ): Promise<void> => {
-	type UpdateItemRequestBody = {
-		readonly description?: string;
-		readonly src?: string;
-		readonly targetFileName?: string;
-		readonly targetFolder?: string;
-		readonly title?: string;
-	};
-	const {
-		description,
-		src,
-		targetFileName: rawTargetFileName,
-		targetFolder: rawTargetFolder,
-		title: rawTitle,
-	} = req.body as UpdateItemRequestBody;
-	const source = src?.trim();
+	const input = v.safeParse(ImageUpdateInputSchema, req.body);
 
-	if (!source?.startsWith("/images/")) {
-		badRequest(res, "src is required and must start with /images/");
+	if (!input.success) {
+		badRequest(res, input.issues.map((issue) => issue.message).join(" "));
 		return;
 	}
 
-	if (description !== undefined && typeof description !== "string") {
-		badRequest(res, "description must be a string");
-		return;
-	}
-
-	const targetFileName = rawTargetFileName?.trim();
-
-	if (!targetFileName) {
-		badRequest(res, "targetFileName is required");
-		return;
-	}
-
-	const targetFolder = rawTargetFolder?.trim();
-	const title = rawTitle?.trim();
-	const service = getImageService();
+	const { targetFolder, ...changes } = input.output;
 
 	try {
-		const result = await service.updateImage({
-			description,
-			src: source,
-			targetFileName,
+		const result = await getImageService().updateImage({
+			...changes,
 			targetFolderLabel: targetFolder,
-			title,
 		});
 
 		ok(

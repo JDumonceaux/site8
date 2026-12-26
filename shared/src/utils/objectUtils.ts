@@ -1,4 +1,4 @@
-export type IdType = {
+type IdType = {
 	readonly id: number;
 };
 

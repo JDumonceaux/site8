@@ -76,7 +76,7 @@ export class TravelService extends BaseDataService<Places> {
 		});
 	}
 
-	public async getAllItems(): Promise<Places | undefined> {
+	public async getAllItems(): Promise<Places> {
 		Logger.info(`TravelService: getAllItems called`);
 
 		try {
@@ -87,15 +87,15 @@ export class TravelService extends BaseDataService<Places> {
 			return { items: sortedItems, metadata: data.metadata };
 		} catch (error) {
 			Logger.error(`TravelService: getAllItems --> Error: ${String(error)}`);
-			return undefined;
+			throw error;
 		}
 	}
 
 	/**
 	 * Gets all places with enriched image data from images.json
-	 * @returns Places with full image details or undefined on error
+	 * @returns Places with full image details
 	 */
-	public async getPlacesWithImages(): Promise<Places | undefined> {
+	public async getPlacesWithImages(): Promise<Places> {
 		Logger.info(`TravelService: getPlacesWithImages called`);
 
 		try {
@@ -165,7 +165,7 @@ export class TravelService extends BaseDataService<Places> {
 			Logger.error(
 				`TravelService: getPlacesWithImages --> Error: ${String(error)}`,
 			);
-			return undefined;
+			throw error;
 		}
 	}
 

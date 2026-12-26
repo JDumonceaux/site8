@@ -1,7 +1,7 @@
 import type { MenuItem } from "@site8/shared";
 import type { Request, Response } from "express";
 
-import { internalError, notFound, ok } from "../../lib/http/ResponseHelper.js";
+import { internalError, ok } from "../../lib/http/ResponseHelper.js";
 import { Logger } from "../../utils/logger.js";
 import { getPlacesMenuService } from "../../utils/ServiceFactory.js";
 
@@ -21,11 +21,6 @@ export const getMenu = async (
 	try {
 		const placesMenuService = getPlacesMenuService();
 		const menu = await placesMenuService.getPlacesMenu();
-
-		if (!menu) {
-			notFound(res, "Places menu not found");
-			return;
-		}
 
 		ok(res, { items: menu, metadata: { title: "Travel" } }, handlerName);
 	} catch (error) {

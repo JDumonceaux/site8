@@ -1,13 +1,14 @@
-import type { ImageFiles } from "@site8/shared";
+import {
+	type ImageFiles,
+	MATCHED_FILTERS,
+	type MatchedFilter,
+} from "@site8/shared";
 
 import { createGetHandlerWithParams } from "../../lib/http/genericHandlers.js";
 import { getImagesApiService } from "../../utils/ServiceFactory.js";
 
-const VALID_MATCHED_VALUES = ["all", "matchedOnly", "unmatchedOnly"] as const;
-type MatchedFilter = (typeof VALID_MATCHED_VALUES)[number];
-
 const isValidMatchedFilter = (value: unknown): value is MatchedFilter =>
-	VALID_MATCHED_VALUES.includes(value as MatchedFilter);
+	MATCHED_FILTERS.includes(value as MatchedFilter);
 
 const errorResponse: ImageFiles = {
 	items: undefined,

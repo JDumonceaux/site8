@@ -9,5 +9,4 @@ export const getFolders = createCollectionHandler<string>({
 	defaultTitle: "Image Folders",
 	getService: foldersServiceAdapter,
 	handlerName: "Images:getFolders",
-	return204OnEmpty: false,
 });

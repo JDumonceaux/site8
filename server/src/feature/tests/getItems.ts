@@ -10,5 +10,4 @@ export const getTestsSorted = createGetHandler<Tests>({
 		return service.getTestsSorted();
 	},
 	handlerName: "Tests:getTestsSorted",
-	return204OnEmpty: false,
 });

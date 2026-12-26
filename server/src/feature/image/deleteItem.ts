@@ -1,18 +1,13 @@
+import type { ImageDeleteResponse } from "@site8/shared";
 import type { Request, Response } from "express";
 
 import { badRequest, ok } from "../../lib/http/ResponseHelper.js";
 import { getImageService } from "../../utils/ServiceFactory.js";
 import { parseImageSrc } from "../images/imageUtils.js";
 
-type DeleteItemResponse = {
-	readonly deletedFile: boolean;
-	readonly ok: boolean;
-	readonly removedEntries: number;
-};
-
 export const deleteItem = async (
 	req: Request,
-	res: Response<DeleteItemResponse | { error: string }>,
+	res: Response<ImageDeleteResponse | { error: string }>,
 ): Promise<void> => {
 	const source =
 		typeof req.query.src === "string" ? req.query.src.trim() : undefined;

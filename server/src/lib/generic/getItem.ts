@@ -1,46 +1,33 @@
 import type { Page } from "@site8/shared";
+import type { Request, Response } from "express";
 
-import { Logger } from "../../utils/logger.js";
 import { getGenericService } from "../../utils/ServiceFactory.js";
-import { createGetHandlerWithParams } from "../http/genericHandlers.js";
+import { internalError, notFound, ok } from "../http/ResponseHelper.js";
 
 /**
  * Handler for retrieving a page item by name and optional parent
- * Route: GET /generic/:parent?/:name
+ * Route: GET /generic/:parent?/:name (requireName has checked the name)
  */
-export const getItemByName = createGetHandlerWithParams<Page>({
-	errorResponse: {} as Page,
-	getData: async (req) => {
-		const { name, parent = "generic" } = req.params;
-		const actualParent = parent;
+export const getItemByName = async (
+	req: Request,
+	res: Response<Page | { error: string }>,
+): Promise<void> => {
+	const { name = "", parent = "generic" } = req.params as {
+		name?: string;
+		parent?: string;
+	};
 
-		Logger.info(
-			`getItemByName: Fetching item '${name}' with parent '${actualParent}'`,
-		);
+	try {
+		const page = await getGenericService().getItem(parent, name);
 
-		const service = getGenericService();
-		const result = await service.getItem(actualParent, name ?? "");
-
-		if (!result) {
-			Logger.warn(`getItemByName: No item found for '${name}'`);
-			throw new Error(`Page not found: ${name}`);
+		if (page) {
+			ok(res, page, "Generic:getItemByName");
+		} else {
+			notFound(res, `Page not found: ${name}`);
 		}
-
-		Logger.info(`getItemByName: Found item with id ${result.id}`);
-		return result;
-	},
-	handlerName: "Generic:getItemByName",
-	return204OnEmpty: false,
-	validateParams: (req) => {
-		const { name } = req.params;
-
-		if (!name || name.trim() === "") {
-			return {
-				errorMessage: "Invalid parameter: name is required and cannot be empty",
-				isValid: false,
-			};
-		}
-
-		return { isValid: true };
-	},
-});
+	} catch (error) {
+		internalError(res, "Generic:getItemByName", error, {
+			error: "Failed to load the page",
+		});
+	}
+};

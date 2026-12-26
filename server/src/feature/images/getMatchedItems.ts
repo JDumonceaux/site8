@@ -11,5 +11,4 @@ export const getMatchedItems = createCollectionHandler<ImageFile>({
 	defaultTitle: "Matched Images",
 	getService: matchedImagesServiceAdapter,
 	handlerName: "Images:getMatchedItems",
-	return204OnEmpty: false,
 });

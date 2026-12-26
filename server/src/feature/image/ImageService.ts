@@ -1,6 +1,7 @@
 import { constants as fsConstants } from "node:fs";
 import { access, mkdir, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
+import type { ImageAddInput } from "@site8/shared";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { withFileLock } from "../../lib/filesystem/fileLock.js";
@@ -11,6 +12,7 @@ import {
 	findImageRecords,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
+	TARGET_FOLDER_NOT_FOUND,
 	toCapitalizedFolderName,
 	toImageSrc as toImageSource,
 } from "../images/imageUtils.js";
@@ -87,6 +89,15 @@ const buildUpdatedImageItem = (
 // ImageService
 // ---------------------------------------------------------------------------
 
+const doesPathExist = async (absolutePath: string): Promise<boolean> => {
+	try {
+		await access(absolutePath, fsConstants.F_OK);
+		return true;
+	} catch {
+		return false;
+	}
+};
+
 const parseSourceOrThrow = (
 	src: string,
 ): { readonly fileName: string; readonly folder: string } => {
@@ -122,10 +133,7 @@ export class ImageService {
 	// -------------------------------------------------------------------------
 
 	public async addItem(
-		entry: { readonly fileName: string; readonly folder: string } & Record<
-			string,
-			unknown
-		>,
+		entry: ImageAddInput["entry"],
 	): Promise<{ readonly id: number }> {
 		return withFileLock(FilePath.getDataDir("images.json"), async () => {
 			const imagesIndex = await this.readIndex();
@@ -136,12 +144,7 @@ export class ImageService {
 					? Math.max(...items.map((item) => item.id ?? 0)) + 1
 					: 1;
 
-			type ImagesJsonEntry = {
-				readonly fileName: string;
-				readonly folder: string;
-				readonly id: number;
-			} & Record<string, unknown>;
-			const newEntry: ImagesJsonEntry = { ...entry, id: newId };
+			const newEntry: ImagesIndexItem = { ...entry, id: newId };
 
 			await this.writeIndex({ ...imagesIndex, items: [...items, newEntry] });
 
@@ -257,28 +260,19 @@ export class ImageService {
 			// 2. If no match, add a new record (upsert)
 			const recordId = this.resolveRecordId(sourceItem, items);
 
-			const resolvedCurrentFileName = sourceItem?.fileName ?? currentFileName;
-
-			if (
-				typeof resolvedCurrentFileName !== "string" ||
-				!resolvedCurrentFileName
-			) {
-				throw new Error("Image record is missing a fileName");
-			}
-
-			// The src comes from the folder on disk; the record's folder may be stale.
-			const resolvedCurrentFolder = currentFolder;
+			// From here on, use the name and folder in the src. They come from the
+			// disk, while the record's folder or letter case may be out of date.
 
 			// 3. Validate target file name
 			const targetFileName = this.validateTargetFileName(
 				params.targetFileName,
-				resolvedCurrentFileName,
+				currentFileName,
 			);
 
 			// 4. Resolve target folder (keep current folder if no new folder label given)
 			const targetFolder = await this.resolveTargetFolder(
 				params.targetFolderLabel,
-				resolvedCurrentFolder,
+				currentFolder,
 			);
 
 			// 5. Guard against a different index entry already occupying the target
@@ -291,19 +285,14 @@ export class ImageService {
 			// 6. Build absolute paths and move/rename the physical file if needed
 			const sourceAbsolutePath = path.join(
 				FilePath.getImageDirAbsolute(),
-				normalizeFolder(
-					path.join(resolvedCurrentFolder, resolvedCurrentFileName),
-				),
+				normalizeFolder(path.join(currentFolder, currentFileName)),
 			);
 			const targetAbsolutePath = path.join(
 				FilePath.getImageDirAbsolute(),
 				normalizeFolder(path.join(targetFolder, targetFileName)),
 			);
 
-			const isSamePath =
-				sourceAbsolutePath.toLowerCase() === targetAbsolutePath.toLowerCase();
-
-			if (!isSamePath) {
+			if (sourceAbsolutePath !== targetAbsolutePath) {
 				await this.moveImageFile(sourceAbsolutePath, targetAbsolutePath);
 			}
 
@@ -328,8 +317,8 @@ export class ImageService {
 			};
 
 			const baseForNew: ImagesIndexItem = {
-				fileName: resolvedCurrentFileName,
-				folder: resolvedCurrentFolder,
+				fileName: currentFileName,
+				folder: currentFolder,
 				id: recordId,
 			};
 
@@ -403,7 +392,7 @@ export class ImageService {
 		const targetFolderName =
 			await this.resolveCurrentYearFolderName(targetFolderLabel);
 		if (!targetFolderName) {
-			throw new Error("Target folder not found");
+			throw new Error(TARGET_FOLDER_NOT_FOUND);
 		}
 		const year = String(getCurrentYear());
 		return normalizeFolder(path.join(year, targetFolderName));
@@ -417,19 +406,20 @@ export class ImageService {
 		sourceAbsolutePath: string,
 		targetAbsolutePath: string,
 	): Promise<void> {
-		try {
-			await access(targetAbsolutePath, fsConstants.F_OK);
-			throw new Error("File name already exists");
-		} catch (error) {
-			if (
-				!(error instanceof Error) ||
-				error.message === "File name already exists"
-			) {
-				throw error;
-			}
-		}
+		const targetDir = path.dirname(targetAbsolutePath);
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- paths are constructed from validated rename params
-		await mkdir(path.dirname(targetAbsolutePath), { recursive: true });
+		await mkdir(targetDir, { recursive: true });
+		// Windows finds the source itself when only the letter case changes, so
+		// that case looks for the exact new name instead.
+		const isCaseChange =
+			sourceAbsolutePath.toLowerCase() === targetAbsolutePath.toLowerCase();
+		const isTaken = isCaseChange
+			? // eslint-disable-next-line security/detect-non-literal-fs-filename -- see above
+				(await readdir(targetDir)).includes(path.basename(targetAbsolutePath))
+			: await doesPathExist(targetAbsolutePath);
+		if (isTaken) {
+			throw new Error("File name already exists");
+		}
 		// eslint-disable-next-line security/detect-non-literal-fs-filename -- paths are constructed from validated rename params
 		await rename(sourceAbsolutePath, targetAbsolutePath);
 	}

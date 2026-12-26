@@ -14,5 +14,4 @@ export const getItems = createCollectionHandler<MenuItem>({
 	defaultTitle: "Menu",
 	getService: menuServiceAdapter,
 	handlerName: "Menu:getItems",
-	return204OnEmpty: true,
 });

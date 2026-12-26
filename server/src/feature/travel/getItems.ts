@@ -11,12 +11,7 @@ export const getItems = createGetHandler<Places>({
 		items: [],
 		metadata: { title: "Travel" },
 	},
-	getData: async () => {
-		const service = getTravelService();
-		const result = await service.getPlacesWithImages();
-		return result ?? { items: [], metadata: { title: "Travel" } };
-	},
+	getData: async () => getTravelService().getPlacesWithImages(),
 	getItemCount: (data) => data.items?.length ?? 0,
 	handlerName: "getItems",
-	return204OnEmpty: true,
 });

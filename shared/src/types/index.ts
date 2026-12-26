@@ -7,6 +7,22 @@ export type { Collection } from "./Collection.js";
 export type { IndexedPair } from "./Common.js";
 export type { ImageFile, ImageFiles } from "./ImageFiles.js";
 export type { ImageItem } from "./ImageItem.js";
+export type {
+	ImageAddInput,
+	ImageDeleteResponse,
+	ImageIdentifyInput,
+	ImageIdentifyResponse,
+	ImageMoveInput,
+	ImageMoveResponse,
+	ImageUpdateInput,
+	ImageUpdateResponse,
+	MatchedFilter,
+} from "./ImageRequests.js";
+export {
+	ImageAddInputSchema,
+	ImageUpdateInputSchema,
+	MATCHED_FILTERS,
+} from "./ImageRequests.js";
 export type { Image, Images } from "./Images.js";
 export { ImageSchema } from "./Images.js";
 export type { MenuItem, Menus } from "./Menus.js";
@@ -33,6 +49,7 @@ export type {
 	TestFileItem,
 	TestFileSection,
 	TestGroup,
+	TestGroupsResponse,
 	TestInput,
 	TestSection,
 	Tests,

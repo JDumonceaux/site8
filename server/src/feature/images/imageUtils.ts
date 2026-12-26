@@ -38,6 +38,8 @@ export const findImageRecords = <
 	return exactMatch ? [exactMatch] : sameName;
 };
 
+export const TARGET_FOLDER_NOT_FOUND = "Target folder not found";
+
 export const toImageSrc = (folder: string, fileName: string): string => {
 	const normalizedFolder = normalizeFolder(folder);
 	return !normalizedFolder || normalizedFolder === "."

@@ -5,16 +5,10 @@ import type {
 	GetHandlerWithParamsConfig,
 } from "./genericHandlerTypes.js";
 
-import { badRequest, internalError, noContent, ok } from "./ResponseHelper.js";
+import { badRequest, internalError, ok } from "./ResponseHelper.js";
 
 export const createGetHandler = <T>(config: GetHandlerConfig<T>) => {
-	const {
-		errorResponse,
-		getData,
-		getItemCount,
-		handlerName,
-		return204OnEmpty = false,
-	} = config;
+	const { errorResponse, getData, getItemCount, handlerName } = config;
 
 	return async (_req: Request, res: Response<T>): Promise<void> => {
 		try {
@@ -22,18 +16,7 @@ export const createGetHandler = <T>(config: GetHandlerConfig<T>) => {
 
 			const data = await getData();
 
-			if (getItemCount && return204OnEmpty) {
-				const itemCount = getItemCount(data);
-
-				if (itemCount === 0) {
-					noContent(res, handlerName, "No items found");
-					return;
-				}
-
-				ok(res, data, handlerName, itemCount);
-			} else {
-				ok(res, data, handlerName);
-			}
+			ok(res, data, handlerName, getItemCount?.(data));
 		} catch (error) {
 			internalError(res, handlerName, error, errorResponse);
 		}
@@ -43,14 +26,8 @@ export const createGetHandler = <T>(config: GetHandlerConfig<T>) => {
 export const createGetHandlerWithParams = <T>(
 	config: GetHandlerWithParamsConfig<T>,
 ) => {
-	const {
-		errorResponse,
-		getData,
-		getItemCount,
-		handlerName,
-		return204OnEmpty = false,
-		validateParams,
-	} = config;
+	const { errorResponse, getData, getItemCount, handlerName, validateParams } =
+		config;
 
 	return async (req: Request, res: Response<T>): Promise<void> => {
 		try {
@@ -70,18 +47,7 @@ export const createGetHandlerWithParams = <T>(
 
 			const data = await getData(req);
 
-			if (getItemCount && return204OnEmpty) {
-				const itemCount = getItemCount(data);
-
-				if (itemCount === 0) {
-					noContent(res, handlerName, "No items found");
-					return;
-				}
-
-				ok(res, data, handlerName, itemCount);
-			} else {
-				ok(res, data, handlerName);
-			}
+			ok(res, data, handlerName, getItemCount?.(data));
 		} catch (error) {
 			internalError(res, handlerName, error, errorResponse);
 		}

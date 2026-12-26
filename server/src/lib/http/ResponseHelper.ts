@@ -93,23 +93,6 @@ export const internalError = <T>(
 };
 
 /**
- * Sends a 204 No Content response
- * @param res - Express response object
- * @param handlerName - Name of the handler for logging
- * @param reason - Optional reason for 204 (e.g., "No items found")
- */
-export const noContent = (
-	res: Response,
-	handlerName: string,
-	reason?: string,
-): void => {
-	if (reason) {
-		Logger.info(`${handlerName}: ${reason}`);
-	}
-	res.sendStatus(204);
-};
-
-/**
  * Sends a 404 Not Found response
  * @param res - Express response object
  * @param errorMessage - Error message
