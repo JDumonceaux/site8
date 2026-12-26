@@ -22,7 +22,7 @@ Use absolute paths for the working directories.
 | 5    | repository root | `npm i`                    |
 
 - **Why no `--legacy-peer-deps`:** `eslint-plugin-import` (all three packages) and `eslint-plugin-jsx-a11y` (client) list ESLint only up to 9 as a peer. Each `package.json` has an override, `"eslint-plugin-import": { "eslint": "$eslint" }`, that accepts the installed ESLint 10 instead, so a plain `npm i` works and Dependabot can install too. Remove an override once that plugin accepts ESLint 10 (check with `npm view eslint-plugin-import peerDependencies`).
-- **Why the root install:** the root `package.json` holds the Biome version that the editor extension uses. It has no peer conflict, so it does not need the flag.
+- **Why the root install:** the root `package.json` holds the Biome version that the editor extension uses.
 
 ## Blocked install scripts
 

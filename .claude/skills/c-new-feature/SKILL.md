@@ -23,7 +23,7 @@ Read the existing files, then wire up only what is missing. Check:
 
 - **Shared**: type file in `shared/src/types/`, exported from `shared/src/types/index.ts` (which `shared/src/index.ts` re-exports)
 - **Server**: handlers in `server/src/feature/<name>/`; router in `server/src/app/routes/<name>Router.ts` that exports `routeConfig` and a router named after the file (registration is automatic); any service has a getter in `server/src/utils/ServiceFactory.ts`; any new data file exists in `server/data/`
-- **Client**: endpoint in `ServiceUrl` (or an `ENDPOINT_*` builder) in `client/src/lib/utils/constants.ts`; query hook; page in `client/src/feature/<name>/`; lazy import and `<Route>` in the right file under `client/src/app/routes/` (`publicRoutes.tsx`, `authRoutes.tsx` or `protectedContentRoutes.tsx`)
+- **Client**: endpoint in `ServiceUrl` (or an `ENDPOINT_*` builder) in `client/src/lib/utils/constants.ts`; query hook; page in `client/src/feature/<name>/`; lazy import and `<Route>` in the right file under `client/src/app/routes/` (`PublicRoutes.tsx`, `AuthRoutes.tsx` or `ProtectedContentRoutes.tsx`)
 - **Tests**: client hooks and logic have tests beside them; write any that are missing in Phase 4f
 
 Show the user the gap list. If source files (not just wiring) are missing, say so and ask for them rather than inventing them. Then go to Phase 4.
@@ -93,9 +93,9 @@ Work in dependency order: shared → server → client.
 - Handlers go in `server/src/feature/<domain>/` with the signature `async (req: Request, res: Response): Promise<void>`. Wrap each one in `asyncHandler` from `server/src/utils/routerUtils.ts` when adding it to the router, so rejected promises reach the error handler.
 - Local imports need the `.js` extension (`moduleResolution: NodeNext`).
 - Filter and sort on the server, never in the client.
-- Send responses with the helpers in `server/src/lib/http/ResponseHelper.ts` (`ok`, `created`, `noContent`, `badRequest`, `notFound`, `conflict`, `internalError`). Do not call `res.json()` or `res.status()` directly.
+- Send responses with the helpers in `server/src/lib/http/ResponseHelper.ts` (`ok`, `created`, `badRequest`, `notFound`, `conflict`, `internalError`). Do not call `res.json()` or `res.status()` directly.
 - Validate input before using it: parse `:id` params with `Number.parseInt` and return `badRequest` on `NaN` (see `server/src/feature/test/getItem.ts`), use the validators in `server/src/middleware/` where they fit, and check request bodies with a Valibot schema and `safeParse`, returning `badRequest` when it fails.
-- Catch errors in the handler and send `internalError(res, '<Domain>:<handler>', error)`; map expected service errors with `isNotFoundError` / `isConflictError` to `notFound` / `conflict`.
+- Catch errors in the handler and send `internalError(res, '<Domain>:<handler>', error)`. Check for an expected missing item or conflict before that, and answer with `notFound` or `conflict`.
 - Data lives in JSON files in `server/data/`. A service extends `BaseDataService<T>` with `filePath: FilePath.getDataDir('<file>.json')` and uses `readFile()` / `writeData()`; see `server/src/feature/travel/TravelService.ts` and the `c-json-data` skill.
 - Never call `new Service()` in a handler or router. Add a getter to the `ServiceContainer` class in `ServiceFactory.ts`, and export a matching function:
 
@@ -128,7 +128,7 @@ thingsRouter.post('/', asyncHandler(addThing));
 
 A read-only router with one `GET /` can use `createSimpleRouter` instead, as `menuRouter.ts` does.
 
-Requests time out after 2 seconds (`SERVER_CONFIG.REQUEST_TIMEOUT_MS`) except under `/api/gemini`. For another slow endpoint, extend the skip list in the timeout middleware in `server/src/server.ts` and say so in the plan.
+Requests time out after 2 seconds (`SERVER_CONFIG.REQUEST_TIMEOUT_MS`) except under `/api/gemini`. For another slow endpoint, call `req.setTimeout(ms)` and `res.setTimeout(ms)` inside its handler, as `server/src/feature/image/identifyItem.ts` does, and say so in the plan.
 
 ### 4c. Client data
 
@@ -158,12 +158,12 @@ If the endpoint depends on an ID or a filter, call `useQuery` directly as `clien
 - In `onError`, report the failure
 - Return `isPending`, so the form can prevent a second submit
 
-**Slow endpoints:** if the server route skips the 2-second limit, pass a `timeoutMs` above the client's 10-second default in the `apiClient` options. Leave it out everywhere else.
+**Slow endpoints:** if the server handler raises the 2-second limit, pass a matching `timeoutMs` and `retries: 0` in the `apiClient` options. Leave both out everywhere else.
 
 ### 4d. Client UI
 
 - Use components from `client/src/common/` instead of raw `<input>`, `<button>` or `<textarea>`: `Input` (default export of `@common/input/Input`, with `Input.Text`, `Input.Email` and so on), `Button` from `@common/button/Button`, `Dialog` from `@common/dialog/Dialog`. Read the component for its props first. See the `c-material-ui` skill.
-- Register the page in the matching route list in `client/src/app/routes/`: `protectedContentRoutes.tsx` for pages behind sign-in, `publicRoutes.tsx` otherwise:
+- Register the page in the matching route list in `client/src/app/routes/`: `ProtectedContentRoutes.tsx` for pages behind sign-in, `PublicRoutes.tsx` otherwise:
 
 ```tsx
 const ThingsPage = lazy(async () => import('../../feature/things/ThingsPage'));

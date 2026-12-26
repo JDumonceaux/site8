@@ -32,7 +32,7 @@ A reusable reference of prompts for common code quality, review, and debugging t
 - Review components for missing `key` props on list-rendered elements.
 - Find `useEffect` hooks with missing or incorrect dependency arrays.
 - Look for prop types passed as `undefined` that cause "Edit undefined" or similar display bugs. Add fallback values.
-- Check for unnecessary re-renders: are callbacks passed to children memoized with `useCallback`? Are expensive computations wrapped in `useMemo`?
+- Check for unnecessary re-renders in functions the React Compiler skips. Do not add `useMemo`, `useCallback` or `memo` elsewhere; the compiler already memoizes.
 - Are there components that do more than one thing? Identify candidates for splitting into focused sub-components.
 - Find any `StrictMode` wrappers applied more than once in the component tree.
 - Check for redundant `Suspense` boundaries wrapping the same lazy-loaded content.

@@ -6,7 +6,7 @@ argument-hint: "What to build, restyle or review"
 
 # Material 3 UI
 
-The client has its own Material 3 component library, built with styled-components and Radix and shared with the magic project. Work within it: make pages clear and consistent, not visually distinctive. Do not add another UI library, font, palette or icon set; icons come from lucide-react through `@common/icons`. `.github/instructions/typescript-react.instructions.md` forbids Font Awesome.
+The client has its own Material 3 component library, built with styled-components and Radix and shared with the magic project. Work within it: make pages clear and consistent, not visually distinctive. Do not add another UI library, font, palette or icon set; icons come from lucide-react through `@common/icons`. `.github/instructions/general-coding.instructions.md` forbids Font Awesome.
 
 `client/src/common/README.md` lists every shared component by folder, including the site8-only ones.
 
@@ -18,7 +18,7 @@ Look in `client/src/common/` first, then at the closest existing page in `client
 | --- | --- |
 | App shell (app bar, navigation rail and drawer) | `layout/Layout`, mounted by `feature/layouts/unified-layout/UnifiedLayout` |
 | Page structure | `Layout.Main` (with `hasLeftMargin` and `hasRightMargin`) around the page, `Layout.PageHeader` for the title and its actions |
-| Subject menu beside the content | `layout/WithSideMenu` (`menu`, `isMenuVisible`); the menu itself is a named `nav`, such as `MenuPanel` from `feature/generic/MenuPanel` with `ItemRender` rows |
+| Subject menu beside the content | `layout/WithSideMenu` (`menu`, `isMenuVisible`); the menu itself is a named `nav`, such as `MenuPanel` from `feature/generic/menuPanel` with `ItemRender` rows |
 | Page title with actions | `layout/PageHeader`, `layout/PageTitle` |
 | Document title and meta tags | `meta/Meta`; every page renders one |
 | Section heading, prose | `SectionHeading`, `Paragraph` from `typography/Typography` |
@@ -27,17 +27,16 @@ Look in `client/src/common/` first, then at the closest existing page in `client
 | Action with an icon only | `button/icon-button/IconButton` (`aria-label` is required), inside `tooltip/Tooltip` |
 | Main action plus related alternatives | `button/SplitButton` |
 | Navigation | A link: `link/link-button/LinkButton`, `link/styled-link/StyledLink`, `text-link/TextLink` |
-| Button that looks like plain text | `link/styled-plain-button/StyledPlainButton` |
-| Form fields | `input/Input` (`Input.Text`, `Input.Email`, `Input.Password`, `Input.Select`, `Input.Checkbox`, …), `date-picker/`, `switch/Switch`. Give each field a `name` when the form is read with `FormData` (the auth pages); `Input.File` controls its value, so use a hidden native file input behind a `Button` instead (see `feature/file-upload`) |
+| Form fields | `input/Input` (`Input.Text`, `Input.Email`, `Input.Password`, `Input.Select`, `Input.Checkbox`, …), `date-picker/`, `switch/Switch`. Give each field a `name` when the form is read with `FormData` (the auth pages); `Input.File` controls its value, so use a hidden native file input behind a `Button` instead |
 | List of actions | `menus/Menu`; `menus/PopoverPanel` only for custom content |
 | Confirm an action | `dialog/ConfirmationDialog` |
 | Short focused task | `dialog/Dialog`, with `fullScreenOnCompact` for long forms |
 | Filters or settings beside the page | `side-sheet/SideSheet` |
-| Tabular data | `table/table`, with `table/scrolledHeaderShadow` for sticky headers |
+| Tabular data | `table/table` |
 | Simple or sortable list | `list/List` |
 | Grouped content | `card/Card`; `CardAction` if the whole card is one action |
 | Removable or selectable values | `InputChip` in a `ChipSet`, from `chip/Chip` |
-| Loading, error with retry, empty | `data-state`; for a page-specific skeleton, `styled(SkeletonBlock)` from `fallback/SkeletonBlock` |
+| Loading, error with retry, empty | `data-state`; for a page-specific skeleton, `styled(SkeletonBlock)` from `fallback/skeletonBlock` |
 | Errors inside one feature | `error-boundary` |
 | Result of an action | `snackbar/useSnackbar` |
 | Icons | The `@common/icons` barrel only. Brand logos (Amazon, Facebook, Google) are local SVGs there |
@@ -66,7 +65,7 @@ The default size, `sm` (40px), suits nearly everything.
 
 - Check that a token exists before using it. Only part of the Material type, motion and elevation scales is defined, and a misspelled variable fails silently.
 - Never edit `theme.css` by hand. It is generated from `client/src/lib/theme/colorScheme.ts` (seed `#5c786e`, the same as magic), and `colorScheme.test.ts` fails when the two drift apart.
-- No literal colors, and no separate light and dark rules: the roles already switch. The exception is a color that is itself content, such as the Pantone swatch in `custom/pantone-color`. Give such swatches an `outline-variant` border.
+- No literal colors, and no separate light and dark rules: the roles already switch. The exception is a color that is itself content. Give such swatches an `outline-variant` border.
 - Pair each container with its own text role: `primary` with `on-primary`, `secondary-container` with `on-secondary-container`, `surface*` with `on-surface` or `on-surface-variant`.
 - Separate regions with surface container levels first. Save shadows for things that float or that content scrolls under.
 - Use `error` roles only for errors and destructive actions, not for emphasis.

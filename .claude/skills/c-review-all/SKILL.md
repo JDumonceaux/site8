@@ -1,6 +1,6 @@
 ---
 name: c-review-all
-description: "Run every recurring review of the site8 monorepo, or chosen ones: sorting, ESLint top 10, dead code, bugs, repeated patterns, code that belongs in shared, client/server contract gaps, modern TypeScript, JavaScript, React and CSS, React Compiler, UI consistency, TanStack Query, JSON data files, performance, Storybook, test coverage, config files, data safety, security and privacy, dependencies, package.json files, automation, accessibility, end-to-end journeys, failure handling, type strictness, and the project's own skills and docs. Reports one numbered plan and edits only what the user approves. Use when the user says 'c-review-all', 'run all the checks', 'full review', 'review everything', 'which checks are there', or asks for a deep review of a folder or package, what should move to shared, a performance, security, accessibility or data safety review, or a review of a skill, config, package.json, or story and test coverage. Not for reviewing a diff or pull request; use code-review for that."
+description: "Run recurring whole-repo reviews of the site8 monorepo, or chosen ones: code quality, modernization, UI, performance, tests, security and data safety, dependencies, configs, and the project's own skills and docs. Reports one numbered plan and edits only what the user approves. Use when the user says 'c-review-all', asks for a full review or which checks exist, or wants a deep review of one area, folder or package. Not for reviewing a diff or pull request; use code-review for that."
 argument-hint: "Optional: check names and/or a scope, for example 'css react client/src/common', 'skills', or 'list'"
 ---
 
@@ -100,7 +100,7 @@ Read the code in scope closely, looking for wrong results rather than style. The
 
 - **Saved data**: opening and saving an item unchanged must not alter it. Check fields a handler copies by hand (as `useTravelMutations` lists every `Place` field), dates, coordinates (`lat`, `lon`) in all four directions, and fields a Valibot schema strips.
 - **Filters that match everyone**: a query option the server ignores, such as an unknown `matched` or `folder` value on `/api/images`, then used by a bulk action such as moving images.
-- **Drifted copies**: near-identical code where only one copy has a fix, such as the two snackbar folders.
+- **Drifted copies**: near-identical code where only one copy has a fix.
 - **Leftovers**: code that no longer does anything, such as `const trimmed = value`, and garbled characters in text.
 - **Files read, changed and written back**: simultaneous saves that lose entries, duplicate IDs from `getNextId`, or one invalid entry that blocks or empties the whole list.
 - **Failures**: a multi-file change that stops half way, stale data after a save, or a timeout passed in the wrong argument.
@@ -224,7 +224,7 @@ Follow every path that writes to a file in `server/data/` or to the image folder
 - **All or nothing**: a change that touches several files (an image file and `images.json`, a page in `pages.json` and its `pages/*.txt`) leaves them consistent if it fails part way.
 - **Scope**: an empty, missing or unknown filter or ID list never widens a write to every item. Bulk actions show a count and ask first.
 - **References**: deletes leave no orphans, such as menu entries for a removed page, `images.json` entries for a deleted file, or place images that no longer exist.
-- **Concurrent use**: two requests or two tabs that read, change and write the same file. Every write replaces the whole file with no lock, so the second save can drop the first.
+- **Concurrent use**: two requests or two tabs that read, change and write the same file. Every read-change-write must run inside `withWriteLock` or `withFileLock`; report each writer that does not.
 - **Files**: writes go to a temporary file and are then renamed. `FileService.writeFile` writes in place today, so a crash mid-write can leave a truncated file.
 
 ### Security and privacy
@@ -258,7 +258,7 @@ Review the four `package.json` files for entries that are unneeded, missing or w
 - **Undeclared packages**: anything imported or run by a script but present only through another package.
 - **Overrides**: remove each one in the copy. Propose deleting it if the versions and audit results stay the same.
 - **Install scripts**: packages whose install scripts npm blocks (`npm install-scripts ls`), and whether each one is needed.
-- **Scripts and exports**: each command runs, each path exists (for example `tools/git-commit-message.*`), and nothing bypasses `c-update-packages`.
+- **Scripts and exports**: each command runs, each path exists, and nothing bypasses `c-update-packages`.
 - **Agreement**: version ranges, `engines`, `packageManager` and `license` match across packages and the local install. Client-only or server-only differences can be intended.
 
 ### Automation

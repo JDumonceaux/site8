@@ -17,6 +17,6 @@
     "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck && npm --prefix shared run typecheck"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11"
+    "@biomejs/biome": "2.6.12"
   }
 }

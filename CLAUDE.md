@@ -24,20 +24,6 @@ See `.github/instructions/` for full coding standards. Critical reminders:
   - Use when writing, reviewing, or refactoring code.
   - Focus on surgical changes, explicit assumptions, and verifiable outcomes.
 
-## Routing Policy
-
-- Planning tasks: use the current session model; no specific planning model is required.
-  - Scope: discovery, outlining, decomposition, sequencing, and risk checks.
-  - Outputs: concise plan, assumptions, constraints, and acceptance criteria.
-
-- Coding tasks: use the current session model; no specific coding model is required.
-  - Scope: implementation, refactors, debugging, test updates, and code review comments.
-  - Outputs: production-ready code changes aligned with repository conventions.
-
-- Handoff from planning to coding:
-  - Convert the approved plan into concrete file-level changes.
-  - Keep edits minimal and verify with lint/type-check for touched files.
-
 ## Related Config
 
 - See .claude/config.md for extended project configuration.
@@ -51,4 +37,3 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.

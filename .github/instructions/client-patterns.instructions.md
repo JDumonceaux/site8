@@ -177,7 +177,7 @@ For one-off checks, use `v.safeParse(schema, data)` and handle `result.issues`.
 ## Styling and UI
 
 - Style with **styled-components 6**. Use transient props (`$selected`, `$width`) for style-only props so they do not reach the DOM.
-- Build interactive primitives on the installed **Radix UI** packages (dialog, dropdown menu, tooltip, switch, toggle, label, form, accordion, avatar, visually hidden). Reuse the wrappers in `client/src/common/` (`button`, `dialog`, `input`, `switch`, `snackbar`, ...) before writing new ones. Style with the Material 3 `--md-sys-*` tokens and use lucide icons from `@common/icons`. See the `c-material-ui` skill.
+- Build interactive primitives on the installed **Radix UI** packages (dialog, tooltip, switch, label, form, avatar, accessible icon, visually hidden). Reuse the wrappers in `client/src/common/` (`button`, `dialog`, `input`, `switch`, `snackbar`, ...) before writing new ones. Style with the Material 3 `--md-sys-*` tokens and use lucide icons from `@common/icons`. See the `c-material-ui` skill.
 - Group CSS properties in this order:
   1. **Positioning** — `position`, `top`, `right`, `bottom`, `left`, `z-index`
   2. **Box model** — `display`, `flex-*`, `grid-*`, `width`, `height`, `margin`, `padding`, `border`
@@ -215,6 +215,6 @@ AWS Amplify (`aws-amplify`, `@aws-amplify/ui-react`), switched on by `VITE_USE_A
 ## Adding a New Page / Feature
 
 1. Create `client/src/feature/<name>/` with the page component (e.g., `<Name>Page.tsx`), its hooks, and a `types.ts` if needed.
-2. Add a `React.lazy` import and a `<Route>` to the right file in `client/src/app/routes/`: `publicRoutes.tsx`, `authRoutes.tsx`, or `protectedContentRoutes.tsx` (inside the `UnifiedLayout` / `ProtectedRoute` group).
+2. Add a `React.lazy` import and a `<Route>` to the right file in `client/src/app/routes/`: `PublicRoutes.tsx`, `AuthRoutes.tsx`, or `ProtectedContentRoutes.tsx` (inside the `UnifiedLayout` / `ProtectedRoute` group).
 3. Add the API endpoint constant to `ServiceUrl` in `client/src/lib/utils/constants.ts`.
 4. Create the query hook using `createQueryHook`, beside the feature. Use `client/src/hooks/` only when several features share it.

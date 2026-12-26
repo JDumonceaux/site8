@@ -35,11 +35,7 @@ Use the first row that matches:
 
 ### Process
 
-1. Read the full error with file path and line number
-2. Open the file — read at least 10 lines around the error
-3. Identify the root cause (wrong type, missing property, incorrect generic, etc.)
-4. Fix at the source. Do not cast (`as`, `any`, `unknown`) to silence an error
-5. Re-run type-check to confirm zero errors
+Fix the root cause at its source. Do not cast (`as`, `any`, `unknown`) to silence an error. Re-run the type-check to confirm zero errors.
 
 ### Common patterns in this codebase
 
@@ -198,7 +194,7 @@ Look for a slow synchronous step in the handler, such as a large `readFileSync`/
 
 Raise the limits only when the endpoint is expected to be slow:
 
-- Server: add the path to the skip list in the timeout middleware in `server/src/server.ts`, as `/api/gemini` is, or give it its own `res.setTimeout`
+- Server: call `req.setTimeout(ms)` and `res.setTimeout(ms)` inside the handler, as `server/src/feature/image/identifyItem.ts` does. Only `/api/gemini` is on the skip list in `server/src/server.ts`
 - Client: pass a slightly longer `timeoutMs` in the request options:
   ```ts
   apiClient.post(url, body, { timeoutMs: 65_000 });

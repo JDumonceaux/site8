@@ -1,6 +1,6 @@
 ---
 name: c-json-data
-description: "Reference and patterns for the JSON data files in server/data of the site8 monorepo, and the services that read and write them (BaseDataService, FileService, FilePath, ServiceFactory). Use when asked to read or write a server/data file, add a data service or an endpoint that persists data, look up what files and fields exist, generate IDs, add validation, or avoid known pitfalls (whole-file overwrites, write races, schemas that strip fields, duplicate IDs). Trigger phrases: 'add a data file', 'save to JSON', 'new service', 'new endpoint', 'what fields does', 'pages.json', 'places.json', 'tests.json', 'images.json', 'next id'."
+description: "Reference and patterns for the JSON data files in server/data of the site8 monorepo, and the services that read and write them (BaseDataService, FileService, FilePath, ServiceFactory). Use when asked to read or write a server/data file, add a data service or an endpoint that persists data, look up what files and fields exist, generate IDs, add validation, or avoid known pitfalls (whole-file overwrites, writes outside the file lock, schemas that strip fields, duplicate IDs). Trigger phrases: 'add a data file', 'save to JSON', 'new service', 'new endpoint', 'what fields does', 'pages.json', 'places.json', 'tests.json', 'images.json', 'next id'."
 argument-hint: "Describe the data you need (e.g. 'add a quotes endpoint', 'fields in places.json', 'save a test item')"
 ---
 
@@ -48,16 +48,18 @@ Get services through `server/src/utils/ServiceFactory.ts`, never with `new` in a
 
 ## ⚠️ Critical Pitfalls
 
-### 1. Every Write Replaces the Whole File, With No Lock
+### 1. Every Write Replaces the Whole File, So Lock the Read and the Write
 
-`FileService.writeFile` writes `JSON.stringify(data, null, 2)` over the file. There is no lock, no temporary file and no merge. Two requests that read, change and write the same file at the same time lose one change, and a crash mid-write can leave a truncated file.
+`FileService.writeFile` writes `JSON.stringify(data, null, 2)` over the file. There is no temporary file and no merge, so a crash mid-write can leave a truncated file, and two overlapping read-change-write cycles would lose one change. `withFileLock(path, change)` (`server/src/lib/filesystem/fileLock.ts`) prevents that by queueing changes per file, within one server process.
 
 Several writers share files:
 
 - `tests.json`: `TestService`, `TestsService`, `TestsGroupsService` and `TestsSectionsService`, each its own instance.
 - `images.json`: `ImagesService.writeData`, plus `ImageService` and `ImagesApiService` writing through `FileService` directly.
 
-Keep the read and the write in one service method with no other `await` between them, and keep the file small enough that the window is short. If you add concurrent writes, add a per-file queue first.
+Run the whole read, change and write inside the lock: `this.withWriteLock(async () => …)` in a `BaseDataService` subclass, as `TravelService` and `TestService` do, or `withFileLock` elsewhere, as `ImageService` does. Do not call one locked method from inside another on the same file; the inner one waits forever.
+
+`writeData()` does not take the lock itself. These writers do not use it yet: `ImagesService`, `ImagesApiService.deleteImageEntry`, the entry update in `ImagesApiService`, and `BaseDataService.fixAllEntries`.
 
 ### 2. The File Must Already Exist
 
@@ -108,7 +110,7 @@ Existing files already contain duplicate IDs: `music.json` (107 repeats), `bookm
 
 `ErrorHandler.handle` logs and always throws (`never`): `Error <operation> for <Service>: <message>`, with the original as `cause`. `readFile` wraps once and `getItems` wraps again, so messages nest. Some subclass methods (`TravelService.getAllItems`, `TestService.addItem`) catch and return `undefined`, `null` or `false` instead; check which one you call.
 
-The HTTP helpers in `lib/http/ResponseHelper.ts` choose a status by searching the message text: `not found` gives 404, `validation` gives 400, `duplicate` or `already exists` gives 409, anything else 500. A `ValidationError` from a data file reads "Invalid data structure: …", so after wrapping it becomes a 500. Throw messages with those words when you want those statuses.
+The HTTP helpers in `lib/http/ResponseHelper.ts` do not look at the message: `internalError` always sends 500. For a 400, 404 or 409, check for that case in the handler and call `badRequest`, `notFound` or `conflict`.
 
 ### 7. The Cache Is Off, and Per Instance
 
@@ -237,7 +239,7 @@ node -e "const d=require('./server/data/places.json');console.log(Object.keys(d)
 
 - Set `mutations: true` in `routeConfig`; the registry then adds the mutation rate limiter.
 - There are no generic write handlers; write each one by hand, as `feature/travel/` does (`addItem.ts`, `updateItem.ts`, `deleteItem.ts`, `copyItem.ts`, routed in `travelRouter.ts`). Check the body with `v.safeParse` and an input schema from `@site8/shared` (400 with `v.summarize(result.issues)`), take the ID from the URL, and answer with the `ResponseHelper` helpers (`created` sets `Location` on 201).
-- Inside the service: read with `this.getItems()`, build a new object, check for an existing ID, take the ID from `getNextId()`, and save with `this.writeData()`, all in one method (pitfall 1). Run `cleanUpData` from `@site8/shared` on a new item to trim strings, drop empty fields and sort keys.
+- Inside the service: read with `this.getItems()`, build a new object, check for an existing ID, take the ID from `getNextId()`, and save with `this.writeData()`, all inside one `this.withWriteLock` call (pitfall 1). Run `cleanUpData` from `@site8/shared` on a new item to trim strings, drop empty fields and sort keys.
 
 ---
 

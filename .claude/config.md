@@ -22,7 +22,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 ### Client — React 19 SPA with Vite
 
-- **React 19.2** with the React Compiler (`babel-plugin-react-compiler`)
+- **React 19** with the React Compiler (`babel-plugin-react-compiler`)
 - **Vite 8** — Dev server and builds
 - **React Router 7** — Lazy-loaded pages; public, auth and protected route files
 - **Redux Toolkit** — UI state only (`appSettings`, `snackbar` slices)
@@ -53,7 +53,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 ## Lint & Format
 
-- **Biome 2.6.11** is the formatter and primary linter (`biome.json` in each package; tabs, double quotes, CRLF, organizeImports). `npm run lint` = `biome check .`.
+- **Biome** is the formatter and primary linter (`biome.json` in each package; tabs, double quotes, CRLF, organizeImports). `npm run lint` = `biome check .`.
 - **ESLint** runs alongside for rules Biome lacks (perfectionist sorting, unicorn, sonarjs-style checks, React Compiler, TanStack Query…): `npm run eslint`, `npm run eslint:root`.
 - Lint exceptions (`eslint-disable`, `biome-ignore`, `@ts-*`) and lint config changes need user approval — see `.github/instructions/lint-policy.instructions.md`; `.github/hooks/lint-guard.cjs` enforces it.
 
@@ -134,7 +134,7 @@ Note: `v.object` strips unlisted keys. Before passing a schema as a service's `v
 
 - **Services**: Extend `BaseDataService<T>` (`server/src/services/BaseDataService.ts`) with `filePath: FilePath.getDataDir("<file>.json")`; get singletons from `server/src/utils/ServiceFactory.ts`.
 - **File access**: `FileService` (`server/src/lib/filesystem/FileService.ts`) guards paths to `server/data`; `FilePath` builds them.
-- **Writes overwrite the whole file with no lock** — avoid concurrent writers to one file; read-modify-write in one service call.
+- **Writes replace the whole file.** Run the whole read, change and write inside `withWriteLock` (in a `BaseDataService` subclass) or `withFileLock` (`server/src/lib/filesystem/fileLock.ts`), so simultaneous saves do not drop each other's changes.
 - **IDs**: `getNextId()` is max + 1; check `listDuplicates()` — some files already contain duplicate IDs.
 - **Pages**: metadata in `pages.json`, bodies in `pages/<id>.txt` via `PageFileService`.
 
@@ -153,7 +153,7 @@ Full reference: the `c-json-data` skill.
 
 - **StrictMode**: only in `client/src/main.tsx`
 - **Suspense**: in `client/src/app/App.tsx` for lazy routes; providers in `client/src/app/providers/`
-- **Routes**: `client/src/app/routes/{publicRoutes,authRoutes,protectedContentRoutes}.tsx`, `ProtectedRoute` for auth
+- **Routes**: `client/src/app/routes/{PublicRoutes,AuthRoutes,ProtectedContentRoutes}.tsx`, `ProtectedRoute` for auth
 - **Icons**: shared `IconProps` from `client/src/common/icons/types.ts`
 - **Data fetching**: `createQueryHook` (`client/src/hooks/createQueryHook.ts`), or `useQuery` directly when the endpoint takes parameters, `apiClient` (`client/src/lib/api/`), endpoints in `ServiceUrl` (`client/src/lib/utils/constants.ts`); QueryClient defaults in `client/src/app/providers/queryClient.ts`
 - **Redux**: `createSimpleSlice<T>()` (`client/src/store/sliceFactory.ts`) for simple slices; notifications via `useSnackbar` from `@common/snackbar/useSnackbar`
@@ -248,20 +248,6 @@ npm run build | typecheck | lint | eslint
 | `caveman`             | Terse mode, on request only                                |
 
 Agent: `c-code-reviewer` — read-only code/PR review.
-
-## Model Routing Policy
-
-- **Planning tasks**: use the current session model; no specific planning model is required
-  - Scope: discovery, decomposition, sequencing, and risk checks
-  - Output: concise plan with assumptions, constraints, and acceptance criteria
-
-- **Coding tasks**: use the current session model; no specific coding model is required
-  - Scope: implementation, refactors, debugging, and code-review edits
-  - Output: production-ready changes aligned with repository conventions
-
-- **Handoff rule**
-  - Planning output should be translated into concrete file-level edits
-  - Validate touched files with lint/type-check before finishing
 
 ---
 

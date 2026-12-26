@@ -46,8 +46,7 @@ There are **no npm workspaces** — packages are independent, and client and ser
 
 ### Terminal Execution Rules
 
-- Before running any package manager commands, scripts, or tests, you MUST inspect the project's monorepo structure.
-- Always prefix terminal execution strings with `cd <appropriate-subdirectory-path> && ...` to ensure you are operating inside the intended app or package folder. Never assume the shell is already located there.
+- The packages are independent, so run each command in the package it belongs to: `cd client && npm run build`, or `npm --prefix client run build` from the root.
 
 ```bash
 # Root-level convenience scripts
@@ -94,7 +93,7 @@ Dev env file for server: `server/.env.dev` (not in source control). Only `GEMINI
   2. Whether a rule/config conflict is likely
   3. An explicit decision question before further edits
 - For broad requests like "fix all files" or "apply to all", always use staged batches (3-5 files per batch), run lint after each batch, and stop if new failures appear.
-- For large lint/error pastes, request targeted input (`file path`, `rule id`, and 5-15 relevant lines). If a large log is already provided, summarize it first and confirm the subset to fix before editing.
+- For large lint/error pastes, work from what was pasted: summarize it, say which files and rules you will fix first, and continue. Ask for more only when the log does not identify the file or rule.
 - Lint exceptions and rule conflicts: follow `.github/instructions/lint-policy.instructions.md`. Both need the user's decision.
 - If the same file is targeted 3+ times in one session, run a focused root-cause pass for that file before additional style/refactor edits.
 
@@ -125,7 +124,7 @@ Use relative imports; the server has no path aliases or subpath imports.
 
 ## Client Patterns
 
-**Routing**: React Router 7 (`createBrowserRouter` in `client/src/app/RouterProvider.tsx`), imported from `react-router-dom`. Pages are **lazy-loaded** via `React.lazy` in `client/src/app/routes/` (`publicRoutes.tsx`, `authRoutes.tsx`, `protectedContentRoutes.tsx`).
+**Routing**: React Router 7 (`createBrowserRouter` in `client/src/app/RouterProvider.tsx`), imported from `react-router-dom`. Pages are **lazy-loaded** via `React.lazy` in `client/src/app/routes/` (`PublicRoutes.tsx`, `AuthRoutes.tsx`, `ProtectedContentRoutes.tsx`).
 
 **Data fetching**: React Query v5 via the `createQueryHook<TData>()` factory in `client/src/hooks/createQueryHook.ts`. Use this factory for new GET endpoints — it standardizes the hook shape. Endpoints live in `ServiceUrl` in `client/src/lib/utils/constants.ts`.
 
@@ -153,7 +152,7 @@ Use relative imports; the server has no path aliases or subpath imports.
 
 **Error handling**: `client/src/main.tsx` wires `onCaughtError`, `onRecoverableError`, and `onUncaughtError` to `logError`. Do not replace or remove these hooks when modifying `createRoot`. `StrictMode` lives only in `main.tsx`.
 
-**React 19**: prefer `useActionState`, `useOptimistic`, `startTransition`/`useTransition`, `useDeferredValue`. Page-level components are lazy-loaded and Suspense-compatible. ESLint's React Compiler rule is on.
+**React 19**: use `useActionState`, `startTransition`/`useTransition` and `useDeferredValue` where they remove code or fix a measured delay. React Query owns server data, so do not replace it with `useActionState`, `useOptimistic` or `use(promise)`. Page-level components are lazy-loaded and Suspense-compatible. ESLint's React Compiler rule is on.
 
 ## Shared Package
 
@@ -183,7 +182,8 @@ Project skills live in `.claude/skills/`: `c-build`, `c-debug`, `c-new-feature`,
 
 - **Never use `jsdom`** in tests or test configuration.
 - **Client**: Vitest (`npm run test` in `client/`) with React Testing Library. Vitest globals are available without explicit imports. Storybook for UI components.
-- **Server and shared**: no test runner is set up yet. Type-check with `npm run typecheck`.
+- **Server**: Vitest in Node (`npm run test` in `server/`), with tests beside the code as `*.test.ts`.
+- **Shared**: no test runner is set up yet. Type-check with `npm run typecheck`.
 
 ## Cross-Package Changes
 

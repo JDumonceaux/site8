@@ -61,7 +61,6 @@ export const getSections = createCollectionHandler<TestsSection>({
   defaultTitle: "Tests",
   getService: getTestsSectionsService,
   handlerName: "Tests:getSections",
-  return204OnEmpty: false,
 });
 ```
 
@@ -104,7 +103,6 @@ Use helpers from `server/src/lib/http/ResponseHelper.ts` — never call `res.jso
 ok(res, data, "handlerName"); // 200
 ok(res, data, "handlerName", count); // 200 with count logged
 created(res, "/api/things", newId, newRecord); // 201 with Location header
-noContent(res, "handlerName", "No items found"); // 204
 badRequest(res, "Invalid input", "handlerName"); // 400
 notFound(res, "Thing not found"); // 404
 conflict(res, "Thing already exists"); // 409

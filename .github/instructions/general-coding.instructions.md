@@ -12,7 +12,7 @@ applyTo: "**"
 
 ## React 19 Standards
 
-- Target **React 19.2** (the installed version) for client-side patterns and recommendations.
+- Target **React 19** (exact version in `client/package.json`) for client-side patterns and recommendations.
 - Prefer modern React architecture: functional components, hook composition, and focused feature boundaries.
 - Use React 19 APIs where they improve UX/clarity (`useActionState`, `useOptimistic`, `startTransition`/`useTransition`, `useDeferredValue`, `use()`).
 - Experimental React features are allowed when supported by current tooling and when they provide clear value.
@@ -24,9 +24,9 @@ applyTo: "**"
 - Follow each package's **ESLint `check-file`** config and the existing files around you; do not apply a blanket kebab-case rule to files.
   - **Client**: PascalCase for `.tsx` files (`TravelPage.tsx`, `ErrorBoundary.tsx`); camelCase for every `.ts` file, including hooks, styles and types (`useTravel.ts`, `requestBuilder.ts`, `testsPage.styles.ts`, `types/auth.ts`). ESLint (`check-file`) enforces this.
   - **Server**: PascalCase for files that hold a class or service (`TravelService.ts`, `FileService.ts`); camelCase for function files (`getItems.ts`, `routerUtils.ts`). Router files end in `Router.ts` (`travelRouter.ts`).
-  - **Shared**: PascalCase in `src/types/` (`Places.ts`); camelCase in `src/utils/` (`arrayUtils.ts`) and for `index.ts` files.
+  - **Shared**: PascalCase in `src/types/` (`Places.ts`); camelCase in `src/utils/` (`objectUtils.ts`) and for `index.ts` files.
   - Preserve middle suffixes such as `.test`, `.spec`, `.stories`, `.styles`, and `.d`; ESLint uses `ignoreMiddleExtensions: true`.
-  - Folders use kebab-case in `client/` and `shared/` (e.g., `file-upload`, `error-boundary`) and camelCase under `server/src/` (e.g., `codeQuality`).
+  - Folders use kebab-case in `client/` and `shared/` (e.g., `file-upload`, `error-boundary`) and camelCase under `server/src/`.
 - Use **kebab-case** for URL paths (e.g., `/api/image/add-item`).
 - Use **ALL_CAPS** for constants and environment variables (`SERVER_CONFIG`, `GEMINI_API_KEY`)
 - Use descriptive names that convey intent (avoid abbreviations except common ones like `id`, `url`, `api`)
@@ -38,12 +38,8 @@ applyTo: "**"
   - Array methods (`.toSorted()`, `.toReversed()`, `.toSpliced()`, `.findLast()`, `.findLastIndex()`) - ESLint warns on mutating `.sort()`, `.reverse()` and `.splice()`
   - ES2025, all packages: `Promise.try()`, Set methods (`.union()`, `.intersection()`, `.difference()`), Iterator helpers (`.map()`, `.filter()`, `.take()`, `.drop()`), `RegExp.escape()`
 - Use **const** by default, **let** when reassignment is needed, avoid **var**
-- Use **async/await** for asynchronous operations instead of raw promises
 - Prefer **arrow functions** for callbacks and for declarations (`func-style: expression`, `prefer-arrow-functions`)
-- Use **template literals** for string interpolation instead of concatenation
-- Use **destructuring** for objects and arrays to improve readability
 - Use **spread operator** (`...`) for array/object copying and merging; prefer `[...iterable]` over `Array.from(iterable)`
-- Use **optional chaining** (`?.`) to safely access nested properties
 - Use **nullish coalescing** (`??`) instead of logical OR (`||`) for default values
 - Use **array methods** (`.map()`, `.filter()`, `.reduce()`) instead of loops when appropriate; never use `for...in`
 
@@ -51,8 +47,6 @@ applyTo: "**"
 
 - **Max file length**: 500 lines, not counting blank lines and comments (ESLint `max-lines`, a warning); no limit on function length
 - **Max cyclomatic complexity**: 15 in every package (ESLint `complexity`); cognitive complexity 15 in the server only (`sonarjs/cognitive-complexity`, off in client and not set in shared); nesting depth 4 (`max-depth`)
-- **Single Responsibility Principle**: Each function should do one thing well
-- **Prefer pure functions**: Functions without side effects when possible
 - **Avoid magic numbers**: Use named constants for numeric literals (see `server/src/utils/constants.ts` and `client/src/lib/utils/constants.ts`)
 - **Avoid nested ternaries**: Use if/else or extract to functions for clarity
 - **Minimize nesting**: Prefer early returns over deep nesting
@@ -81,12 +75,8 @@ applyTo: "**"
 
 ## Comments and Documentation
 
-- Write **self-documenting code** (clear names reduce need for comments)
 - Use **JSDoc comments** for public APIs and complex functions
-- Explain **why**, not **what** (the code shows what, comments explain reasoning)
-- Keep comments **up to date** with code changes
 - Use `TODO:`, `FIXME:`, `NOTE:` prefixes for specific comment types
-- Document **edge cases** and **business logic** assumptions
 
 ## Import/Export Organization
 
