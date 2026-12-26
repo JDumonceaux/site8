@@ -49,7 +49,7 @@ type TravelItemEditDialogProps = {
 	readonly isSaving?: boolean;
 	readonly item: null | Place;
 	readonly onClose: () => void;
-	readonly onCopy?: (itemId: number) => void;
+	readonly onCopy?: (editedItem: Place) => void;
 	readonly onDelete?: (itemId: number) => void;
 	readonly onSave: (updatedItem: Place) => void;
 	/**

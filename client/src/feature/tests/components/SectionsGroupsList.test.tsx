@@ -18,13 +18,12 @@ const sections: TestsSection[] = [
 ];
 
 describe("SectionsGroupsList", () => {
-	it.each([
-		"Accessibility (WCAG), 0 items",
-		"Forms, 1 item",
-		"Hooks, 12 items",
-	])("names the group button %s", (name) => {
-		render(<SectionsGroupsList sections={sections} />);
+	it.each(["Accessibility (WCAG) 0 items", "Forms 1 item", "Hooks 12 items"])(
+		"names the group button %s",
+		(name) => {
+			render(<SectionsGroupsList sections={sections} />);
 
-		expect(screen.getByRole("button", { name })).toBeInTheDocument();
-	});
+			expect(screen.getByRole("button", { name })).toBeInTheDocument();
+		},
+	);
 });

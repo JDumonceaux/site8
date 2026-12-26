@@ -98,10 +98,10 @@ const TravelPage = (): JSX.Element => {
 	);
 
 	const handleCopyItem = useCallback(
-		(itemId: number) => {
+		(editedItem: Place) => {
 			setSaveError("");
 			isAwaitingSaveRef.current = true;
-			copyPlace(itemId);
+			copyPlace(editedItem);
 		},
 		[copyPlace],
 	);

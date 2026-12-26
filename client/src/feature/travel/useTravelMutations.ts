@@ -18,7 +18,8 @@ type UseTravelMutationsOptions = {
 };
 
 type UseTravelMutationsReturn = {
-	copyPlace: (itemId: number) => void;
+	// Copies the stored place with the edited fields applied to the copy.
+	copyPlace: (editedItem: Place) => void;
 	deletePlace: (itemId: number) => void;
 	// True while a save, copy or delete is in progress.
 	isSaving: boolean;
@@ -62,8 +63,11 @@ const useTravelMutations = ({
 	});
 
 	const { isPending: isCopyPending, mutate: copyPlace } = useMutation({
-		mutationFn: async (itemId: number) => {
-			return apiClient.post(`${getPlaceUrl(itemId)}/copy`, {});
+		mutationFn: async (editedItem: Place) => {
+			return apiClient.post(
+				`${getPlaceUrl(editedItem.id)}/copy`,
+				toPlaceRequestBody(editedItem),
+			);
 		},
 		onError: (error: Error) => {
 			onCopyError?.(error);

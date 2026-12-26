@@ -13,7 +13,7 @@ type UseTravelItemDialogActionsArgs = {
 	readonly formValues: PlaceFormValues;
 	readonly item: null | Place;
 	readonly onClose: () => void;
-	readonly onCopy?: (itemId: number) => void;
+	readonly onCopy?: (editedItem: Place) => void;
 	readonly onDelete?: (itemId: number) => void;
 	readonly onSave: (updatedItem: Place) => void;
 	readonly validate: (data: PlaceValidationData) => boolean;
@@ -36,16 +36,21 @@ export const useTravelItemDialogActions = ({
 	onSave,
 	validate,
 }: UseTravelItemDialogActionsArgs): UseTravelItemDialogActionsResult => {
+	/**
+	 * The place as the form shows it, or undefined when it is not valid.
+	 */
+	const getValidPlace = useCallback(
+		(): Place | undefined =>
+			validate(toPlaceFormData(formValues))
+				? toPlaceToSave(item, formValues)
+				: undefined,
+		[formValues, item, validate],
+	);
+
 	const handleSave = useCallback(() => {
-		const formData = toPlaceFormData(formValues);
-
-		if (!validate(formData)) {
-			return;
-		}
-
-		const itemToSave: Place = toPlaceToSave(item, formValues);
-		onSave(itemToSave);
-	}, [formValues, item, onSave, validate]);
+		const place = getValidPlace();
+		if (place) onSave(place);
+	}, [getValidPlace, onSave]);
 
 	const handleCancel = useCallback(() => {
 		clearErrors();
@@ -70,9 +75,10 @@ export const useTravelItemDialogActions = ({
 	const handleCopy = useCallback(() => {
 		if (!item || !onCopy) return;
 
-		// The server copies the stored record, so images and urls come along.
-		onCopy(item.id);
-	}, [item, onCopy]);
+		// The server adds the stored images and urls to the copy.
+		const place = getValidPlace();
+		if (place) onCopy(place);
+	}, [getValidPlace, item, onCopy]);
 
 	return {
 		handleCancel,

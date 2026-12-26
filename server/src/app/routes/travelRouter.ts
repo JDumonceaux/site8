@@ -21,7 +21,7 @@ travelRouter.get("/menu", asyncHandler(getMenu));
 // POST /api/travel - Create a place
 travelRouter.post("/", asyncHandler(addItem));
 
-// POST /api/travel/:id/copy - Copy a place, with its images and urls
+// POST /api/travel/:id/copy - Copy a place, with its images and urls and any edited fields
 travelRouter.post("/:id/copy", asyncHandler(copyItem));
 
 // PUT /api/travel/:id - Update the edited fields of a place

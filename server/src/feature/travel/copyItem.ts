@@ -1,4 +1,6 @@
+import { PlaceInputSchema } from "@site8/shared";
 import type { Request, Response } from "express";
+import * as v from "valibot";
 
 import {
 	badRequest,
@@ -8,11 +10,11 @@ import {
 	notFound,
 } from "../../lib/http/ResponseHelper.js";
 import { getTravelService } from "../../utils/ServiceFactory.js";
-import { parsePlaceId } from "./placeEdits.js";
+import { describePlaceIssues, parsePlaceId } from "./placeEdits.js";
 
 /**
  * Handles POST /api/travel/:id/copy: copies the stored place, with its
- * images and urls, under a new id.
+ * images and urls, under a new id, with the edited fields sent applied to it.
  */
 export const copyItem = async (
 	req: Request,
@@ -26,7 +28,14 @@ export const copyItem = async (
 			return;
 		}
 
-		const outcome = await getTravelService().copyItem(sourceId);
+		const result = v.safeParse(PlaceInputSchema, req.body);
+
+		if (!result.success) {
+			badRequest(res, describePlaceIssues(result.issues));
+			return;
+		}
+
+		const outcome = await getTravelService().copyItem(sourceId, result.output);
 
 		if (outcome === "duplicate-id") {
 			conflict(

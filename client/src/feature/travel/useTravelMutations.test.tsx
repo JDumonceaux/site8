@@ -41,6 +41,26 @@ describe("useTravelMutations", () => {
 		expect(result.current.isSaving).toBe(true);
 	});
 
+	test("sends the edited fields when copying a place", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(Response.json({ id: 8 }, { status: 201 }));
+		const { result } = renderMutations();
+
+		act(() => {
+			result.current.copyPlace({ id: 7, name: "Unsaved name" });
+		});
+
+		await waitFor(() => {
+			expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(
+				expect.stringMatching(/\/travel\/7\/copy$/u),
+				expect.objectContaining({
+					body: expect.stringContaining('"name":"Unsaved name"'),
+				}),
+			);
+		});
+	});
+
 	test.each([
 		["adding", 0, true],
 		["updating", 7, false],

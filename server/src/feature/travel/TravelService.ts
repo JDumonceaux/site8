@@ -34,11 +34,13 @@ export class TravelService extends BaseDataService<Places> {
 	}
 
 	/**
-	 * Copies the stored place, including its images and urls, under a new id.
+	 * Copies the stored place, including its images and urls, under a new id,
+	 * and applies the edited fields to the copy.
 	 * @returns The new id, or why the source place could not be copied
 	 */
 	public async copyItem(
 		sourceId: number,
+		input: PlaceInput,
 	): Promise<Exclude<PlaceChangeResult, "done"> | number> {
 		return this.withWriteLock(async () => {
 			const data = await this.readFile();
@@ -53,7 +55,10 @@ export class TravelService extends BaseDataService<Places> {
 			const id = getNextPlaceId(items);
 			await this.writeFile({
 				...data,
-				items: [...items, { ...structuredClone(source), id }],
+				items: [
+					...items,
+					applyFieldChanges({ ...structuredClone(source), id }, input),
+				],
 			});
 			Logger.info(`TravelService: copyItem: Copied place ${sourceId} to ${id}`);
 			return id;

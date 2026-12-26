@@ -1,5 +1,6 @@
 import { SectionHeading } from "@common/typography/Typography";
 import { MenuPanel, MenuPanelContent } from "@feature/generic/menuPanel";
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import type { TestsSection, TestsSectionGroup } from "@site8/shared";
 import { type JSX, useCallback, useState } from "react";
 import styled from "styled-components";
@@ -109,14 +110,18 @@ const SectionsGroupsList = ({
 												onDrop={handleDrop}
 											>
 												<GroupButton
-													aria-label={`${group.name}, ${String(group.itemCount)} ${group.itemCount === 1 ? "item" : "items"}`}
 													onClick={() => {
 														scrollToSection(section.id);
 													}}
 													type="button"
 												>
 													<GroupName>{group.name}</GroupName>
-													<ItemCount>{group.itemCount}</ItemCount>
+													<ItemCount>
+														{group.itemCount}
+														<VisuallyHidden.Root>
+															{group.itemCount === 1 ? " item" : " items"}
+														</VisuallyHidden.Root>
+													</ItemCount>
 												</GroupButton>
 											</GroupItem>
 										);
