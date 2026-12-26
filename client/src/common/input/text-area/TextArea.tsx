@@ -3,8 +3,6 @@ import {
 	type ChangeEvent,
 	type JSX,
 	type TextareaHTMLAttributes,
-	useCallback,
-	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -46,6 +44,30 @@ type TextAreaProperties = TextAreaRootProperties &
 	TextAreaAddProperties &
 	FieldWrapperProperties;
 
+const isClearShown = (
+	isClearable: boolean,
+	value: string,
+	{ disabled, readOnly }: Pick<TextAreaRootProperties, "disabled" | "readOnly">,
+): boolean => isClearable && value.length > 0 && !disabled && !readOnly;
+
+const getLabelProperties = (
+	currentId: string,
+	labelProps: FieldWrapperProperties["labelProps"],
+	clearAdornment: JSX.Element | undefined,
+): FieldWrapperProperties["labelProps"] => ({
+	...labelProps,
+	endAdornment: clearAdornment ? (
+		<>
+			{clearAdornment}
+			{labelProps?.endAdornment}
+		</>
+	) : (
+		labelProps?.endAdornment
+	),
+	htmlFor: currentId,
+	id: `${currentId}-label`,
+});
+
 /**
  * A textarea with integrated label, error display, and adornments.
  */
@@ -86,7 +108,6 @@ const TextArea = ({
 	const textAreaValue = String(
 		isControlled ? (restProperties.value ?? "") : uncontrolledInputValue,
 	);
-	const hasValue = textAreaValue.length > 0;
 	if (isControlled && uncontrolledInputValue !== textAreaValue) {
 		setUncontrolledInputValue(textAreaValue);
 	}
@@ -99,18 +120,15 @@ const TextArea = ({
 		currentId,
 		restProperties["aria-describedby"],
 	);
-	const handleChange = useCallback(
-		(event: ChangeEvent<HTMLTextAreaElement>): void => {
-			if (!isControlled) {
-				setUncontrolledInputValue(event.target.value);
-			}
+	const handleChange = (event: ChangeEvent<HTMLTextAreaElement>): void => {
+		if (!isControlled) {
+			setUncontrolledInputValue(event.target.value);
+		}
 
-			onChange?.(event);
-		},
-		[isControlled, onChange],
-	);
+		onChange?.(event);
+	};
 
-	const handleClear = useCallback((): void => {
+	const handleClear = (): void => {
 		if (!isControlled && localRef.current) {
 			localRef.current.value = "";
 		}
@@ -121,35 +139,14 @@ const TextArea = ({
 
 		onChange?.(createValueChangeEvent<HTMLTextAreaElement>(""));
 		localRef.current?.focus();
-	}, [isControlled, localRef, onChange]);
+	};
 
-	const resolvedLabelProperties = useMemo(
-		() => ({
-			...labelProps,
-			endAdornment:
-				isClearable &&
-				hasValue &&
-				!restProperties.disabled &&
-				!restProperties.readOnly ? (
-					<>
-						<ClearAdornment onClick={handleClear} />
-						{labelProps?.endAdornment}
-					</>
-				) : (
-					labelProps?.endAdornment
-				),
-			htmlFor: currentId,
-			id: `${currentId}-label`,
-		}),
-		[
-			currentId,
-			handleClear,
-			hasValue,
-			isClearable,
-			labelProps,
-			restProperties.disabled,
-			restProperties.readOnly,
-		],
+	const resolvedLabelProperties = getLabelProperties(
+		currentId,
+		labelProps,
+		isClearShown(isClearable, textAreaValue, restProperties) ? (
+			<ClearAdornment onClick={handleClear} />
+		) : undefined,
 	);
 
 	return (

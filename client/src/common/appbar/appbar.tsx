@@ -24,7 +24,7 @@ type AppBarProps = {
 	*/
 	readonly navigationFooter?: ReactNode;
 	readonly onNavigationOpenChange?: (isOpen: boolean) => void;
-	readonly title?: ReactNode;
+	readonly title?: string;
 	readonly variant?: AppBarVariant;
 };
 
@@ -124,11 +124,7 @@ const AppBar = ({
 						)}
 					</LeadingArea>
 					<TitleArea $variant={variant}>
-						<TitleLink
-							aria-label={`${String(title)} home`}
-							to="/"
-							variant="light"
-						>
+						<TitleLink aria-label={`${title} home`} to="/" variant="light">
 							{title}
 						</TitleLink>
 					</TitleArea>

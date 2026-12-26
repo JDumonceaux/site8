@@ -89,18 +89,26 @@ const PopoverPanel = ({
 			document.activeElement as HTMLElement,
 		);
 		let nextIndex: number;
-		if (event.key === "Home") {
-			nextIndex = 0;
-		} else if (event.key === "End") {
-			nextIndex = menuItems.length - 1;
-		} else if (event.key === "ArrowDown") {
-			nextIndex =
-				currentIndex === -1 ? 0 : (currentIndex + 1) % menuItems.length;
-		} else {
-			nextIndex =
-				currentIndex === -1
-					? menuItems.length - 1
-					: (currentIndex - 1 + menuItems.length) % menuItems.length;
+		switch (event.key) {
+			case "ArrowDown": {
+				nextIndex =
+					currentIndex === -1 ? 0 : (currentIndex + 1) % menuItems.length;
+				break;
+			}
+			case "End": {
+				nextIndex = menuItems.length - 1;
+				break;
+			}
+			case "Home": {
+				nextIndex = 0;
+				break;
+			}
+			default: {
+				nextIndex =
+					currentIndex === -1
+						? menuItems.length - 1
+						: (currentIndex - 1 + menuItems.length) % menuItems.length;
+			}
 		}
 		menuItems[nextIndex]?.focus();
 	};

@@ -1,5 +1,3 @@
-import { IMAGE_BASE } from "@lib/utils/constants";
-
 type FormValidationResult = {
 	readonly fileNameMessages?: {
 		readonly warning?: string;
@@ -39,16 +37,6 @@ export const toSuggestedFileName = (
 	const baseName = title.trim().toLowerCase().replaceAll(/\s+/gu, "_");
 	const extension = getFileExtension(currentFileName);
 	return `${baseName}${extension}`;
-};
-
-export const getFolderLabelFromSource = (source: string): string => {
-	if (!source.startsWith(IMAGE_BASE)) {
-		return "Root";
-	}
-
-	const relativePath = source.slice(IMAGE_BASE.length + 1);
-	const segments = relativePath.split("/").filter(Boolean);
-	return segments.length <= 1 ? "Root" : segments.slice(0, -1).join("/");
 };
 
 export const validateEditForm = ({

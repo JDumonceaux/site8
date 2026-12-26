@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
 	getFileNameFromSource,
-	getFolderLabelFromSource,
 	toSuggestedFileName,
 	validateEditForm,
 } from "./imageEditDialog.utils";
@@ -148,52 +147,6 @@ describe("getFileNameFromSource", () => {
 		expect.assertions(1);
 
 		expect(getFileNameFromSource("")).toBe("");
-	});
-});
-
-// ---------------------------------------------------------------------------
-// getFolderLabelFromSource
-// ---------------------------------------------------------------------------
-
-describe("getFolderLabelFromSource", () => {
-	test("returns folder path for a nested image", () => {
-		expect.assertions(1);
-
-		expect(getFolderLabelFromSource("/images/2025/memes/img_7020.png")).toBe(
-			"2025/memes",
-		);
-	});
-
-	test.each([
-		{
-			name: "returns Root for a top-level image (no subfolder)",
-			source: "/images/photo.jpg",
-		},
-		{
-			name: "returns Root when source does not start with image base",
-			source: "/other/path/photo.jpg",
-		},
-		{ name: "returns Root for empty source", source: "" },
-	])("$name", ({ source }) => {
-		expect.assertions(1);
-
-		expect(getFolderLabelFromSource(source)).toBe("Root");
-	});
-
-	test("returns single folder for one level deep", () => {
-		expect.assertions(1);
-
-		expect(getFolderLabelFromSource("/images/memes/img_7020.png")).toBe(
-			"memes",
-		);
-	});
-
-	test("returns full path for three-level nesting", () => {
-		expect.assertions(1);
-
-		expect(getFolderLabelFromSource("/images/2025/art/paintings/img.jpg")).toBe(
-			"2025/art/paintings",
-		);
 	});
 });
 

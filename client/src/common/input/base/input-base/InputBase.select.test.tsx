@@ -365,11 +365,11 @@ describe("InputBase dropdown dimensions", () => {
 			const list = view.getByRole("listbox");
 			const bounds = list.getBoundingClientRect();
 			const field = input.getBoundingClientRect();
-			if (side === "below") {
-				expect(bounds.top).toBeGreaterThanOrEqual(field.bottom);
-			} else {
-				expect(bounds.bottom).toBeLessThanOrEqual(field.top);
-			}
+			const gap =
+				side === "below"
+					? bounds.top - field.bottom
+					: field.top - bounds.bottom;
+			expect(gap).toBeGreaterThanOrEqual(0);
 			expect(
 				list.contains(
 					document.elementFromPoint(

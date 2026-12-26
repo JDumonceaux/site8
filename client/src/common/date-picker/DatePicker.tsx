@@ -7,6 +7,7 @@ import {
 	format,
 	getDate,
 	getDay,
+	isSameDay,
 	isValid,
 	parse,
 	startOfMonth,
@@ -92,7 +93,7 @@ const parseDateValue = (value?: string): Date | null => {
 	const normalizedValue = value
 		.trim()
 		.replaceAll(".", "")
-		.replaceAll(/\s+/g, " ");
+		.replaceAll(/\s+/gu, " ");
 	const formats = [
 		DISPLAY_DATE_FORMAT,
 		"M/d/yyyy",
@@ -356,10 +357,7 @@ const DatePicker = ({
 						const comparisonDate =
 							variant === "modal" ? pendingDate : selectedDate;
 						const isSelected =
-							comparisonDate !== null &&
-							dayDate.getFullYear() === comparisonDate.getFullYear() &&
-							dayDate.getMonth() === comparisonDate.getMonth() &&
-							dayDate.getDate() === comparisonDate.getDate();
+							comparisonDate !== null && isSameDay(dayDate, comparisonDate);
 
 						return (
 							<DayButton

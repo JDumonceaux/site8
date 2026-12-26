@@ -37,8 +37,3 @@ const numberInput = v.union([
  */
 export const requiredNumber = (message = "Please enter a valid number") =>
 	v.pipe(numberInput, v.number(message));
-
-/**
- * Optional number field
- */
-export const optionalNumber = v.optional(v.pipe(numberInput));

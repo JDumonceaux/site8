@@ -125,7 +125,7 @@ const Root = styled.button<{
 	border: 0;
 	border-radius: ${({ $shape, $size }) => ($shape === "round" ? "9999px" : `${sizeTokens[$size].radius}px`)};
 	background: ${({ $color }) => `var(--md-sys-color-${$color === "surface" ? "surface-container-high" : $color})`};
-	color: ${({ $color }) => `var(--md-sys-color-${$color === "surface" ? "primary" : `on-${$color}`})`};
+	color: ${({ $color }) => ($color === "surface" ? "var(--md-sys-color-primary)" : `var(--md-sys-color-on-${$color})`)};
 	box-shadow: var(--md-sys-elevation-level-3);
 	font-family: inherit;
 	font-size: ${({ $extended, $size }) => ($extended ? sizeTokens[$size].fontSize : 14)}px;

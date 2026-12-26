@@ -14,7 +14,7 @@ const root = path.resolve(
 
 // The same paths as each package's eslint and eslint:root scripts.
 const packages = {
-	client: ["src", "*.{ts,mjs,mts}", ".storybook"],
+	client: ["src", "e2e", "*.{ts,mjs,mts}", ".storybook"],
 	server: ["src", "*.mjs"],
 	shared: ["."],
 };

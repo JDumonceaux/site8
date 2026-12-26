@@ -111,10 +111,9 @@ const findSubmenu = (
 ): Extract<MenuEntry, { kind: "submenu" }> | undefined => {
 	for (const item of items) {
 		if (item.kind === "submenu" && item.id === id) return item;
-		if (item.kind === "group") {
-			const match = findSubmenu(item.items, id);
-			if (match) return match;
-		}
+		if (item.kind !== "group") continue;
+		const match = findSubmenu(item.items, id);
+		if (match) return match;
 	}
 	return undefined;
 };
@@ -177,11 +176,24 @@ const MenuLevel = ({
 		);
 		if (controls.length === 0) return;
 		const current = controls.indexOf(document.activeElement as HTMLElement);
-		let next = 0;
-		if (event.key === "End") next = controls.length - 1;
-		if (event.key === "ArrowDown") next = (current + 1) % controls.length;
-		if (event.key === "ArrowUp")
-			next = (current - 1 + controls.length) % controls.length;
+		let next: number;
+		switch (event.key) {
+			case "ArrowDown": {
+				next = (current + 1) % controls.length;
+				break;
+			}
+			case "ArrowUp": {
+				next = (current - 1 + controls.length) % controls.length;
+				break;
+			}
+			case "End": {
+				next = controls.length - 1;
+				break;
+			}
+			default: {
+				next = 0;
+			}
+		}
 		event.preventDefault();
 		controls[next]?.focus();
 	};

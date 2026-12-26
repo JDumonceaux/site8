@@ -65,7 +65,6 @@ export const useSignUp = (authState: AuthState) => {
 				confirmationCode: code,
 				username: eMailAddress,
 			});
-			console.log(nextStep);
 			handleSignUpStep(nextStep, authAutoSignIn);
 		});
 	};
