@@ -10,6 +10,8 @@ const portSchema = v.pipe(
 	v.minValue(1),
 );
 
+const hostSchema = v.pipe(v.string(), v.minLength(1));
+
 const useAuthSchema = v.optional(v.string(), "false");
 
 const envSchema = v.object({
@@ -18,7 +20,7 @@ const envSchema = v.object({
 	GEMINI_MODEL: v.optional(v.string(), "gemini-2.0-flash"),
 	// This computer only. Set "0.0.0.0" to let other devices reach the API,
 	// which has no sign-in check.
-	HOST: v.optional(v.pipe(v.string(), v.minLength(1)), "127.0.0.1"),
+	HOST: v.optional(hostSchema, "127.0.0.1"),
 	NODE_ENV: v.optional(
 		v.picklist(["development", "production", "test"]),
 		"development",

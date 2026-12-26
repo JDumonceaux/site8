@@ -225,7 +225,7 @@ Follow every path that writes to a file in `server/data/` or to the image folder
 - **Scope**: an empty, missing or unknown filter or ID list never widens a write to every item. Bulk actions show a count and ask first.
 - **References**: deletes leave no orphans, such as menu entries for a removed page, `images.json` entries for a deleted file, or place images that no longer exist.
 - **Concurrent use**: two requests or two tabs that read, change and write the same file. Every read-change-write must run inside `withWriteLock` or `withFileLock`; report each writer that does not.
-- **Files**: writes go to a temporary file and are then renamed. `FileService.writeFile` writes in place today, so a crash mid-write can leave a truncated file.
+- **Files**: writes go to a temporary file and are then renamed, as `FileService.writeFile` does. `PageFileService` still writes in place.
 
 ### Security and privacy
 

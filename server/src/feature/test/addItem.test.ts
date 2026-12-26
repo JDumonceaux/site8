@@ -8,7 +8,7 @@ it("answers 400 when the request has no body", async () => {
 	const res = { json: vi.fn<() => unknown>(), sendStatus: status, status };
 	status.mockReturnValue(res);
 
-	await addItem({} as Request, res as unknown as Response<{ id: number }>);
+	await addItem({} as Request, res as unknown as Response<never>);
 
 	expect(status).toHaveBeenCalledWith(400);
 });

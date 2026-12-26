@@ -62,9 +62,7 @@ export class ImagesFileService {
 			throw new Error("Unable to read the images folder");
 		}
 		const sources = new Set(
-			files.map((file) =>
-				toImageSrc(file.folder, file.fileName).toLowerCase(),
-			),
+			files.map((file) => toImageSrc(file.folder, file.fileName).toLowerCase()),
 		);
 		return (folder, fileName) =>
 			sources.has(toImageSrc(folder, fileName).toLowerCase());

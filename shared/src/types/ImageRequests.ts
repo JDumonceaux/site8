@@ -101,19 +101,17 @@ export type ImageIdentifyResponse = {
 
 const IMAGE_SRCS_MESSAGE = "imageSrcs is required";
 const MOVE_FOLDER_MESSAGE = "targetFolder is required";
+const imageSrcListSchema = v.array(
+	v.string("imageSrcs must be a list of strings"),
+	IMAGE_SRCS_MESSAGE,
+);
 
 /**
  * Body of POST /api/images/move.
  */
 export const ImageMoveInputSchema = v.object(
 	{
-		imageSrcs: v.pipe(
-			v.array(
-				v.string("imageSrcs must be a list of strings"),
-				IMAGE_SRCS_MESSAGE,
-			),
-			v.minLength(1, IMAGE_SRCS_MESSAGE),
-		),
+		imageSrcs: v.pipe(imageSrcListSchema, v.minLength(1, IMAGE_SRCS_MESSAGE)),
 		targetFolder: v.pipe(
 			v.string(MOVE_FOLDER_MESSAGE),
 			v.trim(),

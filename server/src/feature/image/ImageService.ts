@@ -247,7 +247,9 @@ export class ImageService {
 
 			const { fileName: currentFileName, folder: currentFolder } =
 				parseSourceOrThrow(params.src);
-			if (!getImagesFileService().getFileCheck()(currentFolder, currentFileName)) {
+			if (
+				!getImagesFileService().getFileCheck()(currentFolder, currentFileName)
+			) {
 				throw new Error(IMAGE_FILE_NOT_FOUND);
 			}
 			const candidates = findImageRecords(

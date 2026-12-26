@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Users/jdumo/.local/bin/graphify.EXE hook-guard search",
+            "command": "C:/Users/jdumo/AppData/Roaming/Python/Python312/Scripts/graphify.exe hook-guard search",
             "timeout": 10
           }
         ]
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Users/jdumo/.local/bin/graphify.EXE hook-guard read",
+            "command": "C:/Users/jdumo/AppData/Roaming/Python/Python312/Scripts/graphify.exe hook-guard read",
             "timeout": 10
           }
         ]
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Users/jdumo/.local/bin/graphify.EXE hook-guard compact",
+            "command": "C:/Users/jdumo/AppData/Roaming/Python/Python312/Scripts/graphify.exe hook-guard compact",
             "timeout": 10
           }
         ]

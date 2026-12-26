@@ -50,7 +50,7 @@ Get services through `server/src/utils/ServiceFactory.ts`, never with `new` in a
 
 ### 1. Every Write Replaces the Whole File, So Lock the Read and the Write
 
-`FileService.writeFile` writes `JSON.stringify(data, null, 2)` over the file. There is no temporary file and no merge, so a crash mid-write can leave a truncated file, and two overlapping read-change-write cycles would lose one change. `withFileLock(path, change)` (`server/src/lib/filesystem/fileLock.ts`) prevents that by queueing changes per file, within one server process.
+`FileService.writeFile` writes `JSON.stringify(data, null, 2)` over the file. It writes a temporary file (`<name>.<uuid>.tmp`) and renames it over the old one, so a read or a crash never finds a half-written file. Nothing is merged, so two overlapping read-change-write cycles would lose one change. `withFileLock(path, change)` (`server/src/lib/filesystem/fileLock.ts`) prevents that by queueing changes per file, within one server process.
 
 Several writers share files:
 

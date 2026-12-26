@@ -11,12 +11,13 @@ import { Logger } from "../../utils/logger.js";
 import FilePath from "./FilePath.js";
 
 const BUSY_CODES = new Set(["EACCES", "EBUSY", "EPERM"]);
-const RENAME_ATTEMPTS = 5;
-const RENAME_RETRY_MS = 50;
+const RENAME_ATTEMPTS = 20;
+const RENAME_RETRY_MS = 25;
 
 /**
  * Renames a file over another one. On Windows this fails for a moment while
- * another program, such as an editor or a virus scanner, has the target open.
+ * something has the target open: another request reading it, an editor or a
+ * virus scanner.
  */
 const replaceFile = async (
 	source: string,

@@ -177,8 +177,9 @@ res.setTimeout(IDENTIFY_TIMEOUT_MS);
 
 - The server does **not** use Helmet. `server.ts` sets the security headers by hand (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) and turns off `x-powered-by` and ETags. Do not add Helmet; change the headers there.
 - CORS allows only the origins listed in `server.ts` (`BASE_URL` in production, localhost ports in development).
+- The server listens on `127.0.0.1` unless `HOST` is set, because no route checks sign-in.
 - Environment variables are validated with Valibot in `server/src/utils/env.ts`; startup fails if `GEMINI_API_KEY` looks malformed. Never read or edit `.env*` files.
-- The error handler in `server.ts` hides error messages outside development; unknown routes return `{ error: "API Not Found" }` with 404.
+- The error handler (`server/src/middleware/errorHandler.ts`) keeps the 4xx status and message of errors the request caused, and hides other error messages outside development; unknown routes return `{ error: "API Not Found" }` with 404.
 
 ## Logging
 

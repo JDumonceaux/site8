@@ -254,11 +254,14 @@ describe("requests for something that is not an image file", () => {
 		["move", moveItems, { imageSrcs: [5], targetFolder: "Landscapes" }],
 		["identify", identifyItem, undefined],
 		["identify", identifyItem, { src: 5 }],
-	])("answers 400 to %s for a bad body", async (_name, handler, requestBody) => {
-		const { status } = await call(handler, requestBody);
+	])(
+		"answers 400 to %s for a bad body",
+		async (_name, handler, requestBody) => {
+			const { status } = await call(handler, requestBody);
 
-		expect(status).toBe(400);
-	});
+			expect(status).toBe(400);
+		},
+	);
 });
 
 describe("moving and adding images", () => {
