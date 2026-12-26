@@ -1,6 +1,7 @@
 import { FORM_CONSTANTS } from "@lib/utils/constants";
 import type { TestCode } from "@site8/shared";
 import { useCallback, useState } from "react";
+import { withCodeIds } from "../utils";
 
 type UseCodeItemsManagerResult = {
 	readonly codeItems: TestCode[];
@@ -19,7 +20,7 @@ type UseCodeItemsManagerResult = {
 export const useCodeItemsManager = (
 	initialCode: readonly TestCode[] = [],
 ): UseCodeItemsManagerResult => {
-	const [codeItems, setCodeItems] = useState([...initialCode]);
+	const [codeItems, setCodeItems] = useState(() => withCodeIds(initialCode));
 
 	const handleAddCode = useCallback(() => {
 		setCodeItems((current) => {
@@ -73,7 +74,7 @@ export const useCodeItemsManager = (
 
 	const resetCodeItems = useCallback(
 		(nextCodeItems: readonly TestCode[] = []) => {
-			setCodeItems([...nextCodeItems]);
+			setCodeItems(withCodeIds(nextCodeItems));
 		},
 		[],
 	);

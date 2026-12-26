@@ -1,10 +1,10 @@
 import compression from "compression";
 import cors from "cors";
 import express, { type Request, type Response } from "express";
-import { rateLimit } from "express-rate-limit";
 
 import { registerRoutes } from "./lib/RouterRegistry.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { mutationLimiter } from "./middleware/mutationLimiter.js";
 import { SERVER_CONFIG } from "./utils/constants.js";
 import { env } from "./utils/env.js";
 import { Logger } from "./utils/logger.js";
@@ -92,18 +92,6 @@ app.use((req, res, next) => {
 		req.socket.destroy();
 	});
 	next();
-});
-
-// Stricter rate limiter for mutation endpoints (POST, PUT, PATCH, DELETE)
-const mutationLimiter = rateLimit({
-	legacyHeaders: false,
-	limit: SERVER_CONFIG.MUTATION_RATE_LIMIT,
-	message: "Mutation rate limit exceeded. Please try again later.",
-	// Routers with mutations also serve reads; only count the writes.
-	skip: (req) => ["GET", "HEAD", "OPTIONS"].includes(req.method),
-	standardHeaders: "draft-7",
-	statusCode: 429,
-	windowMs: SERVER_CONFIG.RATE_LIMIT_WINDOW_MS,
 });
 
 // Auto-discover and register all routes from app/routes/*Router.js

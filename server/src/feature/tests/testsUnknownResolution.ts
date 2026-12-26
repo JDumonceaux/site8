@@ -6,6 +6,16 @@ import type {
 	TestFileSection,
 } from "@site8/shared";
 
+/**
+ * Holds the groups whose section does not exist. Both the test list and the
+ * sidebar use this id, because the sidebar scrolls to a section by its id.
+ */
+export const UNKNOWN_SECTION = {
+	description: "Groups without a valid section",
+	id: -1,
+	name: "Unknown",
+} as const;
+
 export const mapTests = (fileItems: readonly TestFileItem[]): Test[] => {
 	return fileItems.map((item) => ({
 		code: item.code,
@@ -23,23 +33,13 @@ export const ensureUnknownGroupAndSection = (
 	sectionsWithUnknown: TestFileSection[];
 	unknownGroupId: number;
 } => {
-	const sectionsWithUnknown = [...testFile.sections];
-	const groupsWithUnknown = [...testFile.groups];
-
-	const unknownSection = sectionsWithUnknown.find(
-		(section) => (section.name ?? "").toLowerCase() === "unknown",
+	const sectionIds = new Set(testFile.sections.map((section) => section.id));
+	const sectionsWithUnknown = [...testFile.sections, UNKNOWN_SECTION];
+	const groupsWithUnknown = testFile.groups.map((group) =>
+		sectionIds.has(group.sectionId)
+			? group
+			: { ...group, sectionId: UNKNOWN_SECTION.id },
 	);
-
-	const unknownSectionId = unknownSection
-		? unknownSection.id
-		: Math.max(0, ...sectionsWithUnknown.map((section) => section.id)) + 1;
-
-	if (!unknownSection) {
-		sectionsWithUnknown.push({
-			id: unknownSectionId,
-			name: "Unknown",
-		});
-	}
 
 	const unknownGroup = groupsWithUnknown.find(
 		(group) => (group.name ?? "").toLowerCase() === "unknown",
@@ -53,7 +53,7 @@ export const ensureUnknownGroupAndSection = (
 		groupsWithUnknown.push({
 			id: unknownGroupId,
 			name: "Unknown",
-			sectionId: unknownSectionId,
+			sectionId: UNKNOWN_SECTION.id,
 		});
 	}
 

@@ -64,8 +64,8 @@ export const addItem = async (
 		const service = getTestService();
 		const newId = await service.addItem(itemData, groupId);
 
-		if (newId === null) {
-			badRequest(res, "Failed to add item");
+		if (newId === "group-not-found") {
+			badRequest(res, `Group ${groupId} not found`);
 			return;
 		}
 

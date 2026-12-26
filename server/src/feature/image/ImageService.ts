@@ -14,6 +14,7 @@ import type { ImagesIndexFile, ImagesIndexItem } from "../images/Image.js";
 import {
 	findImageRecords,
 	IMAGE_FILE_NOT_FOUND,
+	INVALID_FILE_NAME_CHARACTERS,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
 	TARGET_FOLDER_NOT_FOUND,
@@ -375,6 +376,11 @@ export class ImageService {
 		// A name, not a path: separators or ".." could move the file elsewhere.
 		if (/[/\\]/u.test(targetFileName) || targetFileName.includes("..")) {
 			throw new Error("File name cannot contain /, \\ or ..");
+		}
+
+		// Windows cannot store these; ":" would write to a hidden stream instead.
+		if (/[\p{Cc}"*:<>?|]/u.test(targetFileName)) {
+			throw new Error(INVALID_FILE_NAME_CHARACTERS);
 		}
 
 		const targetFileNameBase = path.parse(targetFileName).name.trim();

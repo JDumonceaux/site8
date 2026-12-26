@@ -11,6 +11,7 @@ import FilePath from "../../lib/filesystem/FilePath.js";
 import { BaseDataService } from "../../services/BaseDataService.js";
 import { Logger } from "../../utils/logger.js";
 import { getFileService } from "../../utils/ServiceFactory.js";
+import { UNKNOWN_SECTION } from "./testsUnknownResolution.js";
 
 type SectionEntry = {
 	description?: string;
@@ -81,12 +82,7 @@ export class TestsSectionsService extends BaseDataService<
 			// If there are orphaned groups, create an "Unknown" section at the end
 			if (orphanedGroups.length > 0) {
 				orphanedGroups.sort((a, b): number => a.name.localeCompare(b.name));
-				sections.push({
-					description: "Groups without a valid section",
-					groups: orphanedGroups,
-					id: -1,
-					name: "Unknown",
-				});
+				sections.push({ ...UNKNOWN_SECTION, groups: orphanedGroups });
 			}
 
 			return {

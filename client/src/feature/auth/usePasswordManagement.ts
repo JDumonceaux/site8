@@ -20,11 +20,12 @@ export const usePasswordManagement = (authState: AuthState) => {
 	 */
 	const handleResetPasswordNextStep = (
 		step: ResetPasswordOutput["nextStep"],
+		emailAddress: string,
 	) => {
 		switch (step.resetPasswordStep) {
 			case "CONFIRM_RESET_PASSWORD_WITH_CODE": {
-				// The user needs to complete the sign-in process with a code
-				// Code delivery details available in step.codeDeliveryDetails.deliveryMedium
+				// The user was sent a code to enter with the new password
+				void navigate("/password/reset", { state: { emailAddress } });
 				break;
 			}
 			case "DONE": {
@@ -63,7 +64,7 @@ export const usePasswordManagement = (authState: AuthState) => {
 			const { nextStep } = await resetPassword({
 				username: eMailAddress,
 			});
-			handleResetPasswordNextStep(nextStep);
+			handleResetPasswordNextStep(nextStep, eMailAddress);
 		});
 	};
 

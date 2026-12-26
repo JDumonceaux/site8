@@ -34,9 +34,17 @@ export const toSuggestedFileName = (
 	title: string,
 	currentFileName: string,
 ): string => {
-	const baseName = title.trim().toLowerCase().replaceAll(/\s+/gu, "_");
 	const extension = getFileExtension(currentFileName);
-	return `${baseName}${extension}`;
+	// Windows refuses some of these characters; # and % would break the image's URL.
+	const baseName = title
+		.toLowerCase()
+		.replaceAll(/\.{2,}/gu, ".")
+		.split(/[\s\p{Cc}"#%*/:<>?\\_|]+/u)
+		.filter(Boolean)
+		.join("_")
+		.replace(/^\./u, "")
+		.replace(/\.$/u, "");
+	return baseName ? `${baseName}${extension}` : currentFileName;
 };
 
 export const validateEditForm = ({

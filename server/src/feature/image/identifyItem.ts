@@ -91,6 +91,7 @@ export const identifyItem = async (
 		const { description, rawText, title } = await identifyGeminiImage(
 			imageBase64,
 			mimeType,
+			abortController.signal,
 		);
 
 		Logger.debug("Identify: Gemini responded", {

@@ -25,7 +25,7 @@ type CacheConfig = {
 export class CacheManager<T> {
 	private cache: T | null = null;
 	private cacheTimestamp = 0;
-	private cacheTTL: number;
+	private readonly cacheTTL: number;
 	private readonly enabled: boolean;
 	private readonly serviceName: string;
 
@@ -54,27 +54,6 @@ export class CacheManager<T> {
 	}
 
 	/**
-	 * Gets the current cache status
-	 * @returns Cache status information
-	 */
-	public getStatus(): {
-		age: number;
-		isCached: boolean;
-		isEnabled: boolean;
-		ttl: number;
-	} {
-		const now = Date.now();
-		const age = this.cache ? now - this.cacheTimestamp : 0;
-
-		return {
-			age,
-			isCached: !!this.cache && age < this.cacheTTL,
-			isEnabled: this.enabled,
-			ttl: this.cacheTTL,
-		};
-	}
-
-	/**
 	 * Invalidates the cache, forcing next read from source
 	 */
 	public invalidate(): void {
@@ -98,35 +77,5 @@ export class CacheManager<T> {
 
 		this.cache = data;
 		this.cacheTimestamp = Date.now();
-	}
-
-	/**
-	 * Updates the cache TTL
-	 * @param ttlMs - New TTL in milliseconds
-	 */
-	public setTTL(ttlMs: number): void {
-		if (ttlMs < 0) {
-			throw new Error("Cache TTL must be non-negative");
-		}
-
-		const oldTTL = this.cacheTTL;
-		this.cacheTTL = ttlMs;
-
-		Logger.debug(
-			`${this.serviceName}: Cache TTL changed from ${oldTTL}ms to ${ttlMs}ms`,
-		);
-
-		// Invalidate cache if new TTL makes it expired
-		if (!this.cache || ttlMs <= 0) {
-			return;
-		}
-
-		const age = Date.now() - this.cacheTimestamp;
-		if (age < ttlMs) {
-			return;
-		}
-
-		this.invalidate();
-		Logger.debug(`${this.serviceName}: Cache invalidated due to reduced TTL`);
 	}
 }

@@ -32,8 +32,6 @@ const API_ROOT: string =
 	(import.meta.env.VITE_API_URL as string | undefined) ??
 	"http://localhost:3005/api";
 
-export const IMAGE_BASE = "/images";
-
 /*
 --------------------------------------------------------------------------
 Service URLs
@@ -45,12 +43,9 @@ export const ServiceUrl = {
 	ENDPOINT_IMAGE_IDENTIFY: `${API_ROOT}/image/identify`,
 	ENDPOINT_IMAGE_UPDATE: `${API_ROOT}/image/update`,
 	ENDPOINT_IMAGES: `${API_ROOT}/images`,
-	ENDPOINT_IMAGES_2025_FOLDERS: `${API_ROOT}/images/2025/folders`,
 	ENDPOINT_IMAGES_FOLDERS: `${API_ROOT}/images/folders`,
-	ENDPOINT_IMAGES_MATCHED: `${API_ROOT}/images/matched`,
 	ENDPOINT_IMAGES_MOVE: `${API_ROOT}/images/move`,
 	ENDPOINT_MENUS: `${API_ROOT}/menus`,
-	ENDPOINT_MENUS_EDIT: `${API_ROOT}/menus/edit`,
 	ENDPOINT_TESTS: `${API_ROOT}/tests`,
 	ENDPOINT_TESTS_GROUPS: `${API_ROOT}/tests/groups`,
 	ENDPOINT_TESTS_SECTIONS: `${API_ROOT}/tests/sections`,

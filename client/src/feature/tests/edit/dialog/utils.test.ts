@@ -1,6 +1,6 @@
 import type { TestCode } from "@site8/shared";
 import { describe, expect, it } from "vitest";
-import { getCodeToSave } from "./utils";
+import { getCodeToSave, withCodeIds } from "./utils";
 
 const upperCase = (type: string): string => type.toUpperCase();
 
@@ -18,6 +18,12 @@ describe("getCodeToSave", () => {
 		expect(getCodeToSave(stored, edited, upperCase)).toEqual([
 			{ content: "y", id: 1, type: "PROMPT" },
 		]);
+	});
+
+	it("keeps stored code without ids when only the dialog added them", () => {
+		const stored = [{ content: "x", type: "prompt" }] as TestCode[];
+
+		expect(getCodeToSave(stored, withCodeIds(stored), upperCase)).toBe(stored);
 	});
 
 	it("returns undefined when there is no code", () => {

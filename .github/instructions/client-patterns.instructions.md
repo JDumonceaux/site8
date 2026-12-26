@@ -108,7 +108,7 @@ apiClient.post<IdentifyImageResponse>(
 
 ## Redux State
 
-React Query owns server state; Redux holds only UI state. The store has two slices: `appSettings` (`store/appSlice.ts`) and `snackbar` (`store/snackbarSlice.ts`). Add a slice only for client state shared across pages.
+React Query owns server state; Redux holds only UI state. The store has one slice, `snackbar` (`store/snackbarSlice.ts`). Add a slice only for client state shared across pages.
 
 Use the typed hooks — never raw `useDispatch` / `useSelector` in new code:
 
@@ -116,25 +116,10 @@ Use the typed hooks — never raw `useDispatch` / `useSelector` in new code:
 import { useAppDispatch, useAppSelector } from "@store/store";
 
 const dispatch = useAppDispatch();
-const settings = useAppSelector((state) => state.appSettings.data);
+const snackbar = useAppSelector((state) => state.snackbar.data);
 ```
 
-Create new slices with `createSimpleSlice<T>()` from `@store/sliceFactory`. Register the reducer in `store.ts`.
-
-```ts
-// store/myFeatureSlice.ts
-import type { MyFeatureData } from "@types";
-
-import { createSimpleSlice } from "./sliceFactory";
-
-const myFeatureSlice = createSimpleSlice<MyFeatureData | null>({
-  initialData: null,
-  name: "myFeature",
-});
-
-export const { save: saveMyFeature } = myFeatureSlice.actions;
-export default myFeatureSlice.reducer;
-```
+Create new slices with `createSlice` from `@reduxjs/toolkit`, as `store/snackbarSlice.ts` does. Register the reducer in `store.ts`.
 
 ## Global Notifications (Snackbar)
 

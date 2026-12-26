@@ -96,8 +96,10 @@ export const testGeminiImage = async (
 export const identifyGeminiImage = async (
 	imageBase64: string,
 	mimeType: string,
+	abortSignal: AbortSignal,
 ): Promise<GeminiImageResult & { rawText: string }> => {
 	const response = await ai.models.generateContent({
+		config: { abortSignal },
 		contents: [
 			{
 				parts: [

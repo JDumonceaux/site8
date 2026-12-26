@@ -128,7 +128,7 @@ Use relative imports; the server has no path aliases or subpath imports.
 
 **Data fetching**: React Query v5 via the `createQueryHook<TData>()` factory in `client/src/hooks/createQueryHook.ts`. Use this factory for new GET endpoints — it standardizes the hook shape. Endpoints live in `ServiceUrl` in `client/src/lib/utils/constants.ts`.
 
-**State**: Redux Toolkit with typed hooks (`useAppDispatch`, `useAppSelector`) from `client/src/store/store.ts`, for UI state only (`appSettings`, `snackbar`). Use `createSimpleSlice<T>()` from `sliceFactory.ts` for simple `data: T` slices. Global notifications: `useSnackbar` from `@common/snackbar/useSnackbar`.
+**State**: Redux Toolkit with typed hooks (`useAppDispatch`, `useAppSelector`) from `client/src/store/store.ts`, for UI state only (`snackbar`). Global notifications: `useSnackbar` from `@common/snackbar/useSnackbar`.
 
 **Auth**: AWS Amplify, switched on by `VITE_USE_AUTH`. Route guarding is client-side only, through `ProtectedRoute`.
 

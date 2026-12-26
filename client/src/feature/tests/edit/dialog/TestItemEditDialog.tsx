@@ -16,9 +16,11 @@ import { useTestItemDialogActions } from "./hooks/useTestItemDialogActions";
 import { useTestItemFormState } from "./hooks/useTestItemFormState";
 import {
 	FooterButtons,
+	FooterSection,
 	Form,
 	LeftButtons,
 	RightButtons,
+	SaveError,
 	ScrollableContent,
 } from "./testItemEditDialog.styles";
 
@@ -37,6 +39,10 @@ type TestItemEditDialogProps = {
 	readonly onClose: () => void;
 	readonly onDelete?: (itemId: number) => void;
 	readonly onSave: (updatedItem: Test, groupId: number) => void;
+	/**
+	 * Why the last save or delete failed, shown above the buttons.
+	 */
+	readonly saveError?: string;
 };
 
 const TestItemEditDialog = ({
@@ -47,6 +53,7 @@ const TestItemEditDialog = ({
 	onClose,
 	onDelete,
 	onSave,
+	saveError,
 }: TestItemEditDialogProps): JSX.Element => {
 	const { groups: availableGroups } = useTestGroups();
 	const defaultGroupId = availableGroups[0]?.id ?? 1;
@@ -106,40 +113,43 @@ const TestItemEditDialog = ({
 	return (
 		<Dialog
 			footer={
-				<FooterButtons>
-					<LeftButtons>
-						{item && onDelete ? (
-							<Button
-								disabled={isSaving}
-								onClick={handleDelete}
-								variant="secondary"
-							>
-								Delete
+				<FooterSection>
+					{saveError ? <SaveError role="alert">{saveError}</SaveError> : null}
+					<FooterButtons>
+						<LeftButtons>
+							{item && onDelete ? (
+								<Button
+									disabled={isSaving}
+									onClick={handleDelete}
+									variant="secondary"
+								>
+									Delete
+								</Button>
+							) : null}
+							{item ? (
+								<Button
+									disabled={isSaving}
+									onClick={handleCopy}
+									variant="secondary"
+								>
+									Copy
+								</Button>
+							) : null}
+						</LeftButtons>
+						<RightButtons>
+							<Button onClick={handleCancel} variant="text">
+								Cancel
 							</Button>
-						) : null}
-						{item ? (
 							<Button
-								disabled={isSaving}
-								onClick={handleCopy}
-								variant="secondary"
+								disabled={!isFormValid || isSaving}
+								onClick={handleSave}
+								variant="primary"
 							>
-								Copy
+								Save
 							</Button>
-						) : null}
-					</LeftButtons>
-					<RightButtons>
-						<Button onClick={handleCancel} variant="text">
-							Cancel
-						</Button>
-						<Button
-							disabled={!isFormValid || isSaving}
-							onClick={handleSave}
-							variant="primary"
-						>
-							Save
-						</Button>
-					</RightButtons>
-				</FooterButtons>
+						</RightButtons>
+					</FooterButtons>
+				</FooterSection>
 			}
 			isOpen={isOpen}
 			label={item ? "Edit Test Item" : "Add Test Item"}

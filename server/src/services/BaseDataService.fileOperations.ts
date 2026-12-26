@@ -1,5 +1,4 @@
 import type { CacheManager } from "./CacheManager.js";
-import type { DataValidator } from "./DataValidator.js";
 import type { ErrorHandler } from "./ErrorHandler.js";
 
 type BaseDataFileDeps<T> = {
@@ -10,10 +9,9 @@ type BaseDataFileDeps<T> = {
 		readFile: <TData>(filePath: string) => Promise<TData>;
 		writeFile: (data: unknown, filePath: string) => Promise<boolean>;
 	};
-	validator: DataValidator<T>;
 };
 
-export const readValidatedDataFile = async <T>(
+export const readCachedDataFile = async <T>(
 	deps: BaseDataFileDeps<T>,
 ): Promise<T> => {
 	try {
@@ -23,13 +21,12 @@ export const readValidatedDataFile = async <T>(
 		}
 
 		deps.errorHandler.info(`Reading file from ${deps.filePath}`);
-		const rawData = await deps.fileService.readFile<unknown>(deps.filePath);
+		const data = await deps.fileService.readFile<T>(deps.filePath);
 
-		if (!rawData) {
+		if (!data) {
 			throw new Error("File data is undefined or null");
 		}
 
-		const data = deps.validator.validate(rawData);
 		deps.cacheManager.set(data);
 		deps.errorHandler.info("Successfully loaded data");
 		return data;
@@ -38,12 +35,11 @@ export const readValidatedDataFile = async <T>(
 	}
 };
 
-export const writeValidatedDataFile = async <T>(
+export const writeCachedDataFile = async <T>(
 	deps: BaseDataFileDeps<T>,
 	data: T,
 ): Promise<void> => {
 	try {
-		deps.validator.validate(data);
 		await deps.fileService.writeFile(data, deps.filePath);
 		deps.cacheManager.invalidate();
 		deps.errorHandler.info(`Successfully wrote data to ${deps.filePath}`);

@@ -4,7 +4,6 @@ import {
 	useDispatch,
 	useSelector,
 } from "react-redux";
-import appReducer from "./appSlice";
 import snackbarReducer from "./snackbarSlice";
 
 /**
@@ -21,7 +20,6 @@ export const store = configureStore({
 			serializableCheck: true,
 		}),
 	reducer: {
-		appSettings: appReducer,
 		snackbar: snackbarReducer,
 	},
 });

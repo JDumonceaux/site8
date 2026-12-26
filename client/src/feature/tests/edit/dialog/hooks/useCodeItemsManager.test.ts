@@ -50,3 +50,30 @@ describe("useCodeItemsManager moves", () => {
 		expect(result.current.codeItems).toBe(before);
 	});
 });
+
+describe("useCodeItemsManager with stored code that has no id", () => {
+	const stored = [{ content: "a", type: "js" }] as TestCode[];
+
+	test.each(["opened", "reset"])(
+		"adds a block that can be edited on its own when %s",
+		(how) => {
+			expect.assertions(2);
+
+			const { result } = renderHook(() =>
+				useCodeItemsManager(how === "opened" ? stored : []),
+			);
+			act(() => {
+				if (how === "reset") result.current.resetCodeItems(stored);
+				result.current.handleAddCode();
+			});
+			act(() => {
+				result.current.handleUpdateCode(2, "content", "b");
+			});
+
+			expect(getIds(result.current.codeItems)).toStrictEqual([1, 2]);
+			expect(
+				result.current.codeItems.map(({ content }) => content),
+			).toStrictEqual(["a", "b"]);
+		},
+	);
+});

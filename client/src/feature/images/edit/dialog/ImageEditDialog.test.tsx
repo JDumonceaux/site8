@@ -70,6 +70,17 @@ describe("ImageEditDialog", () => {
 		);
 	});
 
+	it("offers only folders the server can move the image to", () => {
+		renderDialog();
+
+		const options = [
+			...screen.getByLabelText<HTMLSelectElement>("Target folder").options,
+		].map((option) => option.value);
+
+		expect(options).toContain("Art");
+		expect(options).not.toContain(image.currentFolder);
+	});
+
 	it("closes with one Escape from the description box", async () => {
 		const { onClose } = renderDialog();
 

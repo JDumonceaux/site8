@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 import {
 	badRequest,
 	internalError,
+	notFound,
 	ok,
 } from "../../lib/http/ResponseHelper.js";
 import { Logger } from "../../utils/logger.js";
@@ -31,13 +32,13 @@ export const deleteItem = async (
 		);
 
 		const service = getTestService();
-		const success = await service.deleteItem(itemId);
+		const outcome = await service.deleteItem(itemId);
 
-		if (success) {
+		if (outcome === "done") {
 			Logger.info(`Test:deleteItem: Successfully deleted item ${itemId}`);
 			ok(res, true, "Test: Delete Item");
 		} else {
-			badRequest(res, "Failed to delete item");
+			notFound(res, `Item ${itemId} not found`);
 		}
 	} catch (error) {
 		internalError(res, "Test:deleteItem", error);

@@ -24,7 +24,7 @@ applyTo: "**"
 - Follow each package's **ESLint `check-file`** config and the existing files around you; do not apply a blanket kebab-case rule to files.
   - **Client**: PascalCase for `.tsx` files (`TravelPage.tsx`, `ErrorBoundary.tsx`); camelCase for every `.ts` file, including hooks, styles and types (`useTravel.ts`, `requestBuilder.ts`, `testsPage.styles.ts`, `types/auth.ts`). ESLint (`check-file`) enforces this.
   - **Server**: PascalCase for files that hold a class or service (`TravelService.ts`, `FileService.ts`); camelCase for function files (`getItems.ts`, `routerUtils.ts`). Router files end in `Router.ts` (`travelRouter.ts`).
-  - **Shared**: PascalCase in `src/types/` (`Places.ts`); camelCase in `src/utils/` (`objectUtils.ts`) and for `index.ts` files.
+  - **Shared**: PascalCase in `src/types/` (`Places.ts`); camelCase in `src/utils/` (`placeCity.ts`) and for `index.ts` files.
   - Preserve middle suffixes such as `.test`, `.spec`, `.stories`, `.styles`, and `.d`; ESLint uses `ignoreMiddleExtensions: true`.
   - Folders use kebab-case in `client/` and `shared/` (e.g., `file-upload`, `error-boundary`) and camelCase under `server/src/`.
 - Use **kebab-case** for URL paths (e.g., `/api/image/add-item`).

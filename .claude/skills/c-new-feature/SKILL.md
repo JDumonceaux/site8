@@ -96,7 +96,7 @@ Work in dependency order: shared → server → client.
 - Send responses with the helpers in `server/src/lib/http/ResponseHelper.ts` (`ok`, `created`, `badRequest`, `notFound`, `conflict`, `internalError`). Do not call `res.json()` or `res.status()` directly.
 - Validate input before using it: parse `:id` params with `Number.parseInt` and return `badRequest` on `NaN` (see `server/src/feature/test/getItem.ts`), use the validators in `server/src/middleware/` where they fit, and check request bodies with a Valibot schema and `safeParse`, returning `badRequest` when it fails.
 - Catch errors in the handler and send `internalError(res, '<Domain>:<handler>', error)`. Check for an expected missing item or conflict before that, and answer with `notFound` or `conflict`.
-- Data lives in JSON files in `server/data/`. A service extends `BaseDataService<T>` with `filePath: FilePath.getDataDir('<file>.json')` and uses `readFile()` / `writeData()`; see `server/src/feature/travel/TravelService.ts` and the `c-json-data` skill.
+- Data lives in JSON files in `server/data/`. A service extends `BaseDataService<T>` with `filePath: FilePath.getDataDir('<file>.json')` and uses `readFile()` / `writeFile()`; see `server/src/feature/travel/TravelService.ts` and the `c-json-data` skill.
 - Never call `new Service()` in a handler or router. Add a getter to the `ServiceContainer` class in `ServiceFactory.ts`, and export a matching function:
 
 ```ts

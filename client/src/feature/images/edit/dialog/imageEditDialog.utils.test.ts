@@ -177,6 +177,18 @@ describe("toSuggestedFileName", () => {
 		expect(toSuggestedFileName("A  B   C", "photo.jpg")).toBe("a_b_c.jpg");
 	});
 
+	test.each([
+		["Kitchen: before/after?", "kitchen_before_after.jpg"],
+		["100% *new* #1", "100_new_1.jpg"],
+		["Wait... what", "wait._what.jpg"],
+		["The end.", "the_end.jpg"],
+		["???", "photo.jpg"],
+	])("leaves out what a file name or path cannot hold in %j", (title, name) => {
+		expect.assertions(1);
+
+		expect(toSuggestedFileName(title, "photo.jpg")).toBe(name);
+	});
+
 	test("trims leading and trailing whitespace from title", () => {
 		expect.assertions(1);
 

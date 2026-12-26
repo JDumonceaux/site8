@@ -36,6 +36,7 @@ const TestsPage = (): JSX.Element => {
 		listItems,
 		moveItem,
 		openCreateDialog,
+		saveError,
 		saveItem,
 		sectionFilter,
 		sectionNames,
@@ -116,6 +117,7 @@ const TestsPage = (): JSX.Element => {
 				onClose={closeDialog}
 				onDelete={deleteItem}
 				onSave={saveItem}
+				saveError={saveError}
 			/>
 			<TestFiltersDialog
 				allTags={allTags}

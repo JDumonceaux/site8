@@ -10,10 +10,6 @@ export const hasGroupsAndItems = (testFile: TestFile): boolean => {
 	return Boolean(testFile.items && testFile.groups);
 };
 
-export const hasItems = (testFile: TestFile): boolean => {
-	return Boolean(testFile.items);
-};
-
 export const hasGroup = (testFile: TestFile, groupId: number): boolean => {
 	return Boolean(testFile.groups?.some((group) => group.id === groupId));
 };

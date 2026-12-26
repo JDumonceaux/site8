@@ -22,6 +22,9 @@ const ConfirmEmailPage = lazy(
 const ForgotPasswordPage = lazy(
 	async () => import("../../feature/auth/ForgotPasswordPage"),
 );
+const ResetPasswordPage = lazy(
+	async () => import("../../feature/auth/ResetPasswordPage"),
+);
 const ChangePasswordPage = lazy(
 	async () => import("../../feature/auth/ChangePasswordPage"),
 );
@@ -42,6 +45,7 @@ export const authRoutes = (
 		{/* Password Management */}
 		<Route path="password">
 			<Route element={<ForgotPasswordPage />} path="forgot" />
+			<Route element={<ResetPasswordPage />} path="reset" />
 			<Route element={<ChangePasswordPage />} path="change" />
 		</Route>
 		{/* Account Management */}

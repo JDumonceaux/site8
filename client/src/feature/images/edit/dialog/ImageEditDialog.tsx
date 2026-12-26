@@ -66,14 +66,6 @@ const getIdentifyStatusTone = (
 	return status === "returned" ? "success" : "info";
 };
 
-const getSelectableFolders = (
-	availableFolders: readonly string[],
-	currentFolder: string,
-): readonly string[] =>
-	availableFolders.includes(currentFolder)
-		? availableFolders
-		: [currentFolder, ...availableFolders];
-
 type FieldInputs = {
 	readonly description: null | string;
 	readonly fileName: null | string;
@@ -141,10 +133,8 @@ const ImageEditDialog = ({
 		targetFolder: targetFolderInput,
 		title: titleValueInput,
 	});
-	const targetFolderOptions = getSelectableFolders(
-		availableFolders,
-		currentFolder,
-	).map((folder) => ({
+	// Blank keeps the current folder.
+	const targetFolderOptions = availableFolders.map((folder) => ({
 		key: folder,
 		value: folder,
 	}));

@@ -50,6 +50,8 @@ const useUpdateImage = (
 		},
 		onSuccess: (response) => {
 			void queryClient.invalidateQueries({ queryKey: ["images"] });
+			// Places hold the paths of their images.
+			void queryClient.invalidateQueries({ queryKey: ["travel"] });
 			onSuccess?.(response);
 		},
 	});

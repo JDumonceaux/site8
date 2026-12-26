@@ -23,14 +23,6 @@ export class TestsService extends BaseDataService<TestFile> {
 		});
 	}
 
-	public async getCollection(): Promise<Collection<Test>> {
-		const data = await this.readFile();
-		return {
-			items: [...data.items] as Test[],
-			metadata: data.metadata,
-		};
-	}
-
 	public async getTests(): Promise<Collection<Test>> {
 		try {
 			const data = await this.readFile();
@@ -50,21 +42,6 @@ export class TestsService extends BaseDataService<TestFile> {
 			};
 		} catch (error) {
 			Logger.error(`TestsService: getTests --> Error: ${String(error)}`);
-			throw error;
-		}
-	}
-
-	public async getTestsData(): Promise<Tests> {
-		try {
-			const rawData = await this.readFile();
-
-			// Return Tests structure with sections (empty for now since we don't have section mapping)
-			return {
-				metadata: rawData.metadata,
-				sections: [],
-			};
-		} catch (error) {
-			Logger.error(`TestsService: getTestsData --> Error: ${String(error)}`);
 			throw error;
 		}
 	}

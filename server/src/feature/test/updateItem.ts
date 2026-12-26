@@ -5,6 +5,7 @@ import * as v from "valibot";
 import {
 	badRequest,
 	internalError,
+	notFound,
 	ok,
 } from "../../lib/http/ResponseHelper.js";
 import { Logger } from "../../utils/logger.js";
@@ -51,17 +52,19 @@ export const updateItem = async (
 		}
 
 		const service = getTestService();
-		const success = await service.updateItem(
+		const outcome = await service.updateItem(
 			itemId,
 			parsedItem.output,
 			groupId,
 		);
 
-		if (success) {
+		if (outcome === "done") {
 			Logger.info(`Test:updateItem: Successfully updated item ${itemId}`);
 			ok(res, true, "Test: Update Item");
+		} else if (outcome === "group-not-found") {
+			badRequest(res, `Group ${groupId} not found`);
 		} else {
-			badRequest(res, "Failed to update item");
+			notFound(res, `Item ${itemId} not found`);
 		}
 	} catch (error) {
 		internalError(res, "Test:updateItem", error);

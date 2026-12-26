@@ -11,7 +11,9 @@ export const routeConfig = { path: "/api/gemini" } as const;
 const geminiLimiter = rateLimit({
 	legacyHeaders: false,
 	limit: 5,
-	message: "Too many AI requests. Please wait before trying again.",
+	message: {
+		error: "Too many AI requests. Please wait before trying again.",
+	},
 	standardHeaders: "draft-7",
 	statusCode: 429,
 	windowMs: 60 * 1000, // 1 minute

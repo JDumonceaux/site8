@@ -1,35 +1,22 @@
-import type { BaseIssue, BaseSchema } from "valibot";
 import { withFileLock } from "../lib/filesystem/fileLock.js";
 import { getFileService } from "../utils/ServiceFactory.js";
 import {
-	readValidatedDataFile,
-	writeValidatedDataFile,
+	readCachedDataFile,
+	writeCachedDataFile,
 } from "./BaseDataService.fileOperations.js";
-import {
-	findDuplicateIds,
-	getItemsArray,
-	getNextIdFromItems,
-} from "./BaseDataService.items.js";
 import { deriveServiceName } from "./BaseDataService.naming.js";
 import { CacheManager } from "./CacheManager.js";
-import { DataValidator } from "./DataValidator.js";
 import { ErrorHandler } from "./ErrorHandler.js";
 import type { IDataService } from "./IDataService.js";
-
-// Re-export ValidationError for backward compatibility
 
 /**
  * Configuration options for BaseDataService
  */
-type BaseDataServiceConfig<T> = {
+type BaseDataServiceConfig = {
 	/**
 	Cache TTL in milliseconds (default: 5000)
 	*/
 	cacheTTL?: number;
-	/**
-	Default metadata to use when none exists
-	*/
-	defaultMetadata?: Record<string, unknown>;
 	/**
 	Whether to enable caching (default: false)
 	*/
@@ -42,15 +29,11 @@ type BaseDataServiceConfig<T> = {
 	Service name for logging (default: derived from filePath)
 	*/
 	serviceName?: string;
-	/**
-	Valibot schema for validation (optional)
-	*/
-	validationSchema?: BaseSchema<unknown, T, BaseIssue<unknown>>;
 };
 
 /**
- * Base service for managing JSON data files with optional caching and validation.
- * Provides common CRUD operations, error handling, and logging.
+ * Base service for reading and writing a JSON data file, with optional caching.
+ * Provides error handling, logging and a write lock.
  *
  * @template T - The data type this service manages
  */
@@ -59,9 +42,8 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 	private readonly errorHandler: ErrorHandler;
 	private readonly filePath: string;
 	private readonly fileService: ReturnType<typeof getFileService>;
-	private readonly validator: DataValidator<T>;
 
-	protected constructor(config: BaseDataServiceConfig<T>) {
+	protected constructor(config: BaseDataServiceConfig) {
 		this.filePath = config.filePath;
 		this.fileService = getFileService();
 
@@ -78,57 +60,7 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 			serviceName,
 		});
 
-		this.validator = new DataValidator<T>({
-			defaultMetadata: config.defaultMetadata,
-			serviceName,
-			validationSchema: config.validationSchema,
-		});
-
 		this.errorHandler = new ErrorHandler({ serviceName });
-	}
-
-	// ============================================================================
-	// Cache Management Methods
-	// ============================================================================
-
-	/**
-	 * Fixes all entries by applying a cleanup function to each item
-	 * @param cleanupFn - Function to clean up each item
-	 */
-	public async fixAllEntries<TItem>(
-		cleanupFn: (item: TItem) => TItem,
-	): Promise<void> {
-		this.errorHandler.info("fixAllEntries");
-
-		try {
-			const data = await this.getItems();
-			const dataWithItems = data as { items?: TItem[] };
-
-			if (dataWithItems.items == null) {
-				throw new Error("No items found");
-			}
-
-			const cleanedItems = dataWithItems.items.map((item) => cleanupFn(item));
-			const newData = { ...data, items: cleanedItems } as T;
-
-			await this.writeFile(newData);
-			this.errorHandler.info("Successfully fixed all entries");
-		} catch (error) {
-			this.errorHandler.handle(error, "fixing entries");
-		}
-	}
-
-	/**
-	 * Gets the current cache status
-	 * @returns Cache status information
-	 */
-	public getCacheStatus(): {
-		age: number;
-		isCached: boolean;
-		isEnabled: boolean;
-		ttl: number;
-	} {
-		return this.cacheManager.getStatus();
 	}
 
 	/**
@@ -149,46 +81,6 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 		}
 	}
 
-	/**
-	 * Gets the next available ID from items array
-	 * @returns Next available ID or throws on error
-	 */
-	public async getNextId(): Promise<number> {
-		this.errorHandler.info("getNextId");
-
-		try {
-			const data = await this.getItems();
-			const items = getItemsArray<{ id: number }>(data);
-			const nextId = getNextIdFromItems(items);
-
-			this.errorHandler.info(`Next ID is ${nextId}`);
-			return nextId;
-		} catch (error) {
-			return this.errorHandler.handle(error, "getting next ID");
-		}
-	}
-
-	/**
-	 * Gets detailed service information
-	 * @returns Service configuration and status
-	 */
-	public getServiceInfo(): {
-		cacheStatus: {
-			age: number;
-			isCached: boolean;
-			isEnabled: boolean;
-			ttl: number;
-		};
-		filePath: string;
-		serviceName: string;
-	} {
-		return {
-			cacheStatus: this.getCacheStatus(),
-			filePath: this.filePath,
-			serviceName: this.errorHandler.getServiceName(),
-		};
-	}
-
 	// ============================================================================
 	// File Operations
 	// ============================================================================
@@ -201,70 +93,16 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 	}
 
 	/**
-	 * Lists duplicate IDs in the items array
-	 * @returns Object containing array of duplicate ID strings
-	 */
-	public async listDuplicates(): Promise<{ readonly items: string[] }> {
-		this.errorHandler.info("listDuplicates");
-
-		try {
-			const data = await this.getItems();
-			const items = getItemsArray<{ id: number }>(data);
-			if (items.length === 0) {
-				return { items: [] };
-			}
-
-			const filtered = findDuplicateIds(items);
-
-			this.errorHandler.info(`Found ${filtered.length} duplicates`);
-			return { items: filtered };
-		} catch (error) {
-			return this.errorHandler.handle(error, "listing duplicates");
-		}
-	}
-
-	// ============================================================================
-	// Generic CRUD Operations
-	// ============================================================================
-
-	/**
-	 * Refreshes the cache by reading from disk
-	 */
-	public async refreshCache(): Promise<void> {
-		this.cacheManager.invalidate();
-		await this.readFile();
-		this.errorHandler.info("Cache refreshed from disk");
-	}
-
-	/**
-	 * Updates the cache TTL
-	 * @param ttlMs - New TTL in milliseconds
-	 */
-	public setCacheTTL(ttlMs: number): void {
-		this.cacheManager.setTTL(ttlMs);
-	}
-
-	/**
-	 * Writes data to the file
-	 * @param data - Data to write
-	 */
-	public async writeData(data: T): Promise<void> {
-		this.errorHandler.info("writeData");
-		await this.writeFile(data);
-	}
-
-	/**
-	 * Reads data from file with optional caching and validation
+	 * Reads data from file with optional caching
 	 * @returns The data from the file
-	 * @throws Error if read or validation fails
+	 * @throws Error if the read fails
 	 */
 	protected async readFile(): Promise<T> {
-		return readValidatedDataFile({
+		return readCachedDataFile({
 			cacheManager: this.cacheManager,
 			errorHandler: this.errorHandler,
 			filePath: this.filePath,
 			fileService: this.fileService,
-			validator: this.validator,
 		});
 	}
 
@@ -278,18 +116,17 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 	}
 
 	/**
-	 * Writes data to file with optional validation
+	 * Writes data to file
 	 * @param data - Data to write
-	 * @throws Error if validation or write fails
+	 * @throws Error if the write fails
 	 */
 	protected async writeFile(data: T): Promise<void> {
-		await writeValidatedDataFile(
+		await writeCachedDataFile(
 			{
 				cacheManager: this.cacheManager,
 				errorHandler: this.errorHandler,
 				filePath: this.filePath,
 				fileService: this.fileService,
-				validator: this.validator,
 			},
 			data,
 		);

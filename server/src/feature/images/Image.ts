@@ -9,13 +9,6 @@ export type ImageFileLocation = {
 };
 
 /**
- * Image file with edit tracking
- */
-export type ImageFileEdit = ImageFileLocation & {
-	readonly originalFolder?: string;
-};
-
-/**
  * One entry in images.json. Entries can be partial and can carry extra fields.
  */
 export type ImagesIndexItem = Partial<Image> & Record<string, unknown>;

@@ -38,6 +38,8 @@ export const findImageRecords = <
 	return exactMatch ? [exactMatch] : sameName;
 };
 
+export const INVALID_FILE_NAME_CHARACTERS =
+	'File name cannot contain < > : " | ? * or control characters';
 export const TARGET_FOLDER_NOT_FOUND = "Target folder not found";
 export const IMAGE_FILE_NOT_FOUND = "Image file not found";
 

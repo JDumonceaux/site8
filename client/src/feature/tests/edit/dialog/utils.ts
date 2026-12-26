@@ -14,7 +14,10 @@ export const getCodeToSave = (
 		return undefined;
 	}
 
-	if (storedCode && JSON.stringify(storedCode) === JSON.stringify(editedCode)) {
+	if (
+		storedCode &&
+		JSON.stringify(withCodeIds(storedCode)) === JSON.stringify(editedCode)
+	) {
 		return storedCode as TestCode[];
 	}
 

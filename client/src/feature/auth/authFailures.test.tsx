@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as AmplifyAuth from "aws-amplify/auth";
 import {
+	confirmResetPassword,
 	confirmSignUp,
 	deleteUser,
 	fetchAuthSession,
@@ -9,15 +10,17 @@ import {
 	updatePassword,
 } from "aws-amplify/auth";
 import type { JSX } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import ChangePasswordPage from "./ChangePasswordPage";
 import ConfirmEmailPage from "./ConfirmEmailPage";
 import DeleteAccountPage from "./DeleteAccountPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
+import ResetPasswordPage from "./ResetPasswordPage";
 import SignoutPage from "./SignoutPage";
 
 vi.mock("aws-amplify/auth", async (importOriginal) => ({
 	...(await importOriginal<typeof AmplifyAuth>()),
+	confirmResetPassword: vi.fn(),
 	confirmSignUp: vi.fn(),
 	deleteUser: vi.fn(),
 	fetchAuthSession: vi.fn(),
@@ -117,5 +120,74 @@ describe("auth pages", () => {
 			newPassword: "new-password-1",
 			oldPassword: "old",
 		});
+	});
+
+	test("sets a new password with the emailed code", async () => {
+		vi.mocked(resetPassword).mockResolvedValue({
+			isPasswordReset: false,
+			nextStep: {
+				codeDeliveryDetails: {},
+				resetPasswordStep: "CONFIRM_RESET_PASSWORD_WITH_CODE",
+			},
+		});
+		render(
+			<MemoryRouter initialEntries={["/password/forgot"]}>
+				<Routes>
+					<Route element={<ForgotPasswordPage />} path="/password/forgot" />
+					<Route element={<ResetPasswordPage />} path="/password/reset" />
+				</Routes>
+			</MemoryRouter>,
+		);
+
+		await userEvent.type(screen.getByRole("textbox"), "a@example.com");
+		await userEvent.click(
+			screen.getByRole("button", { name: "Send reset code" }),
+		);
+		await userEvent.type(await screen.findByLabelText("Reset code"), "123456");
+		await userEvent.type(
+			screen.getByLabelText("New password"),
+			"new-password-1",
+		);
+		await userEvent.type(
+			screen.getByLabelText("Confirm new password"),
+			"new-password-1",
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: "Reset password" }),
+		);
+
+		await expect(screen.findByText("Password reset")).resolves.toBeVisible();
+		expect(confirmResetPassword).toHaveBeenCalledExactlyOnceWith({
+			confirmationCode: "123456",
+			newPassword: "new-password-1",
+			username: "a@example.com",
+		});
+	});
+
+	test("shows why a password could not be reset", async () => {
+		vi.mocked(confirmResetPassword).mockRejectedValue(
+			new Error("Code expired"),
+		);
+		renderPage(<ResetPasswordPage />);
+
+		await userEvent.type(
+			screen.getByLabelText(/^Email address/u),
+			"a@example.com",
+		);
+		await userEvent.type(screen.getByLabelText("Reset code"), "123456");
+		await userEvent.type(
+			screen.getByLabelText("New password"),
+			"new-password-1",
+		);
+		await userEvent.type(
+			screen.getByLabelText("Confirm new password"),
+			"new-password-1",
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: "Reset password" }),
+		);
+
+		await expect(screen.findByText("Code expired")).resolves.toBeVisible();
+		expect(screen.queryByText("Password reset")).toBeNull();
 	});
 });

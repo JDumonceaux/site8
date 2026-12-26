@@ -112,13 +112,6 @@ class ServiceContainer {
 	}
 
 	/**
-	 * Clears all cached service instances (useful for testing)
-	 */
-	public reset(): void {
-		this.services.clear();
-	}
-
-	/**
 	 * Gets or creates a service instance
 	 */
 	private getOrCreate<T>(key: string, factory: () => T): T {

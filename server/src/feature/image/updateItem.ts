@@ -14,6 +14,7 @@ import {
 import { getImageService } from "../../utils/ServiceFactory.js";
 import {
 	IMAGE_FILE_NOT_FOUND,
+	INVALID_FILE_NAME_CHARACTERS,
 	TARGET_FOLDER_NOT_FOUND,
 } from "../images/imageUtils.js";
 
@@ -25,6 +26,7 @@ const BAD_REQUEST_MESSAGES = new Set([
 	"File extension cannot be changed",
 	"File name cannot contain /, \\ or ..",
 	"File name must be at least 3 characters",
+	INVALID_FILE_NAME_CHARACTERS,
 	TARGET_FOLDER_NOT_FOUND,
 ]);
 

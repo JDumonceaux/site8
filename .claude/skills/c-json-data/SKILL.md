@@ -27,22 +27,20 @@ export class TravelService extends BaseDataService<Places> {
 }
 ```
 
-`BaseDataService<T>` (`server/src/services/BaseDataService.ts`) takes `filePath` and, optionally, `validationSchema`, `enableCache` (default `false`), `cacheTTL` (default 5000 ms), `defaultMetadata` and `serviceName`. It gives you `getItems()`, `getNextId()`, `writeData(data)`, `listDuplicates()`, `fixAllEntries(fn)`, `invalidateCache()`, `refreshCache()`, and the protected `readFile()` and `writeFile()`. It delegates to:
+`BaseDataService<T>` (`server/src/services/BaseDataService.ts`) takes `filePath` and, optionally, `enableCache` (default `false`), `cacheTTL` (default 5000 ms) and `serviceName`. It gives you `getItems()`, `invalidateCache()`, and the protected `readFile()`, `writeFile()` and `withWriteLock()`. It delegates to:
 
 | File | Does |
 | --- | --- |
-| `BaseDataService.fileOperations.ts` | `readValidatedDataFile` (cache, read, validate) and `writeValidatedDataFile` (validate, write, invalidate cache) |
-| `BaseDataService.items.ts` | `getItemsArray`, `getNextIdFromItems`, `findDuplicateIds` on `data.items` |
+| `BaseDataService.fileOperations.ts` | `readCachedDataFile` (cache, read) and `writeCachedDataFile` (write, invalidate cache) |
 | `BaseDataService.naming.ts` | Service name for logs: explicit name, else class name, else file name |
 | `CacheManager.ts` | One cached copy per service instance, with a TTL |
-| `DataValidator.ts` | Runs the Valibot schema; throws `ValidationError`; adds `defaultMetadata` when `metadata` is missing |
 | `ErrorHandler.ts` | Logs and rethrows (see pitfall 6) |
 
-Files on disk go through `FileService` (`server/src/lib/filesystem/FileService.ts`): `readFile<T>(path, schema?)`, `writeFile(data, path)`, `writeFileSync`, `getFile`, `getDataFile(name)`, `createFolder`. Build paths with `FilePath` (`server/src/lib/filesystem/FilePath.ts`): `getDataDir('x.json')`, `getPagesDir('page1-en.txt')`, `getDataDirAbsolute()`, `getImageDirAbsolute()` (`client/public/images`).
+Files on disk go through `FileService` (`server/src/lib/filesystem/FileService.ts`): `readFile<T>(path, schema?)`, `writeFile(data, path)`. Build paths with `FilePath` (`server/src/lib/filesystem/FilePath.ts`): `getDataDir('x.json')`, `getPagesDir('page1-en.txt')`, `getDataDirAbsolute()`, `getImageDirAbsolute()` (`client/public/images`).
 
 Get services through `server/src/utils/ServiceFactory.ts`, never with `new` in a handler. It keeps one instance of each (`getPagesService()`, `getTravelService()`, `getImagesService()`, `getTestsService()`, `getFileService()`, …). The container itself is not exported, so tests cannot reset it; test pure functions instead (see `server/src/**/*.test.ts`).
 
-`PagesService` (`server/src/feature/pages/PagesService.ts`) is the smallest subclass: a constructor and a `fixAllEntries` override that runs `cleanUpData` from `@site8/shared` on every page.
+`PagesService` (`server/src/feature/pages/PagesService.ts`) is the smallest subclass: only a constructor.
 
 ---
 
@@ -55,11 +53,11 @@ Get services through `server/src/utils/ServiceFactory.ts`, never with `new` in a
 Several writers share files:
 
 - `tests.json`: `TestService`, `TestsService`, `TestsGroupsService` and `TestsSectionsService`, each its own instance.
-- `images.json`: `ImagesService.writeData`, plus `ImageService` and `ImagesApiService` writing through `FileService` directly.
+- `images.json`: `ImageService` and `ImagesApiService`, writing through `FileService` directly.
 
 Run the whole read, change and write inside the lock: `this.withWriteLock(async () => …)` in a `BaseDataService` subclass, as `TravelService` and `TestService` do, or `withFileLock` elsewhere, as `ImageService` does. Do not call one locked method from inside another on the same file; the inner one waits forever.
 
-`writeData()` does not take the lock itself. These writers do not use it yet: `ImagesService`, `ImagesApiService.deleteImageEntry`, the entry update in `ImagesApiService`, and `BaseDataService.fixAllEntries`.
+`writeFile()` does not take the lock itself.
 
 ### 2. The File Must Already Exist
 
@@ -74,7 +72,7 @@ The path guard calls `realpathSync` on the target, which throws for a missing fi
 
 ### 3. Path Traversal Guard
 
-`readFile`, `writeFile`, `writeFileSync` and `getFile` resolve the path with `realpathSync` and refuse it unless it starts with the real `server/data` path. `getDataFile` also strips directories with `path.basename`. Notes:
+`readFile` and `writeFile` resolve the path with `realpathSync` and refuse it unless it starts with the real `server/data` path. Notes:
 
 - The check is a plain `startsWith` with no trailing separator, so a sibling folder named `server/data-something` would pass. Never build a data path from request input; use a fixed file name.
 - `PageFileService` (`server/src/feature/page/PageFileService.ts`) uses `fs/promises` directly, without the guard. It is safe only because the name is built from a numeric ID: `page<id>-en.txt`.
@@ -82,9 +80,9 @@ The path guard calls `realpathSync` on the target, which throws for a missing fi
 
 ### 4. Validation Is Optional, and Schemas Strip Fields
 
-No service passes `validationSchema` today, so data is cast to `T` unchecked. When you add one, use a Valibot schema from `@site8/shared`, but check it against the real file first:
+`BaseDataService` casts the data to `T` unchecked. Only `FileService.readFile(path, schema)` validates. When you use it, pass a Valibot schema from `@site8/shared`, but check it against the real file first:
 
-- `v.object` drops keys it does not list. `readFile` returns the schema's output, so the next `writeData` saves the file without those keys. `PlaceSchema` would drop `continent` and `bucket_list` from `places.json`.
+- `v.object` drops keys it does not list. `readFile` returns the schema's output, so the next write saves the file without those keys. `PlaceSchema` would drop `continent` and `bucket_list` from `places.json`.
 - The shared schemas do not match all the data today:
 
 | Schema | Fails on |
@@ -96,19 +94,15 @@ No service passes `validationSchema` today, so data is cast to `T` unchecked. Wh
 
 Use `v.looseObject` for a file-level schema when the file has fields you do not model, and run the schema over the whole file before turning it on.
 
-### 5. getNextId Is max + 1, and IDs Are Not Unique
+### 5. New IDs Are max + 1
 
-`BaseDataService.getNextId()` returns the highest `items[].id` plus one (1 for an empty list). It looks only at `items`, not at `groups`, `sections`, `channels` or `artists`. Other generators differ:
+There is no shared generator. Each service computes the highest `items[].id` plus one itself, inside the write lock: `TravelService`, and `TestService` in `testServiceHelpers.ts`. Never renumber images: `places.json` stores their IDs.
 
-- `ImagesService.getNextId()` uses `getNextId` from `@site8/shared`, which fills the first gap, so a deleted ID is reused.
-- `TestService` computes its own max + 1 in `testServiceHelpers.ts`.
-- `ImagesService.fixIndex()` renumbers every image 1..n, which breaks the image IDs stored in `places.json`.
-
-Existing files already contain duplicate IDs: `music.json` (107 repeats), `bookmarks.json` (3), `cool.json` (1), `places.json` (1). Use `listDuplicates()` before relying on `find(x => x.id === id)`.
+Existing files already contain duplicate IDs: `music.json` (107 repeats), `bookmarks.json` (3) and `cool.json` (1). Check for repeats before relying on `find(x => x.id === id)`.
 
 ### 6. Errors Throw, Wrapped Twice
 
-`ErrorHandler.handle` logs and always throws (`never`): `Error <operation> for <Service>: <message>`, with the original as `cause`. `readFile` wraps once and `getItems` wraps again, so messages nest. Some subclass methods (`TravelService.getAllItems`, `TestService.addItem`) catch and return `undefined`, `null` or `false` instead; check which one you call.
+`ErrorHandler.handle` logs and always throws (`never`): `Error <operation> for <Service>: <message>`, with the original as `cause`. `readFile` wraps once and `getItems` wraps again, so messages nest.
 
 The HTTP helpers in `lib/http/ResponseHelper.ts` do not look at the message: `internalError` always sends 500. For a 400, 404 or 409, check for that case in the handler and call `badRequest`, `notFound` or `conflict`.
 
@@ -118,7 +112,7 @@ The HTTP helpers in `lib/http/ResponseHelper.ts` do not look at the message: `in
 
 ### 8. Pages Are Split Across Two Places
 
-`pages.json` holds page metadata and the menu tree (`type`: `root`, `menu` or `page`, with `parentItems`). Page bodies are `server/data/pages/page<id>-en.txt`, read by `PageFileService.getFile(id)`, which returns `""` when the file is missing. There are 304 entries and 236 text files. `GenericService.getItem` joins the two for `/api/generic`. `PageFileService` has `addFile`, `updateFile` and `deleteFile`, but nothing calls them yet.
+`pages.json` holds page metadata and the menu tree (`type`: `root`, `menu` or `page`, with `parentItems`). Page bodies are `server/data/pages/page<id>-en.txt`, read by `PageFileService.getFile(id)`, which returns `""` when the file is missing. There are 304 entries and 236 text files. `GenericService.getItem` joins the two for `/api/generic`. `PageFileService` only reads.
 
 ---
 
@@ -186,7 +180,7 @@ node -e "const d=require('./server/data/places.json');console.log(Object.keys(d)
 3. **Service**, `server/src/feature/quotes/QuotesService.ts`:
 
    ```ts
-   import { type QuotesFile, QuotesFileSchema } from '@site8/shared';
+   import type { QuotesFile } from '@site8/shared';
 
    import FilePath from '../../lib/filesystem/FilePath.js';
    import { BaseDataService } from '../../services/BaseDataService.js';
@@ -195,7 +189,6 @@ node -e "const d=require('./server/data/places.json');console.log(Object.keys(d)
      public constructor() {
        super({
          filePath: FilePath.getDataDir('quotes.json'),
-         validationSchema: QuotesFileSchema,
        });
      }
    }
@@ -239,7 +232,7 @@ node -e "const d=require('./server/data/places.json');console.log(Object.keys(d)
 
 - Set `mutations: true` in `routeConfig`; the registry then adds the mutation rate limiter.
 - There are no generic write handlers; write each one by hand, as `feature/travel/` does (`addItem.ts`, `updateItem.ts`, `deleteItem.ts`, `copyItem.ts`, routed in `travelRouter.ts`). Check the body with `v.safeParse` and an input schema from `@site8/shared` (400 with `v.summarize(result.issues)`), take the ID from the URL, and answer with the `ResponseHelper` helpers (`created` sets `Location` on 201).
-- Inside the service: read with `this.getItems()`, build a new object, check for an existing ID, take the ID from `getNextId()`, and save with `this.writeData()`, all inside one `this.withWriteLock` call (pitfall 1). Run `cleanUpData` from `@site8/shared` on a new item to trim strings, drop empty fields and sort keys.
+- Inside the service: read with `this.readFile()`, build a new object, check for an existing ID, take max + 1 as the new ID, and save with `this.writeFile()`, all inside one `this.withWriteLock` call (pitfall 1).
 
 ---
 

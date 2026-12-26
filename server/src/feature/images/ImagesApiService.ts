@@ -39,17 +39,6 @@ const doesPathExist = async (absolutePath: string): Promise<boolean> => {
 	}
 };
 
-type NewImageJsonEntry = {
-	readonly fileName: string;
-	readonly folder: string;
-};
-
-type ImagesJsonEntry = {
-	readonly fileName: string;
-	readonly folder: string;
-	readonly id: number;
-} & Record<string, unknown>;
-
 const filterByMatched = <T extends { readonly id?: number }>(
 	items: T[],
 	matchedFilter: MatchedFilter,
@@ -76,26 +65,6 @@ export class ImagesApiService {
 		this.fileService = fileService;
 		this.imagesFileService = imagesFileService;
 		this.imagesService = imagesService;
-	}
-
-	public async deleteImageEntry(id: number): Promise<boolean> {
-		const imagesIndex = await this.readImagesIndexFile();
-		const items = [...(imagesIndex.items ?? [])];
-		const filteredItems = items.filter((item) => item.id !== id);
-
-		if (filteredItems.length === items.length) {
-			return false;
-		}
-
-		await this.fileService.writeFile(
-			{
-				...imagesIndex,
-				items: filteredItems,
-			},
-			FilePath.getDataDir("images.json"),
-		);
-
-		return true;
 	}
 
 	public async getAllItems(
@@ -150,36 +119,6 @@ export class ImagesApiService {
 			metadata: {
 				title: `Image Folders ${String(getCurrentYear())}`,
 				totalItems: items.length,
-			},
-		};
-	}
-
-	public getItems(): ImageFiles {
-		const items = this.expandImageFile(this.getDirectoryImages());
-		return {
-			items,
-			metadata: {
-				title: "Image Files",
-				totalItems: items.length,
-			},
-		};
-	}
-
-	public async getMatchedItems(): Promise<ImageFiles> {
-		const files = this.expandImageFile(this.getDirectoryImages());
-		const imageRecords = await this.readImageItems();
-		const recordMap = this.buildImageRecordMap(imageRecords);
-
-		// Returns unmatched items (id === 0, no corresponding JSON record)
-		const unmatchedItems = files
-			.map((file) => this.mergeFileWithRecord(file, recordMap))
-			.filter((item) => item.id === 0);
-
-		return {
-			items: unmatchedItems,
-			metadata: {
-				title: "Unmatched Images",
-				totalItems: unmatchedItems.length,
 			},
 		};
 	}
@@ -269,38 +208,6 @@ export class ImagesApiService {
 
 			return { movedCount, skippedSrcs };
 		});
-	}
-
-	public async updateImageEntry(
-		id: number,
-		updates: Partial<NewImageJsonEntry & Record<string, unknown>>,
-	): Promise<ImagesJsonEntry | null> {
-		const imagesIndex = await this.readImagesIndexFile();
-		const items = [...(imagesIndex.items ?? [])];
-
-		const itemIndex = items.findIndex((item) => item.id === id);
-		if (itemIndex === -1) {
-			return null;
-		}
-
-		const currentItem = items[itemIndex] as ImagesJsonEntry;
-		const updatedItem: ImagesJsonEntry = {
-			...currentItem,
-			...updates,
-			id,
-		};
-
-		items[itemIndex] = updatedItem;
-
-		await this.fileService.writeFile(
-			{
-				...imagesIndex,
-				items,
-			},
-			FilePath.getDataDir("images.json"),
-		);
-
-		return updatedItem;
 	}
 
 	/**

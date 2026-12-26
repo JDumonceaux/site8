@@ -1,4 +1,4 @@
-import { cleanUpData, type PageMenu, type Pages } from "@site8/shared";
+import type { Pages } from "@site8/shared";
 
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { BaseDataService } from "../../services/BaseDataService.js";
@@ -8,12 +8,5 @@ export class PagesService extends BaseDataService<Pages> {
 		super({
 			filePath: FilePath.getDataDir("pages.json"),
 		});
-	}
-
-	/**
-	 * Fixes all entries by cleaning up data
-	 */
-	public override async fixAllEntries(): Promise<void> {
-		await super.fixAllEntries<PageMenu>((item) => cleanUpData(item));
 	}
 }

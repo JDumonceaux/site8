@@ -40,6 +40,8 @@ const useMoveImages = (
 		},
 		onSuccess: (response) => {
 			void queryClient.invalidateQueries({ queryKey: ["images"] });
+			// Places hold the paths of their images.
+			void queryClient.invalidateQueries({ queryKey: ["travel"] });
 			onSuccess?.(response.movedCount, response.skippedSrcs?.length ?? 0);
 		},
 	});

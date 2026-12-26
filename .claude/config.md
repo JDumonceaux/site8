@@ -25,7 +25,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 - **React 19** with the React Compiler (`babel-plugin-react-compiler`)
 - **Vite 8** — Dev server and builds
 - **React Router 7** — Lazy-loaded pages; public, auth and protected route files
-- **Redux Toolkit** — UI state only (`appSettings`, `snackbar` slices)
+- **Redux Toolkit** — UI state only (`snackbar` slice)
 - **TanStack Query v5** — Server state & caching for API data
 - **styled-components 6** — CSS-in-JS with `$` transient props
 - **Radix UI** — Accessible primitives (dialog, tooltip, switch, label, …)
@@ -99,7 +99,7 @@ ES2026+ features (`Map.prototype.getOrInsert`, `Temporal`, `using`) are not in a
 
 ```typescript
 // ✅ Shared code: from the package root
-import { type PageMenu, cleanUpData } from "@site8/shared";
+import { type PageMenu, slugify } from "@site8/shared";
 
 // ✅ Client app-local: path aliases
 import { apiClient } from "@lib/api";
@@ -128,14 +128,14 @@ const result = v.safeParse(PageSchema, JSON.parse(json));
 
 Pattern: define the schema in `shared/src/types/`, export it and derive the type (`v.InferOutput<typeof Schema>`), export both from `shared/src/types/index.ts`.
 
-Note: `v.object` strips unlisted keys. Before passing a schema as a service's `validationSchema`, check it against the real data file — several current shared schemas do not match their files (see `c-json-data`).
+Note: `v.object` strips unlisted keys. Before passing a schema to `FileService.readFile`, check it against the real data file — several current shared schemas do not match their files (see `c-json-data`).
 
 ## Data Patterns
 
 - **Services**: Extend `BaseDataService<T>` (`server/src/services/BaseDataService.ts`) with `filePath: FilePath.getDataDir("<file>.json")`; get singletons from `server/src/utils/ServiceFactory.ts`.
 - **File access**: `FileService` (`server/src/lib/filesystem/FileService.ts`) guards paths to `server/data`; `FilePath` builds them.
 - **Writes replace the whole file.** Run the whole read, change and write inside `withWriteLock` (in a `BaseDataService` subclass) or `withFileLock` (`server/src/lib/filesystem/fileLock.ts`), so simultaneous saves do not drop each other's changes.
-- **IDs**: `getNextId()` is max + 1; check `listDuplicates()` — some files already contain duplicate IDs.
+- **IDs**: a new item takes max + 1, computed inside the write lock, as `TravelService` and `TestService` do.
 - **Pages**: metadata in `pages.json`, bodies in `pages/<id>.txt` via `PageFileService`.
 
 Full reference: the `c-json-data` skill.
@@ -156,7 +156,7 @@ Full reference: the `c-json-data` skill.
 - **Routes**: `client/src/app/routes/{PublicRoutes,AuthRoutes,ProtectedContentRoutes}.tsx`, `ProtectedRoute` for auth
 - **Icons**: shared `IconProps` from `client/src/common/icons/types.ts`
 - **Data fetching**: `createQueryHook` (`client/src/hooks/createQueryHook.ts`), or `useQuery` directly when the endpoint takes parameters, `apiClient` (`client/src/lib/api/`), endpoints in `ServiceUrl` (`client/src/lib/utils/constants.ts`); QueryClient defaults in `client/src/app/providers/queryClient.ts`
-- **Redux**: `createSimpleSlice<T>()` (`client/src/store/sliceFactory.ts`) for simple slices; notifications via `useSnackbar` from `@common/snackbar/useSnackbar`
+- **Redux**: one slice, `snackbar` (`client/src/store/snackbarSlice.ts`); notifications via `useSnackbar` from `@common/snackbar/useSnackbar`
 - **Type exports**: `export type *` in barrels; runtime schemas exported explicitly
 
 ## Development Workflow

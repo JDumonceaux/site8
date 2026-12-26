@@ -179,6 +179,21 @@ describe("updating an image", () => {
 		expect(body).toStrictEqual({ error: "Target folder not found" });
 	});
 
+	it.each(["a:b.jpg", "what?.jpg", "a*b.jpg", "tab\tname.jpg", "name.jpg."])(
+		"answers 400 for %j, a name Windows cannot store",
+		async (targetFileName) => {
+			const { status } = await call(updateItem, {
+				src: `/images/${year}/landscapes/Hill.JPG`,
+				targetFileName,
+			});
+
+			expect(status).toBe(400);
+			expect(readdirSync(path.join(imageDir, year, "landscapes"))).toContain(
+				"Hill.JPG",
+			);
+		},
+	);
+
 	it("rejects fields it does not know, and saves nothing", async () => {
 		const before = readRecords();
 		const { status } = await call(updateItem, {
