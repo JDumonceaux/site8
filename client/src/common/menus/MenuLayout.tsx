@@ -89,7 +89,8 @@ export const Trailing = styled.span`flex-shrink: 0; font-size: 0.75rem;`;
 
 export const Chevron = styled(IconSlot)`&:dir(rtl) { transform: scaleX(-1); }`;
 
-export const Separator = styled.div<{ readonly $gap: boolean }>`
+export const Separator = styled.hr<{ readonly $gap: boolean }>`
+	border: 0;
 	height: ${({ $gap }) => ($gap ? "8px" : "1px")};
 	margin: ${({ $gap }) => ($gap ? "0" : "8px 4px")};
 	background: ${({ $gap }) => ($gap ? "transparent" : "var(--md-sys-color-outline-variant)")};

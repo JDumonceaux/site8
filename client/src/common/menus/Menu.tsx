@@ -262,13 +262,7 @@ const MenuLevel = ({
 				);
 			}
 			if (item.kind === "divider" || item.kind === "gap") {
-				return (
-					<Separator
-						$gap={item.kind === "gap"}
-						key={item.id}
-						role="separator"
-					/>
-				);
+				return <Separator $gap={item.kind === "gap"} key={item.id} />;
 			}
 			const isSubmenu = item.kind === "submenu";
 			const isOpen = isSubmenu && openId === item.id;

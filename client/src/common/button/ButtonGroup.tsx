@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef, JSX } from "react";
 import styled from "styled-components";
 import type { Shape, Size } from "./buttonVariants";
 
-type ButtonGroupProps = ComponentPropsWithoutRef<"div"> & {
+type ButtonGroupProps = ComponentPropsWithoutRef<"fieldset"> & {
 	readonly "aria-label": string;
 	readonly shape?: Shape;
 	readonly size?: Size;
@@ -21,7 +21,6 @@ const ButtonGroup = ({
 		$connected={variant === "connected"}
 		$shape={shape}
 		$size={size}
-		role="group"
 	>
 		{children}
 	</Root>
@@ -40,8 +39,16 @@ const groupTokens: Record<
 	xs: { corner: 4, gap: 18 },
 };
 
-const Root = styled.div<{ $connected: boolean; $shape: Shape; $size: Size }>`
+const Root = styled.fieldset<{
+	$connected: boolean;
+	$shape: Shape;
+	$size: Size;
+}>`
 	display: inline-flex;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
 	align-items: center;
 	gap: ${({ $connected, $size }) => ($connected ? 2 : groupTokens[$size].gap)}px;
 

@@ -145,7 +145,7 @@ const AppBar = ({
 				variant={isDesktop ? "standard" : "modal"}
 			>
 				{APP_BAR_NAVIGATION_ITEMS.map(({ icon: Icon, items, label }) => (
-					<NavigationGroup aria-label={label} key={label} role="group">
+					<NavigationGroup aria-label={label} key={label}>
 						<NavigationHeading>{label}</NavigationHeading>
 						{items.map(({ label: itemLabel, path }) => (
 							<NavigationDrawerLink
@@ -163,7 +163,7 @@ const AppBar = ({
 					</NavigationGroup>
 				))}
 				{navigationFooter ? (
-					<NavigationGroup>{navigationFooter}</NavigationGroup>
+					<NavigationGroup as="div">{navigationFooter}</NavigationGroup>
 				) : null}
 			</NavigationDrawer>
 		</>
@@ -210,7 +210,12 @@ const AppBarContainer = styled.header<{
   }
 `;
 
-const NavigationGroup = styled.div`
+const NavigationGroup = styled.fieldset`
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
   & + & {
     border-top: 1px solid var(--md-sys-color-outline-variant);
     margin-top: 8px;

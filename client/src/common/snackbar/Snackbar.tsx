@@ -8,7 +8,7 @@ import useSnackbar, { SnackbarVariants } from "./useSnackbar";
 
 // The element stays open in the top layer, so messages show above any dialog and
 // the live region is always there for screen readers.
-const showInTopLayer = (element: HTMLDivElement | null): void => {
+const showInTopLayer = (element: HTMLElement | null): void => {
 	if (element?.matches(":popover-open") === false) element.showPopover();
 };
 
@@ -92,7 +92,6 @@ const Snackbar = (): JSX.Element | null => {
 			}}
 			popover="manual"
 			ref={showInTopLayer}
-			role="status"
 		>
 			<Message>{contents}</Message>
 			{isCopyable && (
@@ -120,7 +119,7 @@ const Snackbar = (): JSX.Element | null => {
 };
 export default Snackbar;
 
-const StyledSnackbar = styled.div<{
+const StyledSnackbar = styled.output<{
 	readonly $isOpen: boolean;
 }>`
   position: fixed;
@@ -166,7 +165,8 @@ const StyledSnackbar = styled.div<{
   }
 `;
 
-const Message = styled.div`
+// A span, because an output element may only hold inline content.
+const Message = styled.span`
   flex: 1;
   min-width: 0;
   margin-inline-end: 8px;

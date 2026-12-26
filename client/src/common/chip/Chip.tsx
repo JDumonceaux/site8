@@ -29,7 +29,7 @@ type InputChipProps = ChipBaseProps & {
 		  }
 	);
 
-type ChipSetProps = HTMLAttributes<HTMLDivElement> & {
+type ChipSetProps = HTMLAttributes<HTMLFieldSetElement> & {
 	readonly "aria-label": string;
 };
 
@@ -121,7 +121,7 @@ export const ChipSet = ({
 	onKeyDown,
 	...rest
 }: ChipSetProps): JSX.Element => {
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+	const handleKeyDown = (event: KeyboardEvent<HTMLFieldSetElement>): void => {
 		onKeyDown?.(event);
 		if (
 			event.defaultPrevented ||
@@ -145,7 +145,7 @@ export const ChipSet = ({
 		actions[(index + step + actions.length) % actions.length]?.focus();
 	};
 	return (
-		<SetRoot {...rest} onKeyDown={handleKeyDown} role="group">
+		<SetRoot {...rest} onKeyDown={handleKeyDown}>
 			{children}
 		</SetRoot>
 	);
@@ -161,8 +161,12 @@ const getChipBackground = (
 		: "transparent";
 };
 
-const SetRoot = styled.div`
+const SetRoot = styled.fieldset`
 	display: flex;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
 	flex-wrap: wrap;
 	gap: 8px;
 `;
