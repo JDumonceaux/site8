@@ -42,6 +42,14 @@ export const withRequiredHint = (
 	info: messages?.info ?? (isRequired ? "* Required" : undefined),
 });
 
+const getTone = (
+	error: string | undefined,
+	warning: string | undefined,
+): FieldFeedback["tone"] => {
+	if (error) return "error";
+	return warning ? "warning" : "info";
+};
+
 export const getFieldFeedback = (
 	{ compact, errors, isShowCounter, messages }: FeedbackProps,
 	id?: string,
@@ -50,12 +58,6 @@ export const getFieldFeedback = (
 	const error = orNonEmpty(errors?.[0]?.message, messages?.error);
 	const warning = error ? undefined : messages?.warning;
 	const message = orNonEmpty(orNonEmpty(error, warning), messages?.info);
-	let tone: FieldFeedback["tone"] = "info";
-	if (error) {
-		tone = "error";
-	} else if (warning) {
-		tone = "warning";
-	}
 	const messageId = !compact && message && id ? `${id}-message` : undefined;
 	const counterId =
 		!compact && isShowCounter && id ? `${id}-counter` : undefined;
@@ -68,6 +70,6 @@ export const getFieldFeedback = (
 		hasError: Boolean(error),
 		message,
 		messageId,
-		tone,
+		tone: getTone(error, warning),
 	};
 };

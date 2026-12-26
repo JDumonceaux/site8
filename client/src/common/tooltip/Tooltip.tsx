@@ -151,6 +151,18 @@ export type TooltipProps = {
 	triggerProps?: TooltipRadix.TooltipTriggerProps;
 };
 
+const TooltipBody = ({
+	actions,
+	content,
+	title,
+}: Pick<TooltipProps, "actions" | "content" | "title">): JSX.Element => (
+	<>
+		{title ? <StyledTitle>{title}</StyledTitle> : null}
+		{content ? <StyledSupportingText>{content}</StyledSupportingText> : null}
+		{actions ? <StyledActions>{actions}</StyledActions> : null}
+	</>
+);
+
 const Tooltip = ({
 	actions,
 	content,
@@ -199,11 +211,7 @@ const Tooltip = ({
 						side="bottom"
 						sideOffset={8}
 					>
-						{title ? <StyledTitle>{title}</StyledTitle> : null}
-						{content ? (
-							<StyledSupportingText>{content}</StyledSupportingText>
-						) : null}
-						{actions ? <StyledActions>{actions}</StyledActions> : null}
+						<TooltipBody actions={actions} content={content} title={title} />
 					</StyledContent>
 				</ContentContainer>
 			</TooltipRadix.Root>

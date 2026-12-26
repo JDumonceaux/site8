@@ -1,6 +1,12 @@
 import { ErrorIcon } from "@common/icons";
 import { parseCssPixels } from "@lib/utils/parseCssPixels";
-import { type JSX, useLayoutEffect, useRef, useState } from "react";
+import {
+	type JSX,
+	type ReactNode,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import styled, { css } from "styled-components";
 import EndAdornment from "../adornments/EndAdornment";
 import StartAdornment from "../adornments/StartAdornment";
@@ -15,6 +21,25 @@ type TextFieldWrapperProps = FieldWrapperProps & {
 	readonly isSearchBar?: boolean;
 	readonly variant?: TextFieldVariant;
 };
+
+type TrailingContentProps = Pick<
+	FieldWrapperProps,
+	"endAdornment" | "endAdornmentProps"
+> & {
+	readonly labelEndAdornment: ReactNode;
+};
+
+const TrailingContent = ({
+	endAdornment,
+	endAdornmentProps,
+	labelEndAdornment,
+}: TrailingContentProps): JSX.Element | null =>
+	endAdornment || labelEndAdornment ? (
+		<EndAdornment {...endAdornmentProps}>
+			{labelEndAdornment}
+			{endAdornment}
+		</EndAdornment>
+	) : null;
 
 const TextFieldWrapper = ({
 	children,
@@ -118,12 +143,11 @@ const TextFieldWrapper = ({
 						</StartAdornment>
 					) : null}
 					{children}
-					{endAdornment || labelProps?.endAdornment ? (
-						<EndAdornment {...endAdornmentProps}>
-							{labelProps?.endAdornment}
-							{endAdornment}
-						</EndAdornment>
-					) : null}
+					<TrailingContent
+						endAdornment={endAdornment}
+						endAdornmentProps={endAdornmentProps}
+						labelEndAdornment={labelProps?.endAdornment}
+					/>
 					<ErrorIndicator>
 						<ErrorIcon />
 					</ErrorIndicator>

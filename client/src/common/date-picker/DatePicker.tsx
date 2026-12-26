@@ -143,6 +143,59 @@ const getCalendarDays = (month: Date): CalendarDayCell[] => {
 	return [...leadingDays, ...days, ...trailingDays];
 };
 
+type TypedDateFieldProps = {
+	readonly id: string;
+	readonly onSelect: (value: string) => void;
+	readonly value: string | undefined;
+};
+
+const TypedDateField = ({
+	id,
+	onSelect,
+	value,
+}: TypedDateFieldProps): JSX.Element => {
+	const [inputText, setInputText] = useState(value ?? "");
+	const [previousInputValue, setPreviousInputValue] = useState(value);
+	if (previousInputValue !== value) {
+		setPreviousInputValue(value);
+		setInputText(value ?? "");
+	}
+	const parsedInput = parseDateValue(inputText);
+
+	return (
+			<DateInputField>
+				<DateInputLabel htmlFor={id}>
+					Date
+				</DateInputLabel>
+				<DateInput
+					aria-invalid={inputText.trim() !== "" && parsedInput === null}
+					id={id}
+					onBlur={() => {
+						const parsedValue = parseDateValue(inputText);
+						if (parsedValue) {
+							onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
+						}
+					}}
+					onChange={(event) => {
+						setInputText(event.target.value);
+					}}
+					onKeyDown={(event) => {
+						if (event.key !== "Enter") {
+							return;
+						}
+						const parsedValue = parseDateValue(inputText);
+						if (parsedValue) {
+							onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
+						}
+					}}
+					placeholder="MM/DD/YYYY"
+					type="text"
+					value={inputText}
+				/>
+			</DateInputField>
+	);
+};
+
 const DatePicker = ({
 	anchorRef,
 	id,
@@ -157,8 +210,6 @@ const DatePicker = ({
 	const selectedDate = useMemo(() => parseDateValue(value), [value]);
 	const [month, setMonth] = useState<Date>(() => selectedDate ?? new Date());
 	const [pendingDate, setPendingDate] = useState<Date | null>(selectedDate);
-	const [inputText, setInputText] = useState(value ?? "");
-	const [previousInputValue, setPreviousInputValue] = useState(value);
 	const calendarDays = useMemo(() => getCalendarDays(month), [month]);
 	const [previousSelectedDate, setPreviousSelectedDate] =
 		useState(selectedDate);
@@ -177,10 +228,6 @@ const DatePicker = ({
 			setPendingDate(selectedDate);
 			setMonth(() => selectedDate ?? new Date());
 		}
-	}
-	if (previousInputValue !== value) {
-		setPreviousInputValue(value);
-		setInputText(value ?? "");
 	}
 
 	// Only where focus starts: a date typed while open must not reopen the panel.
@@ -263,38 +310,12 @@ const DatePicker = ({
 	}, [anchorRef, isOpen]);
 
 	if (variant === "input") {
-		const parsedInput = parseDateValue(inputText);
 		return (
-			<DateInputField>
-				<DateInputLabel htmlFor={id ?? labelledBy ?? "date-input"}>
-					Date
-				</DateInputLabel>
-				<DateInput
-					aria-invalid={inputText.trim() !== "" && parsedInput === null}
-					id={id ?? labelledBy ?? "date-input"}
-					onBlur={() => {
-						const parsedValue = parseDateValue(inputText);
-						if (parsedValue) {
-							onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
-						}
-					}}
-					onChange={(event) => {
-						setInputText(event.target.value);
-					}}
-					onKeyDown={(event) => {
-						if (event.key !== "Enter") {
-							return;
-						}
-						const parsedValue = parseDateValue(inputText);
-						if (parsedValue) {
-							onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
-						}
-					}}
-					placeholder="MM/DD/YYYY"
-					type="text"
-					value={inputText}
-				/>
-			</DateInputField>
+			<TypedDateField
+				id={id ?? labelledBy ?? "date-input"}
+				onSelect={onSelect}
+				value={value}
+			/>
 		);
 	}
 

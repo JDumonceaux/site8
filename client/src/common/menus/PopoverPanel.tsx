@@ -13,6 +13,32 @@ import { useOutsidePress } from "./useOutsidePress";
 
 const MENU_NAVIGATION_KEYS = new Set(["ArrowDown", "ArrowUp", "End", "Home"]);
 
+/**
+The item an arrow, Home or End key moves to; -1 means no item has focus yet.
+*/
+const getNextIndex = (
+	key: string,
+	currentIndex: number,
+	itemCount: number,
+): number => {
+	switch (key) {
+		case "ArrowDown": {
+			return currentIndex === -1 ? 0 : (currentIndex + 1) % itemCount;
+		}
+		case "End": {
+			return itemCount - 1;
+		}
+		case "Home": {
+			return 0;
+		}
+		default: {
+			return currentIndex === -1
+				? itemCount - 1
+				: (currentIndex - 1 + itemCount) % itemCount;
+		}
+	}
+};
+
 type PopoverPanelProperties = {
 	readonly children: ReactNode;
 	readonly isOpen: boolean;
@@ -88,29 +114,9 @@ const PopoverPanel = ({
 		const currentIndex = menuItems.indexOf(
 			document.activeElement as HTMLElement,
 		);
-		let nextIndex: number;
-		switch (event.key) {
-			case "ArrowDown": {
-				nextIndex =
-					currentIndex === -1 ? 0 : (currentIndex + 1) % menuItems.length;
-				break;
-			}
-			case "End": {
-				nextIndex = menuItems.length - 1;
-				break;
-			}
-			case "Home": {
-				nextIndex = 0;
-				break;
-			}
-			default: {
-				nextIndex =
-					currentIndex === -1
-						? menuItems.length - 1
-						: (currentIndex - 1 + menuItems.length) % menuItems.length;
-			}
-		}
-		menuItems[nextIndex]?.focus();
+		menuItems[
+			getNextIndex(event.key, currentIndex, menuItems.length)
+		]?.focus();
 	};
 
 	const triggerElement = isValidElement<{

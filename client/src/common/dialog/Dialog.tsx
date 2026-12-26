@@ -93,6 +93,42 @@ const MaxWidth: Record<Size, string> = {
 
 const getMaxWidth = (size: Size): string => MaxWidth[size];
 
+const DialogFooter = ({
+	buttons,
+	extra,
+	footer,
+	footerMessage,
+	leftMenu,
+}: Pick<
+	DialogProps,
+	"buttons" | "extra" | "footer" | "footerMessage" | "leftMenu"
+>): JSX.Element | null => {
+	const hasStructuredFooter =
+		buttons !== undefined ||
+		extra !== undefined ||
+		footerMessage !== undefined ||
+		leftMenu !== undefined;
+
+	if (hasStructuredFooter) {
+		return (
+			<Footer>
+				<FooterMessage aria-live="polite">{footerMessage}</FooterMessage>
+				<FooterButtonRow>
+					{leftMenu ? <FooterLeftMenu>{leftMenu}</FooterLeftMenu> : null}
+					{buttons}
+				</FooterButtonRow>
+				{extra ?? null}
+			</Footer>
+		);
+	}
+
+	return footer === undefined ? null : (
+		<Footer>
+			<FooterRow>{footer}</FooterRow>
+		</Footer>
+	);
+};
+
 /**
  * A controlled, accessible dialog using Radix UI.
  */
@@ -115,32 +151,6 @@ const Dialog = ({
 }: DialogProps): JSX.Element => {
 	const titleId = useId();
 	const focusHandlers = useDialogFocus();
-
-	const hasStructuredFooter =
-		buttons !== undefined ||
-		extra !== undefined ||
-		footerMessage !== undefined ||
-		leftMenu !== undefined;
-
-	let footerContent: JSX.Element | null = null;
-	if (hasStructuredFooter) {
-		footerContent = (
-			<Footer>
-				<FooterMessage aria-live="polite">{footerMessage}</FooterMessage>
-				<FooterButtonRow>
-					{leftMenu ? <FooterLeftMenu>{leftMenu}</FooterLeftMenu> : null}
-					{buttons}
-				</FooterButtonRow>
-				{extra ?? null}
-			</Footer>
-		);
-	} else if (footer !== undefined) {
-		footerContent = (
-			<Footer>
-				<FooterRow>{footer}</FooterRow>
-			</Footer>
-		);
-	}
 
 	return (
 		<RadixDialog.Root onOpenChange={onOpenChange} open={isOpen}>
@@ -166,7 +176,13 @@ const Dialog = ({
 						) : null}
 					</Header>
 					<Body>{children}</Body>
-					{footerContent}
+					<DialogFooter
+						buttons={buttons}
+						extra={extra}
+						footer={footer}
+						footerMessage={footerMessage}
+						leftMenu={leftMenu}
+					/>
 					<RadixDialog.Close asChild={true}>
 						<CloseButton
 							aria-label={closeButtonProps?.["aria-label"] ?? "Close dialog"}

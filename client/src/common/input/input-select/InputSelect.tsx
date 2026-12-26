@@ -28,6 +28,21 @@ type InputSelectProperties = {
 } & FieldWrapperProperties &
 	SelectHTMLAttributes<HTMLSelectElement>;
 
+const hasSelectedDisplayValue = (
+	dataList: InputSelectProperties["dataList"],
+	value: InputSelectProperties["value"],
+	isShowBlankOption: boolean,
+): boolean => {
+	if (isShowBlankOption && value === "") return false;
+	const selectedOption = dataList?.find(
+		(item) => String(item.value) === String(value),
+	);
+	return (
+		selectedOption !== undefined &&
+		(selectedOption.display ?? selectedOption.value) !== ""
+	);
+};
+
 // Implicit aria-role ⇒ 'combobox' or 'listbox'
 // https://www.w3.org/TR/html-aria/#docconformance
 
@@ -79,13 +94,6 @@ const InputSelect = ({
 			globalThis.removeEventListener("keydown", handleEscape, true);
 		};
 	}, [currentId]);
-	const selectedOption = dataList?.find(
-		(item) => String(item.value) === String(rest.value),
-	);
-	const hasSelectedDisplayValue =
-		!(isShowBlankOption && rest.value === "") &&
-		selectedOption !== undefined &&
-		(selectedOption.display ?? selectedOption.value) !== "";
 	const isResolvedIsRequired = isRequired === true || required;
 	const fieldMessages = withRequiredHint(messages, isResolvedIsRequired);
 	const feedback = getFieldFeedback(
@@ -125,7 +133,9 @@ const InputSelect = ({
 			{...commonProperties}
 			variant={variant}
 			{...(labelPlacement === "top" && {
-				hasPlaceholder: Boolean(placeholder) || hasSelectedDisplayValue,
+				hasPlaceholder: 
+					Boolean(placeholder) ||
+					hasSelectedDisplayValue(dataList, rest.value, isShowBlankOption),
 			})}
 			{...(labelPlacement === "left" && {
 				labelAlign,

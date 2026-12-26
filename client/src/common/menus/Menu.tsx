@@ -118,6 +118,72 @@ const findSubmenu = (
 	return undefined;
 };
 
+const ItemContent = ({
+	item,
+}: {
+	readonly item: MenuItemBase;
+}): JSX.Element => (
+	<>
+		{item.leading ? (
+			<IconSlot aria-hidden="true">{item.leading}</IconSlot>
+		) : null}
+		<ItemText>
+			<span>{item.label}</span>
+			{item.supportingText ? (
+				<SupportingText>{item.supportingText}</SupportingText>
+			) : null}
+		</ItemText>
+		{item.trailing ? <Trailing>{item.trailing}</Trailing> : null}
+	</>
+);
+
+type LinkItemProps = {
+	readonly color: "standard" | "vibrant";
+	readonly item: Extract<MenuEntry, { kind: "link" }>;
+	readonly onFocus: () => void;
+	readonly onSelect: () => void;
+};
+
+const LinkItem = ({
+	color,
+	item,
+	onFocus,
+	onSelect,
+}: LinkItemProps): JSX.Element =>
+	item.href === null || item.disabled ? (
+		<Item
+			$color={color}
+			$open={false}
+			$selected={false}
+			disabled={true}
+			role="menuitem"
+			type="button"
+		>
+			<ItemText>
+				<span>{item.label}</span>
+			</ItemText>
+		</Item>
+	) : (
+		<Item
+			$color={color}
+			$open={false}
+			$selected={false}
+			as="a"
+			href={item.href}
+			onClick={onSelect}
+			onFocus={onFocus}
+			onPointerEnter={(event) => {
+				if (event.pointerType === "mouse") event.currentTarget.focus();
+			}}
+			rel={item.rel}
+			role="menuitem"
+			tabIndex={-1}
+			target={item.target}
+		>
+			<ItemContent item={item} />
+		</Item>
+	);
+
 const MenuLevel = ({
 	align = "start",
 	anchor,
@@ -209,56 +275,18 @@ const MenuLevel = ({
 				);
 			}
 			if (item.kind === "link") {
-				if (item.href === null || item.disabled) {
-					return (
-						<Item
-							$color={color}
-							$open={false}
-							$selected={false}
-							disabled={true}
-							key={item.id}
-							role="menuitem"
-							type="button"
-						>
-							<ItemText>
-								<span>{item.label}</span>
-							</ItemText>
-						</Item>
-					);
-				}
 				return (
-					<Item
-						$color={color}
-						$open={false}
-						$selected={false}
-						as="a"
-						href={item.href}
+					<LinkItem
+						color={color}
+						item={item}
 						key={item.id}
-						onClick={() => {
-							onCloseAll(true);
-						}}
 						onFocus={() => {
 							setOpenId(null);
 						}}
-						onPointerEnter={(event) => {
-							if (event.pointerType === "mouse") event.currentTarget.focus();
+						onSelect={() => {
+							onCloseAll(true);
 						}}
-						rel={item.rel}
-						role="menuitem"
-						tabIndex={-1}
-						target={item.target}
-					>
-						{item.leading ? (
-							<IconSlot aria-hidden="true">{item.leading}</IconSlot>
-						) : null}
-						<ItemText>
-							<span>{item.label}</span>
-							{item.supportingText ? (
-								<SupportingText>{item.supportingText}</SupportingText>
-							) : null}
-						</ItemText>
-						{item.trailing ? <Trailing>{item.trailing}</Trailing> : null}
-					</Item>
+					/>
 				);
 			}
 			if (item.kind === "divider" || item.kind === "gap") {
@@ -266,16 +294,13 @@ const MenuLevel = ({
 			}
 			const isSubmenu = item.kind === "submenu";
 			const isOpen = isSubmenu && openId === item.id;
+			const selected = item.kind === "action" ? item.selected : undefined;
 			return (
 				<Item
 					$color={color}
 					$open={isOpen}
-					$selected={item.kind === "action" && item.selected === true}
-					aria-checked={
-						item.kind === "action" && item.selected !== undefined
-							? item.selected
-							: undefined
-					}
+					$selected={selected === true}
+					aria-checked={selected}
 					aria-controls={isOpen ? submenuId : undefined}
 					aria-expanded={isSubmenu ? isOpen : undefined}
 					aria-haspopup={isSubmenu ? "menu" : undefined}
@@ -319,30 +344,17 @@ const MenuLevel = ({
 						submenuAnchorRef.current = event.currentTarget;
 						setOpenId(item.id);
 					}}
-					role={
-						item.kind === "action" && item.selected !== undefined
-							? "menuitemcheckbox"
-							: "menuitem"
-					}
+					role={selected === undefined ? "menuitem" : "menuitemcheckbox"}
 					tabIndex={-1}
 					type="button"
 				>
-					{item.leading ? (
-						<IconSlot aria-hidden="true">{item.leading}</IconSlot>
-					) : null}
-					<ItemText>
-						<span>{item.label}</span>
-						{item.supportingText ? (
-							<SupportingText>{item.supportingText}</SupportingText>
-						) : null}
-					</ItemText>
-					{item.trailing ? <Trailing>{item.trailing}</Trailing> : null}
+					<ItemContent item={item} />
 					{isSubmenu ? (
 						<Chevron>
 							<ChevronRightIcon isAriaHidden={true} />
 						</Chevron>
 					) : null}
-					{item.kind === "action" && item.selected ? (
+					{selected ? (
 						<IconSlot aria-hidden="true">
 							<CheckIcon isAriaHidden={true} />
 						</IconSlot>
