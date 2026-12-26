@@ -40,6 +40,7 @@ const Badge = ({
 }: BadgeProps): JSX.Element => {
 	if (variant === "swatch") {
 		return (
+			// eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- a CSS color swatch, not an image file
 			<Swatch
 				$color={color}
 				$size={size}
@@ -53,6 +54,7 @@ const Badge = ({
 	const label = variant === "large" ? String(children) : "New notification";
 
 	return (
+		// eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- holds live text; the role lets aria-label replace it
 		<NotificationBadge
 			$large={variant === "large"}
 			aria-label={ariaLabel ?? (rest["aria-labelledby"] ? undefined : label)}

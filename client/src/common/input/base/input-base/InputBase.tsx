@@ -373,6 +373,7 @@ const InputBase = ({
 				})}
 		>
 			<ComboboxRoot>
+				{/* eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- a datalist cannot show the styled suggestions */}
 				<StyledInput
 					$isAlert={isAlert}
 					$isPathStyle={isPathStyle}
@@ -412,6 +413,7 @@ const InputBase = ({
 					value={inputValue}
 				/>
 				{isComboboxEnabled && isComboboxOpen ? (
+					// eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- a datalist cannot show the styled suggestions
 					<ComboboxList
 						aria-label={`${label ?? footerProperties["aria-label"] ?? "Text"} suggestions`}
 						id={listboxId}
@@ -430,6 +432,7 @@ const InputBase = ({
 								const isActive = activeOptionIndex === index;
 
 								return (
+									// eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- a datalist cannot show the styled suggestions
 									<ComboboxOption
 										$isActive={isActive}
 										aria-selected={isActive}
@@ -468,6 +471,7 @@ const InputBase = ({
 								);
 							})
 						) : (
+							// eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- a datalist cannot show the styled suggestions
 							<ComboboxEmpty aria-disabled={true} role="option">
 								No matches
 							</ComboboxEmpty>

@@ -2284,19 +2284,6 @@
       "hasFile": true
     },
     {
-      "id": 85,
-      "title": "Accessibility",
-      "parentItems": [
-        {
-          "id": 10006,
-          "seq": 10,
-          "sortby": "name"
-        }
-      ],
-      "type": "menu",
-      "to": "accessibility"
-    },
-    {
       "id": 86,
       "title": "SEO",
       "parentItems": [
@@ -2308,19 +2295,6 @@
       ],
       "type": "menu",
       "to": "seo"
-    },
-    {
-      "id": 87,
-      "title": "SEO Overview",
-      "parentItems": [
-        {
-          "id": 85,
-          "seq": 0
-        }
-      ],
-      "to": "seo-overview",
-      "type": "page",
-      "hasFile": true
     },
     {
       "id": 88,
