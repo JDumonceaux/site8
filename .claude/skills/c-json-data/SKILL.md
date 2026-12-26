@@ -84,14 +84,14 @@ The path guard calls `realpathSync` on the target, which throws for a missing fi
 
 No service passes `validationSchema` today, so data is cast to `T` unchecked. When you add one, use a Valibot schema from `@site8/shared`, but check it against the real file first:
 
-- `v.object` drops keys it does not list. `readFile` returns the schema's output, so the next `writeData` saves the file without those keys. `PlaceSchema` would drop `latitude`, `longitude` and `continent` from `places.json` (it names them `lat`/`lon`).
+- `v.object` drops keys it does not list. `readFile` returns the schema's output, so the next `writeData` saves the file without those keys. `PlaceSchema` would drop `continent` and `bucket_list` from `places.json`.
 - The shared schemas do not match all the data today:
 
 | Schema | Fails on |
 | --- | --- |
 | `PlaceSchema` | 1 of 36 places: an image entry without `id` |
 | `PageSchema` | 127 of 304 pages: `create_date`/`edit_date` are ISO strings but the schema wants `v.date()`; 16 parent refs use `id: 0` but `ParentSchema` requires ≥ 1 |
-| `TestSchema` | 21 of 367 items: `comments` is an array, schema wants a string |
+| `TestSchema` | 4 of 367 items: code entries without `id` |
 | `ImageSchema`, `TestGroupSchema`, `TestSectionSchema`, `MetadataSchema` | Pass, but `ImageSchema` drops `hide` and `originalFolder` |
 
 Use `v.looseObject` for a file-level schema when the file has fields you do not model, and run the schema over the whole file before turning it on.
@@ -129,7 +129,7 @@ Shape is `{ metadata: { title }, items: [...] }` unless noted. Counts as of Dece
 | File | Top level | Item fields | Read by | Shared type |
 | --- | --- | --- | --- | --- |
 | `pages.json` | `metadata`, `items` (304) | `id`, `title`, `to`, `type`, `parentItems[{id, seq, sortBy\|sortby}]`, `create_date`, `edit_date`, `file`, `hasFile`, `url`, `text`, `readability_score`, `reading_time`, `sortby` | `PagesService` → `MenuService`, `GenericService` | `Pages` = `Collection<PageMenu>`; `PageSchema` |
-| `places.json` | `metadata`, `items` (36) | `id`, `name`, `description`, `city`, `country`, `continent`, `type`, `tags`, `latitude`, `longitude`, `address`, `images[{id, role, description}]`, `urls[{name, role, url}]`, `official_url`, `bucket_list`, `date`, `parent_id`, `notes` | `TravelService`, `PlacesMenuService` | `Places` = `Collection<Place>`; `PlaceSchema` |
+| `places.json` | `metadata`, `items` (36) | `id`, `name`, `description`, `city`, `country`, `continent`, `type`, `tags`, `lat`, `lon`, `address`, `images[{id, role, description}]`, `urls[{name, role, url}]`, `official_url`, `bucket_list`, `date`, `parent_id`, `notes` | `TravelService`, `PlacesMenuService` | `Places` = `Collection<Place>`; `PlaceSchema` |
 | `images.json` | `items` (434), `metadata` | `id`, `fileName`, `folder`, `title`, `description`, `hide`, `originalFolder`, `src` | `ImagesService`, `ImageService`, `ImagesApiService` | `Images` = `Collection<Image>`; `ImageSchema` |
 | `tests.json` | `metadata` (`title`, `version`, `lastUpdated`, `totalItems`), `sections` (30), `groups` (44), `items` (367) | items: `id`, `name`, `groupId`, `tags`, `code[{id, type, content}]`, `comments`, `goal`, `notes`, `status`, `score`, `testDate`; groups: `id`, `name`, `sectionId`, `tags`, `comments`; sections: `id`, `name`, `comments` | `TestService`, `TestsService`, `TestsGroupsService`, `TestsSectionsService` | `TestFile` (= `TestsFile`), `TestFileItem`, `TestFileGroup`, `TestFileSection`; `TestSchema`, `TestGroupSchema`, `TestSectionSchema` |
 | `music.json` | `metadata`, `items` (127), `channels` (8) | `id`, `name`, `artist`, `channel`, `url`, `description`, `tags`, `section`, `rating`, `ranking`, `time`, `date`, `comment`, `comments`; one item has a `"rating:"` key typo | nothing | none |

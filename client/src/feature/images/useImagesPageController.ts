@@ -78,7 +78,9 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	const [editingImage, setEditingImage] = useState<ImageItem | null>(null);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [saveError, setSaveError] = useState("");
-	const [selectedImageIds, setSelectedImageIds] = useState(new Set<number>());
+	const [selectedImageIds, setSelectedImageIds] = useState(
+		() => new Set<number>(),
+	);
 	const [dragOverFolder, setDragOverFolder] = useState<null | string>(null);
 
 	const { setErrorMessage, setMessage } = useSnackbar();

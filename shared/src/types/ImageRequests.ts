@@ -60,7 +60,6 @@ const imageEntrySchema = v.strictObject({
 export const ImageAddInputSchema = v.strictObject({ entry: imageEntrySchema });
 
 export type ImageAddInput = v.InferOutput<typeof ImageAddInputSchema>;
-export type ImageUpdateInput = v.InferOutput<typeof ImageUpdateInputSchema>;
 
 export type ImageUpdateResponse = {
 	readonly id: number;

@@ -4,11 +4,11 @@ import type { AuthState } from "./useAuthState";
 
 type UseAuthAsyncReturn = {
 	/**
-	 * Execute an async auth operation with automatic state management
+	 * Execute an async auth operation with automatic state management.
+	 * A failure is stored in authState and rethrown, so callers never report
+	 * success for it.
 	 */
-	executeAuthOperation: <T>(
-		operation: () => Promise<T>,
-	) => Promise<T | undefined>;
+	executeAuthOperation: <T>(operation: () => Promise<T>) => Promise<T>;
 };
 
 /**
@@ -19,15 +19,14 @@ export const useAuthAsync = (authState: AuthState): UseAuthAsyncReturn => {
 	const { clearError, handleError, setIsLoading } = authState;
 
 	const executeAuthOperation = useCallback(
-		async <T>(operation: () => Promise<T>): Promise<T | undefined> => {
+		async <T>(operation: () => Promise<T>): Promise<T> => {
 			clearError();
 			setIsLoading(true);
 			try {
-				const result = await operation();
-				return result;
+				return await operation();
 			} catch (error) {
 				handleError(error);
-				return undefined;
+				throw error;
 			} finally {
 				setIsLoading(false);
 			}

@@ -41,11 +41,6 @@ export const SignInSchema = v.object({
 });
 
 type Password = v.InferOutput<typeof password>;
-export type ChangePassword = {
-	confirmPassword: Password;
-	newPassword: Password;
-	password: Password;
-};
 type EmailAddress = v.InferOutput<typeof emailAddress>;
 export type SignIn = {
 	emailAddress: EmailAddress;

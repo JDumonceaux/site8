@@ -1,13 +1,4 @@
-import type { Place } from "@site8/shared";
-
-const slugify = (text: string): string => {
-	return text
-		.toLowerCase()
-		.trim()
-		.replaceAll(/[^\s\w-]/gu, "")
-		.replaceAll(/\s+/gu, "-")
-		.replaceAll(/-+/gu, "-");
-};
+import { getPlaceCity, type Place, slugify } from "@site8/shared";
 
 export const hasValue = (value?: string): value is string => {
 	return value != null && value !== "";
@@ -22,7 +13,7 @@ export const byCountry =
 export const byCity =
 	(city?: string) =>
 	(place: Place): boolean => {
-		return !hasValue(city) || slugify(place.city ?? "") === city;
+		return !hasValue(city) || slugify(getPlaceCity(place)) === city;
 	};
 
 export const byItem =

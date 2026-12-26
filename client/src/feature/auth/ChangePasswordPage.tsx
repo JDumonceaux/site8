@@ -1,74 +1,92 @@
 import SubmitButton from "@common/button/SubmitButton";
 import Input from "@common/input/Input";
 import StyledLink from "@common/link/styled-link/StyledLink";
+import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
-import * as Form from "@radix-ui/react-form";
-import type { ChangePassword, FormState } from "@types";
+import { requiredString } from "@lib/validation/schemas";
+import { password } from "@types";
 import { type JSX, useActionState } from "react";
 import styled from "styled-components";
+import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
+import { createFormAction } from "./authFormHelpers";
+import { StyledForm } from "./authFormStyles";
+
+const schema = v.pipe(
+	v.object({
+		confirmPassword: v.string(),
+		newPassword: password,
+		// Only the new password has to meet the current rules.
+		password: requiredString("Current password is required"),
+	}),
+	v.forward(
+		v.partialCheck(
+			[["confirmPassword"], ["newPassword"]],
+			(input) => input.confirmPassword === input.newPassword,
+			"Passwords do not match",
+		),
+		["confirmPassword"],
+	),
+);
 
 const ChangePasswordPage = (): JSX.Element => {
+	type FormValues = v.InferOutput<typeof schema>;
+
 	const title = "Change password";
-	const { authUpdatePassword, error } = useAuth();
+	const { authUpdatePassword } = useAuth();
 
-	const postItem = async (
-		_prevState: unknown,
-		formData: FormData,
-	): Promise<FormState<ChangePassword>> => {
-		const temp = Object.fromEntries(formData);
-		const data: ChangePassword = { ...temp } as ChangePassword;
-
-		try {
+	const changePasswordAction = createFormAction(
+		schema,
+		async (data: FormValues) => {
 			await authUpdatePassword(data.password, data.newPassword);
-			return {
-				fieldData: data,
-			};
-		} catch (error_) {
-			return {
-				fieldData: {},
-				message: `Error saving data: ${(error_ as Error).message}`,
-			} as FormState<ChangePassword>;
-		}
-	};
+		},
+		"Password changed",
+	);
 
-	const [, formAction] = useActionState(postItem, {
-		fieldData: { confirmPassword: "", newPassword: "", password: "" },
-	} as FormState<ChangePassword>);
+	const [state, formAction] = useActionState(changePasswordAction, {});
 
 	return (
 		<>
 			<Meta title={title} />
 			<AuthContainer
-				error={error}
 				leftImage={<img alt="" src="/images/face.png" />}
 				title={title}
 			>
-				<Form.Root action={formAction}>
+				<StyledForm action={formAction} noValidate={true}>
+					<Message text={state.message} />
 					<Input.Password
-						defaultValue=""
+						{...(state.errors?.password && {
+							errors: [{ message: state.errors.password }],
+						})}
+						autoComplete="current-password"
 						id="password"
 						label="Current password"
 						name="password"
 						placeholder="Current password"
 					/>
 					<Input.Password
-						defaultValue=""
+						{...(state.errors?.newPassword && {
+							errors: [{ message: state.errors.newPassword }],
+						})}
+						autoComplete="new-password"
 						id="newPassword"
 						label="New password"
 						name="newPassword"
 						placeholder="New password"
 					/>
 					<Input.Password
-						defaultValue=""
+						{...(state.errors?.confirmPassword && {
+							errors: [{ message: state.errors.confirmPassword }],
+						})}
+						autoComplete="new-password"
 						id="confirmPassword"
 						label="Confirm new password"
 						name="confirmPassword"
 						placeholder="Confirm password"
 					/>
 					<SubmitButton id="submit">Change password</SubmitButton>
-				</Form.Root>
+				</StyledForm>
 				<StyledBottomMsg>
 					<StyledLink to="/">Cancel</StyledLink>
 				</StyledBottomMsg>

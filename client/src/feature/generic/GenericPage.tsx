@@ -4,10 +4,11 @@ import WithSideMenu from "@common/layout/WithSideMenu";
 import LinkButton from "@common/link/link-button/LinkButton";
 import Meta from "@common/meta/Meta";
 import useMenu from "@feature/menu/useMenu";
-import type { MenuItem, Page } from "@site8/shared";
+import type { Page } from "@site8/shared";
 import { type JSX, useDeferredValue } from "react";
 import { useLocation } from "react-router-dom";
 import styled from "styled-components";
+import { getGenericPageId } from "./genericPagePath";
 import RenderHtml from "./RenderHtml";
 import SubjectMenu from "./SubjectMenu";
 import useGenericPage from "./useGenericPage";
@@ -16,48 +17,16 @@ type GenericPageProps = {
 	readonly title?: string;
 };
 
-// Helper to recursively find menu item by URL segments
-const findMenuItemByPath = (
-	items: MenuItem[] | undefined,
-	parentName: string,
-	pageName: string,
-): MenuItem | undefined => {
-	if (!items) return undefined;
-
-	// Find parent item
-	const parent = items.find(
-		(item) => item.title?.toLowerCase().replaceAll(/\s+/gu, "-") === parentName,
-	);
-
-	// Find child item
-	return parent?.items?.find(
-		(item) => item.title?.toLowerCase().replaceAll(/\s+/gu, "-") === pageName,
-	);
-};
-
 const GenericPage = ({ title }: GenericPageProps): JSX.Element => {
-	const x = useLocation();
-	const { getRootMenuItems } = useMenu();
+	const { pathname } = useLocation();
+	const { getRootMenuItems, isLoading: isMenuLoading } = useMenu();
 
-	// Extract URL segments: /programming/atomic-design -> ['programming', 'atomic-design']
-	const pathParts = x.pathname.split("/").filter(Boolean);
-
-	let pageId: string;
-
-	if (pathParts.length >= 2) {
-		// Two segments: parent/page - look up in menu
-		const menuItem = findMenuItemByPath(
-			getRootMenuItems(),
-			pathParts[0] ?? "",
-			pathParts[1] ?? "",
-		);
-		pageId = menuItem?.id ? String(menuItem.id) : pathParts.join("/");
-	} else {
-		// Single segment: just use it as-is
-		pageId = x.pathname.slice(1);
-	}
-
-	const query = useGenericPage(pageId);
+	// A nested page's ID comes from the menu, so wait for it.
+	const isWaitingForMenu =
+		isMenuLoading && pathname.split("/").filter(Boolean).length > 1;
+	const query = useGenericPage(
+		isWaitingForMenu ? "" : getGenericPageId(pathname, getRootMenuItems()),
+	);
 
 	const pageData: Page | undefined = query.data;
 	const deferredData = useDeferredValue(pageData);
@@ -73,7 +42,7 @@ const GenericPage = ({ title }: GenericPageProps): JSX.Element => {
 						error={query.error ?? null}
 						errorMessage="Unable to load this page."
 						isError={query.isError}
-						isLoading={query.isLoading}
+						isLoading={isWaitingForMenu || query.isLoading}
 					>
 						<Layout.PageHeader title={pageTitle}>
 							{pageData?.id ? (

@@ -1,3 +1,3 @@
 export { apiClient } from "./client";
-export { describeLoadError } from "./serverReason";
+export { describeLoadError, describeRequestError } from "./serverReason";
 export * from "./types";

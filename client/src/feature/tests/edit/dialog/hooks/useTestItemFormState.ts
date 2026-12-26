@@ -44,7 +44,7 @@ export const useTestItemFormState = ({
 		groupId ?? defaultGroupId,
 	);
 	const [comments, setComments] = useState(item?.comments ?? "");
-	const [tags, setTags] = useState(formatTags(item?.tags));
+	const [tags, setTags] = useState(() => formatTags(item?.tags));
 
 	const onSyncFormState = useEffectEvent(() => {
 		setName(item?.name ?? "");

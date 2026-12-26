@@ -85,6 +85,7 @@ export const TestComments = styled.div`
 	background: var(--md-sys-color-surface);
 	color: var(--md-sys-color-on-surface-variant);
 	font-size: var(--md-sys-typescale-body-medium-size);
+	white-space: pre-line;
 `;
 
 export const TestMeta = styled.div`

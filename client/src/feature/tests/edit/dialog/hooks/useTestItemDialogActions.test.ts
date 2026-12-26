@@ -1,11 +1,11 @@
-import type { Test } from "@site8/shared";
+import type { Test, TestCode } from "@site8/shared";
 import { act, renderHook } from "@testing-library/react";
 
 import { useTestItemDialogActions } from "./useTestItemDialogActions";
 
 const test1: Test = { id: 5, name: "Sorting" };
 
-const renderActions = () => {
+const renderActions = (item: Test = test1) => {
 	const onClose = vi.fn<() => void>();
 	const onDelete = vi.fn<(itemId: number) => void>();
 	const onSave = vi.fn<(updatedItem: Test, groupId: number) => void>();
@@ -14,7 +14,7 @@ const renderActions = () => {
 			clearErrors: vi.fn<() => void>(),
 			codeItems: [],
 			comments: "",
-			item: test1,
+			item,
 			name: "Sorting",
 			onClose,
 			onDelete,
@@ -60,6 +60,35 @@ describe("useTestItemDialogActions", () => {
 
 		expect(onDelete).toHaveBeenCalledWith(5);
 		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	// Some stored code blocks have no id, and the server rejects a new test
+	// whose code blocks lack one.
+	test("copies code blocks without an id under unused ids", () => {
+		expect.assertions(1);
+
+		const code = [
+			{ content: "a", type: "bash" },
+			{ content: "b", id: 1, type: "bash" },
+			{ content: "c", type: "bash" },
+		] as TestCode[];
+		const { onSave, result } = renderActions({ ...test1, code });
+		act(() => {
+			result.current.handleCopy();
+		});
+
+		expect(onSave).toHaveBeenCalledWith(
+			{
+				code: [
+					{ content: "a", id: 2, type: "bash" },
+					{ content: "b", id: 1, type: "bash" },
+					{ content: "c", id: 3, type: "bash" },
+				],
+				id: 0,
+				name: "Sorting",
+			},
+			2,
+		);
 	});
 
 	test("closes the dialog on cancel", () => {

@@ -319,8 +319,8 @@ export class ImagesApiService {
 	private expandImageFile(items: ImageFile[]): ImageFile[] {
 		return items.map((item, index) => ({
 			...item,
-			seq: index,
 			isTitleGenerated: true,
+			seq: index,
 			src: toImageSource(item.folder, item.fileName),
 			title: toTitle(item.fileName),
 		}));

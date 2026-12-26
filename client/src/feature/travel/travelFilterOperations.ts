@@ -1,4 +1,4 @@
-import type { Places } from "@site8/shared";
+import { getPlaceCity, type Places } from "@site8/shared";
 import { byCity, byCountry, byItem, hasValue } from "./travelFilterCore";
 
 const DEFAULT_TITLE = "Travel Destinations";
@@ -34,7 +34,7 @@ export const getTravelPageTitle = (
 	}
 
 	if (hasValue(params.city)) {
-		return `${firstItem.city}, ${firstItem.country}`;
+		return `${getPlaceCity(firstItem)}, ${firstItem.country}`;
 	}
 
 	if (hasValue(params.country)) {

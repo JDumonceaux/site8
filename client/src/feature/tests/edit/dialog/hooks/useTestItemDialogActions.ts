@@ -1,7 +1,7 @@
 import type { Test, TestCode } from "@site8/shared";
 import { useCallback } from "react";
 import { CODE_TYPE_SUGGESTIONS } from "../codeTypeSuggestions";
-import { getCodeToSave, parseTags } from "../utils";
+import { getCodeToSave, parseTags, withCodeIds } from "../utils";
 
 type TestItemValidationData = {
 	comments?: string;
@@ -119,6 +119,7 @@ export const useTestItemDialogActions = ({
 
 		const copiedItem: Test = {
 			...item,
+			...(item.code && { code: withCodeIds(item.code) }),
 			id: 0,
 		};
 

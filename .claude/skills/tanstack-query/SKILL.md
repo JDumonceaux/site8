@@ -46,7 +46,7 @@ const query = useQuery({
 });
 ```
 
-Note that the factory hooks take an optional `signal` argument instead of using the one from `queryFn`, so they are not cancelled on unmount unless the caller passes one.
+The factory hooks also pass that `signal`, so their requests are cancelled on unmount.
 
 ### Loading states
 
@@ -74,11 +74,11 @@ Two places set them. Override them only for a reason specific to one query.
 | `gcTime` | 10 minutes | 5 minutes |
 | Refetch on window focus | On | Off |
 | Refetch on reconnect | Off | Off |
-| Refetch on mount | Library default (on, when stale) | Off |
+| Refetch on mount | Library default (on, when stale) | On, when stale |
 | Query retries | None when the error has a numeric `status` (any `ApiError`, 4xx or 5xx); up to 3 for other failures such as timeouts and network errors, with exponential backoff | `retryDelay` 1 second |
 | Mutation retries | None (`retry: 0`), so a save is never sent twice by React Query. The default `onError` logs with `logError`, but a hook that sets its own `onError` replaces it | n/a |
 
-Every existing hook spreads `USEQUERY_DEFAULT_OPTIONS`, so in practice queries do not refetch on focus or mount, and a screen that is not invalidated after a write keeps showing old data for 5 minutes.
+Every existing hook spreads `USEQUERY_DEFAULT_OPTIONS`, so in practice queries do not refetch on focus. They refetch on mount only when stale, which includes data invalidated while off screen. A screen that is not invalidated after a write keeps showing old data for 5 minutes.
 
 `apiClient` (`client/src/lib/api/client.ts`) retries on its own: once, after 300 ms, for status 408, 429, 502, 503, 504 and network `TypeError`s, but only for GET, PUT and DELETE. POST and PATCH are not resent unless the call passes `retries` (`getRetryCount` in `client/src/lib/api/retryPolicy.ts`), because sending them twice can create two records. Its default timeout is 10 seconds (`timeoutMs` per call), and it logs every failed request with `logError`, whatever the hook does.
 

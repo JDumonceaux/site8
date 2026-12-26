@@ -25,6 +25,25 @@ export const getCodeToSave = (
 };
 
 /**
+ * Gives every code item an id. Some stored items have none, although the type
+ * says they do, and the server rejects a new test whose code lacks one.
+ */
+export const withCodeIds = (
+	code: readonly (Omit<TestCode, "id"> & Partial<Pick<TestCode, "id">>)[],
+): TestCode[] => {
+	let lastId = Math.max(0, ...code.map((codeItem) => codeItem.id ?? 0));
+
+	return code.map((codeItem) => {
+		if (codeItem.id !== undefined) {
+			return { ...codeItem, id: codeItem.id };
+		}
+
+		lastId += 1;
+		return { ...codeItem, id: lastId };
+	});
+};
+
+/**
  * Parse a comma-separated string of tags into an array
  */
 export const parseTags = (tagString: string): string[] =>

@@ -14,7 +14,6 @@ export type {
 	ImageIdentifyResponse,
 	ImageMoveInput,
 	ImageMoveResponse,
-	ImageUpdateInput,
 	ImageUpdateResponse,
 	MatchedFilter,
 } from "./ImageRequests.js";

@@ -36,6 +36,34 @@ describe("TravelItemEditDialog", () => {
 		},
 	);
 
+	it("can save again once an out-of-range latitude is corrected", async () => {
+		const onSave = vi.fn<(item: Place) => void>();
+		render(
+			<TravelItemEditDialog
+				isOpen={true}
+				item={place}
+				onClose={vi.fn()}
+				onSave={onSave}
+			/>,
+		);
+		const field = screen.getByRole("textbox", { name: "Latitude" });
+		const save = screen.getByRole("button", { name: "Save" });
+
+		await userEvent.fill(field, "123");
+		await userEvent.click(save);
+
+		expect(
+			await screen.findByText("Latitude must be between -90 and 90."),
+		).toBeVisible();
+
+		await userEvent.fill(field, "45");
+		await userEvent.click(save);
+
+		expect(onSave).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ lat: 45 }),
+		);
+	});
+
 	it("shows a failed save inside the dialog, next to its buttons", () => {
 		render(
 			<TravelItemEditDialog

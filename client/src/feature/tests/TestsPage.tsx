@@ -26,6 +26,7 @@ const TestsPage = (): JSX.Element => {
 		editingItem,
 		editItem,
 		filteredSections,
+		hasGroupsError,
 		isDialogOpen,
 		isGrouped,
 		isSaving,
@@ -96,6 +97,7 @@ const TestsPage = (): JSX.Element => {
 							<Activity mode={isGrouped ? "hidden" : "visible"}>
 								<TestsList
 									error={activeError}
+									hasGroupsError={hasGroupsError}
 									itemGroupIdMap={itemGroupIdMap}
 									items={listItems}
 									onEditItem={editItem}

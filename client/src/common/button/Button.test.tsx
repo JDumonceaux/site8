@@ -55,14 +55,54 @@ describe("Material Expressive button", () => {
 	});
 
 	it.each([
-		["xs", 32, 20, 12, 4, 12, 1],
-		["sm", 40, 20, 16, 8, 12, 1],
-		["md", 56, 24, 24, 8, 16, 1],
-		["lg", 96, 32, 48, 12, 28, 2],
-		["xl", 136, 40, 64, 16, 28, 3],
+		{
+			gap: 4,
+			height: 32,
+			iconSize: 20,
+			outline: 1,
+			padding: 12,
+			radius: 12,
+			size: "xs",
+		},
+		{
+			gap: 8,
+			height: 40,
+			iconSize: 20,
+			outline: 1,
+			padding: 16,
+			radius: 12,
+			size: "sm",
+		},
+		{
+			gap: 8,
+			height: 56,
+			iconSize: 24,
+			outline: 1,
+			padding: 24,
+			radius: 16,
+			size: "md",
+		},
+		{
+			gap: 12,
+			height: 96,
+			iconSize: 32,
+			outline: 2,
+			padding: 48,
+			radius: 28,
+			size: "lg",
+		},
+		{
+			gap: 16,
+			height: 136,
+			iconSize: 40,
+			outline: 3,
+			padding: 64,
+			radius: 28,
+			size: "xl",
+		},
 	] as const)(
-		"renders %s visual geometry and expands its effective target to at least 48px",
-		(size, height, iconSize, padding, gap, radius, outline) => {
+		"renders $size visual geometry and expands its effective target to at least 48px",
+		({ gap, height, iconSize, outline, padding, radius, size }) => {
 			const view = render(
 				<div style={{ padding: 32 }}>
 					<Button shape="square" size={size} variant="outlined">

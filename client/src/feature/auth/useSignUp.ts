@@ -1,3 +1,4 @@
+import { logError } from "@lib/utils/errorHandler";
 import {
 	confirmSignUp,
 	resendSignUpCode,
@@ -31,7 +32,17 @@ export const useSignUp = (authState: AuthState) => {
 					void navigate("/confirm");
 				} else {
 					// Perform auto sign-in
-					void authAutoSignIn();
+					void (async () => {
+						try {
+							await authAutoSignIn();
+						} catch (error) {
+							// The account exists, so the sign-up itself did not fail.
+							logError(error, {
+								componentName: "useSignUp",
+								operation: "autoSignIn",
+							});
+						}
+					})();
 				}
 				break;
 			}

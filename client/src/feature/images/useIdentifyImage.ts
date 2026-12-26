@@ -1,4 +1,4 @@
-import { ApiError, apiClient } from "@lib/api";
+import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
 import { useMutation } from "@tanstack/react-query";
 
@@ -19,22 +19,6 @@ type UseIdentifyImageResult = {
 		params: IdentifyImageParams,
 	) => Promise<IdentifyImageResponse>;
 	readonly isPending: boolean;
-};
-
-const getErrorMessage = (error: unknown): string => {
-	if (error instanceof ApiError) {
-		const { body } = error;
-		if (
-			typeof body === "object" &&
-			body !== null &&
-			"error" in body &&
-			typeof body.error === "string"
-		) {
-			return body.error;
-		}
-	}
-
-	return error instanceof Error ? error.message : String(error);
 };
 
 const useIdentifyImage = (): UseIdentifyImageResult => {
@@ -67,7 +51,7 @@ const useIdentifyImage = (): UseIdentifyImageResult => {
 		try {
 			return await mutateAsync(params);
 		} catch (error) {
-			throw new Error(getErrorMessage(error), { cause: error });
+			throw new Error(describeRequestError(error), { cause: error });
 		}
 	};
 

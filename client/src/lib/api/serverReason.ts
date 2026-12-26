@@ -45,3 +45,19 @@ export const describeLoadError = (
 	hint?: string,
 ): string =>
 	withServerReason(message, error, getKnownErrorMessage(error) ?? hint);
+
+/**
+Explains on its own why a request failed: the server's reason, otherwise a
+timeout, a connection failure or a server error, otherwise the error's message.
+*/
+export const describeRequestError = (error: unknown): string => {
+	const reason =
+		error instanceof ApiError
+			? getServerReason(error.status, error.body)
+			: undefined;
+	if (reason !== undefined) return reason;
+	return (
+		getKnownErrorMessage(error) ??
+		(error instanceof Error ? error.message : String(error))
+	);
+};

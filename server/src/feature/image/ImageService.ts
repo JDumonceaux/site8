@@ -413,10 +413,14 @@ export class ImageService {
 		// that case looks for the exact new name instead.
 		const isCaseChange =
 			sourceAbsolutePath.toLowerCase() === targetAbsolutePath.toLowerCase();
-		const isTaken = isCaseChange
-			? // eslint-disable-next-line security/detect-non-literal-fs-filename -- see above
-				(await readdir(targetDir)).includes(path.basename(targetAbsolutePath))
-			: await doesPathExist(targetAbsolutePath);
+		let isTaken: boolean;
+		if (isCaseChange) {
+			// eslint-disable-next-line security/detect-non-literal-fs-filename -- see above
+			const fileNames = await readdir(targetDir);
+			isTaken = fileNames.includes(path.basename(targetAbsolutePath));
+		} else {
+			isTaken = await doesPathExist(targetAbsolutePath);
+		}
 		if (isTaken) {
 			throw new Error("File name already exists");
 		}

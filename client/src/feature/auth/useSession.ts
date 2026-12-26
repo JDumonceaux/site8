@@ -90,10 +90,9 @@ export const useSession = (authState: AuthState) => {
 	 * Fetch list of devices for the current user
 	 */
 	const authFetchDevices = async (): Promise<unknown> => {
-		const result = await executeAuthOperation(async () => {
+		return executeAuthOperation(async () => {
 			return fetchDevices();
 		});
-		return result ?? null;
 	};
 
 	/**

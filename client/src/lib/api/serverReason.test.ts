@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "./client";
-import { describeLoadError, withServerReason } from "./serverReason";
+import {
+	describeLoadError,
+	describeRequestError,
+	withServerReason,
+} from "./serverReason";
 import { ApiError } from "./types";
 
 afterEach(() => {
@@ -71,6 +75,25 @@ describe("describeLoadError", () => {
 		expect(describeLoadError("Unable to load.", failure, "Hint.")).toBe(
 			expected,
 		);
+	});
+});
+
+describe("describeRequestError", () => {
+	it.each([
+		[createError(409, "File already exists."), "File already exists."],
+		[createError(403, "Key was refused."), "Key was refused."],
+		[
+			createError(500, "SQL details"),
+			"A server error occurred. Please try again later.",
+		],
+		[
+			new Error("Request timeout after 10000ms"),
+			"Request timed out. Please try again.",
+		],
+		[new Error("Internal"), "Internal"],
+		["odd", "odd"],
+	])("explains %s", (failure, expected) => {
+		expect(describeRequestError(failure)).toBe(expected);
 	});
 });
 

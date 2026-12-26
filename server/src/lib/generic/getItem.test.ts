@@ -27,18 +27,16 @@ describe("getItemByName", () => {
 	});
 
 	it("answers 404 for a page that does not exist", async () => {
-		const { json, status } = await callWith(async () =>
-			Promise.resolve(undefined),
-		);
+		const { json, status } = await callWith(async () => undefined);
 
 		expect(status).toHaveBeenCalledWith(404);
 		expect(json).toHaveBeenCalledWith({ error: "Page not found: missing" });
 	});
 
 	it("still answers 500 when reading the pages fails", async () => {
-		const { status } = await callWith(async () =>
-			Promise.reject(new Error("disk")),
-		);
+		const { status } = await callWith(async () => {
+			throw new Error("disk");
+		});
 
 		expect(status).toHaveBeenCalledWith(500);
 	});

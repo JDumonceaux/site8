@@ -9,7 +9,7 @@ export default defineConfig((env) =>
 		// Otherwise Vite bundles them mid-run and reloads the page, and the test
 		// frame loading at that moment never starts, which stops the whole run.
 		optimizeDeps: {
-			include: ["@tanstack/react-query-devtools"],
+			include: ["@tanstack/react-query-devtools", "aws-amplify/auth"],
 		},
 		test: {
 			browser: {

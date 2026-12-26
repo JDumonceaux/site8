@@ -262,7 +262,7 @@ const ImageEditDialog = ({
 									} catch (error) {
 										const errorMessage =
 											error instanceof Error ? error.message : String(error);
-										const isTimeoutOrAbort = /timeout|abort/iu.test(
+										const isTimeoutOrAbort = /timed out|timeout|abort/iu.test(
 											errorMessage,
 										);
 

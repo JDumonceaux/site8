@@ -114,7 +114,8 @@ export const USEQUERY_DEFAULT_OPTIONS = {
 	gcTime: QueryTimeComputed.GC_TIME,
 	refetchInterval: QueryTime.REFETCH_INTERVAL,
 	refetchIntervalInBackground: false,
-	refetchOnMount: false,
+	// Only refetches stale data, such as a list invalidated while off screen.
+	refetchOnMount: true,
 	refetchOnReconnect: false,
 	refetchOnWindowFocus: false,
 	retryDelay: QueryTimeComputed.RETRY_DELAY,

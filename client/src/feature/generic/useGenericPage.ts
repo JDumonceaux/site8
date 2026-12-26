@@ -4,14 +4,15 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import type { Page } from "@types";
 
 /**
- * Fetches a generic page by ID, with support for cancellation.
+ * Fetches a generic page by ID, name or "parent/name", with support for cancellation.
  */
 const fetchGenericPage = async (
 	id: string,
 	signal: AbortSignal,
 ): Promise<Page> => {
-	// sanitize ID to prevent accidental URL injection
-	const url = `${ServiceUrl.ENDPOINT_GENERIC}/${encodeURIComponent(id)}`;
+	// Encode each segment, to prevent accidental URL injection.
+	const path = id.split("/").map(encodeURIComponent).join("/");
+	const url = `${ServiceUrl.ENDPOINT_GENERIC}/${path}`;
 	return apiClient.get<Page>(url, { signal });
 };
 

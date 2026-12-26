@@ -33,12 +33,11 @@ const dataDir = path.join(root, "data").replaceAll("\\", "/");
 const imageDir = path.join(root, "images").replaceAll("\\", "/");
 const year = String(getCurrentYear());
 
-type Handler = (req: Request, res: Response<never>) => Promise<void>;
-
 const call = async (
 	handler: unknown,
 	body: unknown,
 ): Promise<{ body: unknown; status: number }> => {
+	type Handler = (req: Request, res: Response<never>) => Promise<void>;
 	const result = { body: undefined as unknown, status: 200 };
 	const res = {
 		json: (value: unknown) => {
@@ -77,8 +76,8 @@ beforeEach(() => {
 	rmSync(imageDir, { force: true, recursive: true });
 	mkdirSync(dataDir, { recursive: true });
 	for (const [folder, file] of [
-		[year + "/landscapes", "Hill.JPG"],
-		[year + "/landscapes", "no_title.jpg"],
+		[`${year}/landscapes`, "Hill.JPG"],
+		[`${year}/landscapes`, "no_title.jpg"],
 		["2024", "shared_name.jpg"],
 		["sort", "shared_name.jpg"],
 	] as const) {
@@ -91,12 +90,12 @@ beforeEach(() => {
 			items: [
 				{
 					fileName: "hill.jpg",
-					folder: year + "/landscapes",
+					folder: `${year}/landscapes`,
 					id: 1,
 					title: "The hill",
 				},
 				{ fileName: "shared_name.jpg", folder: "2024", id: 2, title: "Old" },
-				{ fileName: "no_title.jpg", folder: year + "/landscapes", id: 3 },
+				{ fileName: "no_title.jpg", folder: `${year}/landscapes`, id: 3 },
 			],
 			metadata: { title: "Images" },
 		}),
@@ -161,7 +160,7 @@ describe("updating an image", () => {
 		expect(readRecords().find((record) => record.id === 3)).toStrictEqual({
 			description: "Seen from the road",
 			fileName: "no_title.jpg",
-			folder: year + "/landscapes",
+			folder: `${year}/landscapes`,
 			id: 3,
 		});
 	});

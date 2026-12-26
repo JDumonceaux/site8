@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PopoverPanel from "./PopoverPanel";
 
@@ -26,10 +26,10 @@ const ITEMS = (
 	</>
 );
 
-const renderMenu = (
-	children: ReactNode = ITEMS,
-	props: Partial<ComponentProps<typeof PopoverPanel>> = {},
-) => {
+const renderMenu = ({
+	children = ITEMS,
+	...props
+}: Partial<ComponentProps<typeof PopoverPanel>> = {}) => {
 	const onClose = vi.fn();
 	render(
 		<PopoverPanel
@@ -90,14 +90,14 @@ describe("PopoverPanel keyboard navigation", () => {
 	});
 
 	it("leaves navigation keys alone when there is nothing to focus", () => {
-		renderMenu(<span>No actions</span>);
+		renderMenu({ children: <span>No actions</span> });
 		expect(
 			fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowDown" }),
 		).toBe(true);
 	});
 
 	it.each(["ArrowDown", "Escape", "Tab"])("ignores %s while closed", (key) => {
-		const { onClose, trigger } = renderMenu(ITEMS, { isOpen: false });
+		const { onClose, trigger } = renderMenu({ isOpen: false });
 		if (!trigger) throw new Error("Missing trigger");
 		expect(fireEvent.keyDown(trigger, { key })).toBe(true);
 		expect(onClose).not.toHaveBeenCalled();
@@ -113,13 +113,13 @@ describe("PopoverPanel trigger and placement", () => {
 			screen.getByRole("menu").id,
 		);
 		cleanup();
-		const { trigger: closedTrigger } = renderMenu(ITEMS, { isOpen: false });
+		const { trigger: closedTrigger } = renderMenu({ isOpen: false });
 		expect(closedTrigger).toHaveAttribute("aria-expanded", "false");
 		expect(closedTrigger).not.toHaveAttribute("aria-controls");
 	});
 
 	it("accepts a trigger that is only text", () => {
-		renderMenu(ITEMS, { trigger: "Actions for Jane" });
+		renderMenu({ trigger: "Actions for Jane" });
 		expect(screen.getByText("Actions for Jane")).toBeVisible();
 		expect(screen.getByRole("menu")).toBeInTheDocument();
 	});

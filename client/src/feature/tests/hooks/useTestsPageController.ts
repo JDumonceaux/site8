@@ -19,6 +19,7 @@ type UseTestsPageControllerResult = {
 	readonly editingItem: null | Test;
 	readonly editItem: (item: Test, groupId: number) => void;
 	readonly filteredSections: readonly TestSection[];
+	readonly hasGroupsError: boolean;
 	readonly isDialogOpen: boolean;
 	readonly isGrouped: boolean;
 	readonly isSaving: boolean;
@@ -215,6 +216,8 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 		editingItem,
 		editItem,
 		filteredSections,
+		// Groups that loaded earlier still apply when a refresh fails.
+		hasGroupsError: isGroupedError && groupedData === undefined,
 		isDialogOpen,
 		isGrouped,
 		isSaving,

@@ -41,8 +41,12 @@ export const createQueryHook = <TData>({
 	queryKey,
 	queryOptions,
 }: QueryHookConfig<TData>) => {
-	return (signal?: AbortSignal): UseQueryResult<TData> => {
-		const fetchData = async (): Promise<TData> => {
+	return (): UseQueryResult<TData> => {
+		const fetchData = async ({
+			signal,
+		}: {
+			signal: AbortSignal;
+		}): Promise<TData> => {
 			return apiClient.get<TData>(endpoint, { signal });
 		};
 

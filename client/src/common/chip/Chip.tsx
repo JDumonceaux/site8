@@ -133,7 +133,8 @@ export const ChipSet = ({
 				"[data-chip-primary]:not(:disabled)",
 			),
 		);
-		const currentChip = document.activeElement?.closest("[data-chip]");
+		const { activeElement } = document;
+		const currentChip = activeElement?.closest("[data-chip]");
 		const index = actions.findIndex(
 			(action) => action.closest("[data-chip]") === currentChip,
 		);

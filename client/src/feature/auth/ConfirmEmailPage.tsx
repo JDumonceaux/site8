@@ -77,7 +77,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 		}
 	};
 
-	const [actionState, formAction, isPending] = useActionState(submitAction, {});
+	const [, formAction, isPending] = useActionState(submitAction, {});
 
 	const handleResend = useCallback(() => {
 		void (async () => {
@@ -108,9 +108,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 		<>
 			<Meta title={title} />
 			<AuthContainer
-				error={
-					typeof error === "string" || actionState.message ? undefined : error
-				}
+				error={error}
 				leftImage={<img alt="" src="/images/bowler.jpg" />}
 				title="Confirm email"
 			>

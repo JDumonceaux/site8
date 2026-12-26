@@ -84,9 +84,8 @@ const InputSelect = ({
 	);
 	const hasSelectedDisplayValue =
 		!(isShowBlankOption && rest.value === "") &&
-		Boolean(
-			selectedOption && String(selectedOption.display ?? selectedOption.value),
-		);
+		selectedOption !== undefined &&
+		(selectedOption.display ?? selectedOption.value) !== "";
 	const isResolvedIsRequired = isRequired === true || required;
 	const fieldMessages = withRequiredHint(messages, isResolvedIsRequired);
 	const feedback = getFieldFeedback(

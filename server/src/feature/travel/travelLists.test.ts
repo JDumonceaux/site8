@@ -18,11 +18,10 @@ import { getMenu } from "./getMenu.js";
 const root = mkdtempSync(path.join(tmpdir(), "site8-travel-"));
 const placesFile = path.join(root, "places.json");
 
-type Handler = (req: Request, res: Response<never>) => Promise<void>;
-
 const call = async (
 	handler: unknown,
 ): Promise<{ body: unknown; status: number }> => {
+	type Handler = (req: Request, res: Response<never>) => Promise<void>;
 	const result = { body: undefined as unknown, status: 200 };
 	const res = {
 		json: (value: unknown) => {
@@ -52,7 +51,7 @@ beforeAll(() => {
 	const dataDir = root.replaceAll("\\", "/");
 	vi.spyOn(FilePath, "getDataDirAbsolute").mockReturnValue(dataDir);
 	vi.spyOn(FilePath, "getImageDirAbsolute").mockReturnValue(
-		dataDir + "/images",
+		`${dataDir}/images`,
 	);
 	mkdirSync(path.join(root, "images"));
 	writeFileSync(path.join(root, "images.json"), EMPTY_FILE);

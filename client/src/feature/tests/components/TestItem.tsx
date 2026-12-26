@@ -18,7 +18,11 @@ import styled from "styled-components";
 import CodeBlock from "./CodeBlock";
 
 type TestItemProps = {
-	readonly groupId: number;
+	/**
+	Unknown until the groups load; the test can't be edited or moved before then,
+	because saving sends its group.
+	*/
+	readonly groupId?: number;
 	readonly item: Test;
 	readonly onEdit: (item: Test, groupId: number) => void;
 };
@@ -31,7 +35,7 @@ const TestItem = ({ groupId, item, onEdit }: TestItemProps): JSX.Element => {
 	};
 
 	const handleEdit = (): void => {
-		onEdit(item, groupId);
+		if (groupId !== undefined) onEdit(item, groupId);
 	};
 
 	const handleDragStart = (event: React.DragEvent<HTMLLIElement>): void => {
@@ -44,7 +48,10 @@ const TestItem = ({ groupId, item, onEdit }: TestItemProps): JSX.Element => {
 	};
 
 	return (
-		<StyledTestItem draggable={true} onDragStart={handleDragStart}>
+		<StyledTestItem
+			draggable={groupId !== undefined}
+			onDragStart={handleDragStart}
+		>
 			<TestItemHeader>
 				<ExpandButton
 					aria-expanded={isExpanded}
@@ -63,7 +70,11 @@ const TestItem = ({ groupId, item, onEdit }: TestItemProps): JSX.Element => {
 						))}
 					</TagsContainer>
 				) : null}
-				<IconButton aria-label={`Edit ${item.name}`} onClick={handleEdit}>
+				<IconButton
+					aria-label={`Edit ${item.name}`}
+					disabled={groupId === undefined}
+					onClick={handleEdit}
+				>
 					<EditIcon isAriaHidden={true} />
 				</IconButton>
 			</TestItemHeader>

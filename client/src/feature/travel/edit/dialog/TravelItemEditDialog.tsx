@@ -69,8 +69,14 @@ const TravelItemEditDialog = ({
 	saveError = "",
 }: TravelItemEditDialogProps): JSX.Element => {
 	// Validation
-	const { clearErrors, errors, hasErrors, validate, validateField } =
-		useValibotValidation(placeItemSchema);
+	const {
+		clearError,
+		clearErrors,
+		errors,
+		hasErrors,
+		validate,
+		validateField,
+	} = useValibotValidation(placeItemSchema);
 
 	const { formValues, isFormValid, setTextField, setVisited } =
 		useTravelItemFormState({
@@ -86,8 +92,10 @@ const TravelItemEditDialog = ({
 		(field: Exclude<keyof typeof formValues, "visited">) =>
 			(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 				setTextField(field, e.target.value);
+				// Save is disabled while any field has an error.
+				clearError(field);
 			},
-		[setTextField],
+		[clearError, setTextField],
 	);
 
 	// ============================================================================

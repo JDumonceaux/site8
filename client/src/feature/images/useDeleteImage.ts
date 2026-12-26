@@ -1,4 +1,4 @@
-import { apiClient } from "@lib/api";
+import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -33,14 +33,10 @@ const useDeleteImage = (
 			);
 		},
 		onError: (error) => {
-			const resolvedError =
-				error instanceof Error ? error : new Error(String(error));
-			onError?.(resolvedError);
+			onError?.(new Error(describeRequestError(error), { cause: error }));
 		},
 		onSuccess: (response) => {
 			void queryClient.invalidateQueries({ queryKey: ["images"] });
-			void queryClient.invalidateQueries({ queryKey: ["images", "all"] });
-			void queryClient.invalidateQueries({ queryKey: ["images", "matched"] });
 			onSuccess?.(response);
 		},
 	});

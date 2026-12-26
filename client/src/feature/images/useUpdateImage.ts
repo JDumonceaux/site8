@@ -1,4 +1,4 @@
-import { ApiError, apiClient } from "@lib/api";
+import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -19,22 +19,6 @@ type UpdateImageResponse = {
 type UseUpdateImageResult = {
 	readonly isPending: boolean;
 	readonly updateImage: (params: UpdateImageParams) => void;
-};
-
-const getErrorMessage = (error: unknown): string => {
-	if (error instanceof ApiError) {
-		const { body } = error;
-		if (
-			typeof body === "object" &&
-			body !== null &&
-			"error" in body &&
-			typeof body.error === "string"
-		) {
-			return body.error;
-		}
-	}
-
-	return error instanceof Error ? error.message : String(error);
 };
 
 const useUpdateImage = (
@@ -59,15 +43,10 @@ const useUpdateImage = (
 			);
 		},
 		onError: (error) => {
-			onError?.(new Error(getErrorMessage(error)));
+			onError?.(new Error(describeRequestError(error), { cause: error }));
 		},
 		onSuccess: (response) => {
 			void queryClient.invalidateQueries({ queryKey: ["images"] });
-			void queryClient.invalidateQueries({ queryKey: ["images", "all"] });
-			void queryClient.invalidateQueries({ queryKey: ["images", "matched"] });
-			void queryClient.invalidateQueries({
-				queryKey: ["images", "folders-2025"],
-			});
 			onSuccess?.(response);
 		},
 	});

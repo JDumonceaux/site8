@@ -438,10 +438,7 @@
         "react"
       ],
       "name": ".eslintrc.json or eslintrc.cjs file",
-      "comments": [
-        "Review linting rules for comprehensive code quality enforcement",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Review linting rules for comprehensive code quality enforcement\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -450,10 +447,7 @@
         "nodejs"
       ],
       "name": ".eslintrc.json or eslintrc.cjs file",
-      "comments": [
-        "Review linting rules for comprehensive code quality enforcement",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Review linting rules for comprehensive code quality enforcement\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -2987,10 +2981,7 @@
         }
       ],
       "name": "Package.json - Duplicate Libraries",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nEnsure data integrity with valid JSON syntax",
       "groupId": 11
     },
     {
@@ -3006,10 +2997,7 @@
         }
       ],
       "name": "Package.json - libraries",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nEnsure data integrity with valid JSON syntax",
       "groupId": 11
     },
     {
@@ -3025,11 +3013,7 @@
         }
       ],
       "name": "Package.json - Overrides",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Validate necessity of dependency overrides to minimize maintenance burden",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nValidate necessity of dependency overrides to minimize maintenance burden\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -4244,10 +4228,7 @@
         }
       ],
       "name": "Review package.json libraries",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nEnsure data integrity with valid JSON syntax",
       "groupId": 11
     },
     {
@@ -4260,10 +4241,7 @@
         }
       ],
       "name": "Review package.json libraries",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nEnsure data integrity with valid JSON syntax",
       "groupId": 11
     },
     {
@@ -4302,10 +4280,7 @@
         }
       ],
       "name": "Review tsconfig.json",
-      "comments": [
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Validate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -4318,10 +4293,7 @@
         }
       ],
       "name": "Review tsconfig.json",
-      "comments": [
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Validate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -4334,10 +4306,7 @@
         }
       ],
       "name": "Review tsconfig.node.json",
-      "comments": [
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Validate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -4350,10 +4319,7 @@
         }
       ],
       "name": "Review tsconfig.node.json",
-      "comments": [
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Validate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -4964,10 +4930,7 @@
         }
       ],
       "name": "tsconfig.json",
-      "comments": [
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Validate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -4977,11 +4940,7 @@
         "nodejs"
       ],
       "name": "TSConfig.json - Check for new and deprecated options <a href=\"https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-4.html\">Typescript</a>",
-      "comments": [
-        "Remove outdated APIs and patterns to maintain code health",
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Remove outdated APIs and patterns to maintain code health\nValidate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 11
     },
     {
@@ -4997,10 +4956,7 @@
         }
       ],
       "name": "tsconfig.node.json",
-      "comments": [
-        "Validate TypeScript compiler options for optimal strictness and compatibility",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Validate TypeScript compiler options for optimal strictness and compatibility\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -5240,10 +5196,7 @@
         }
       ],
       "name": "Validate no deprecated handlers",
-      "comments": [
-        "Remove outdated APIs and patterns to maintain code health",
-        "Modernize event handling to React 19+ standards"
-      ],
+      "comments": "Remove outdated APIs and patterns to maintain code health\nModernize event handling to React 19+ standards",
       "groupId": 2
     },
     {
@@ -5272,11 +5225,7 @@
         }
       ],
       "name": "Validate package.json overrides",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Validate necessity of dependency overrides to minimize maintenance burden",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nValidate necessity of dependency overrides to minimize maintenance burden\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {
@@ -5289,11 +5238,7 @@
         }
       ],
       "name": "Validate package.json overrides",
-      "comments": [
-        "Audit dependencies and scripts for security and maintainability",
-        "Validate necessity of dependency overrides to minimize maintenance burden",
-        "Ensure data integrity with valid JSON syntax"
-      ],
+      "comments": "Audit dependencies and scripts for security and maintainability\nValidate necessity of dependency overrides to minimize maintenance burden\nEnsure data integrity with valid JSON syntax",
       "groupId": 19
     },
     {

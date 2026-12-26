@@ -11,8 +11,8 @@
       "country": "France",
       "continent": "Europe",
       "tags": ["Europe", "City"],
-      "latitude": 48.8566,
-      "longitude": 2.3522
+      "lat": 48.8566,
+      "lon": 2.3522
     },
     {
       "id": 2,
@@ -80,8 +80,8 @@
           "description": "Le Procope - Interior"
         }
       ],
-      "latitude": 48.8532,
-      "longitude": 2.3387
+      "lat": 48.8532,
+      "lon": 2.3387
     },
     {
       "id": 4,
@@ -100,8 +100,8 @@
           "url": "https://www.le-train-bleu.com/"
         }
       ],
-      "latitude": 48.8447,
-      "longitude": 2.3736,
+      "lat": 48.8447,
+      "lon": 2.3736,
       "images": [
         {
           "id": 390,
@@ -132,8 +132,8 @@
           "url": "https://www.lesdeuxmagots.fr/"
         }
       ],
-      "latitude": 48.8539,
-      "longitude": 2.333
+      "lat": 48.8539,
+      "lon": 2.333
     },
     {
       "id": 6,
@@ -145,8 +145,8 @@
       "address": "129 Rue de Grenelle, 75007 Paris, France",
       "type": "Monument",
       "tags": ["Paris", "History", "Monument", "Architecture"],
-      "latitude": 48.8555,
-      "longitude": 2.3125
+      "lat": 48.8555,
+      "lon": 2.3125
     },
     {
       "id": 8,
@@ -165,8 +165,8 @@
           "url": "https://www.louvre.fr/"
         }
       ],
-      "latitude": 48.8606,
-      "longitude": 2.3376
+      "lat": 48.8606,
+      "lon": 2.3376
     },
     {
       "id": 9,
@@ -185,8 +185,8 @@
           "url": "https://www.musee-orsay.fr/"
         }
       ],
-      "latitude": 48.86,
-      "longitude": 2.3266
+      "lat": 48.86,
+      "lon": 2.3266
     },
     {
       "id": 10,
@@ -205,8 +205,8 @@
           "url": "https://www.musee-orangerie.fr/"
         }
       ],
-      "latitude": 48.8638,
-      "longitude": 2.3226
+      "lat": 48.8638,
+      "lon": 2.3226
     },
     {
       "id": 11,
@@ -218,8 +218,8 @@
       "address": "6 Parvis Notre-Dame - Pl. Jean-Paul II, 75004 Paris, France",
       "type": "Cathedral",
       "tags": ["Paris", "Architecture", "Historic", "Gothic"],
-      "latitude": 48.853,
-      "longitude": 2.3499
+      "lat": 48.853,
+      "lon": 2.3499
     },
     {
       "id": 12,
@@ -238,8 +238,8 @@
           "url": "https://www.sainte-chapelle.fr/"
         }
       ],
-      "latitude": 48.8554,
-      "longitude": 2.345
+      "lat": 48.8554,
+      "lon": 2.345
     },
     {
       "id": 13,
@@ -258,8 +258,8 @@
           "url": "https://www.sacre-coeur-montmartre.com/"
         }
       ],
-      "latitude": 48.8867,
-      "longitude": 2.3431
+      "lat": 48.8867,
+      "lon": 2.3431
     },
     {
       "id": 14,
@@ -284,8 +284,8 @@
           "url": "https://www.peninsula.com/en/paris/5-star-luxury-hotel-16th-arrondissement/dining/loiseau-blanc-restaurant"
         }
       ],
-      "latitude": 48.8719,
-      "longitude": 2.293
+      "lat": 48.8719,
+      "lon": 2.293
     },
     {
       "id": 15,
@@ -304,8 +304,8 @@
           "url": "https://www.stift-st-florian.at/"
         }
       ],
-      "latitude": 48.2058,
-      "longitude": 14.3783
+      "lat": 48.2058,
+      "lon": 14.3783
     },
     {
       "id": 16,
@@ -324,8 +324,8 @@
           "url": "https://www.stiftmelk.at/"
         }
       ],
-      "latitude": 48.2274,
-      "longitude": 15.3294
+      "lat": 48.2274,
+      "lon": 15.3294
     },
     {
       "id": 17,
@@ -344,8 +344,8 @@
           "url": "https://www.stift-seitenstetten.at/"
         }
       ],
-      "latitude": 48.0358,
-      "longitude": 14.6525
+      "lat": 48.0358,
+      "lon": 14.6525
     },
     {
       "id": 18,
@@ -364,8 +364,8 @@
           "url": "https://www.stift-kremsmuenster.at/"
         }
       ],
-      "latitude": 48.0528,
-      "longitude": 14.1294
+      "lat": 48.0528,
+      "lon": 14.1294
     },
     {
       "id": 19,
@@ -384,8 +384,8 @@
           "url": "https://www.stift-zwettl.at/"
         }
       ],
-      "latitude": 48.6106,
-      "longitude": 15.1903
+      "lat": 48.6106,
+      "lon": 15.1903
     },
     {
       "id": 20,
@@ -404,8 +404,8 @@
           "url": "https://www.stift-altenburg.at/"
         }
       ],
-      "latitude": 48.6436,
-      "longitude": 15.6681
+      "lat": 48.6436,
+      "lon": 15.6681
     },
     {
       "id": 21,
@@ -424,8 +424,8 @@
           "url": "https://www.stiftgoettweig.at/"
         }
       ],
-      "latitude": 48.365,
-      "longitude": 15.5897
+      "lat": 48.365,
+      "lon": 15.5897
     },
     {
       "id": 37,
@@ -444,8 +444,8 @@
           "url": "https://www.stift-stlambrecht.at/"
         }
       ],
-      "latitude": 47.0667,
-      "longitude": 14.3
+      "lat": 47.0667,
+      "lon": 14.3
     },
     {
       "id": 22,
@@ -464,8 +464,8 @@
           "url": "https://www.schloss-nymphenburg.de/"
         }
       ],
-      "latitude": 48.1583,
-      "longitude": 11.5031
+      "lat": 48.1583,
+      "lon": 11.5031
     },
     {
       "id": 23,
@@ -496,8 +496,8 @@
           "description": "Mamma Mia! The Party - Interior"
         }
       ],
-      "latitude": 51.5029,
-      "longitude": 0.0031,
+      "lat": 51.5029,
+      "lon": 0.0031,
       "bucket_list": true
     },
     {
@@ -526,8 +526,8 @@
           "description": "Royal Edinburgh Military Tattoo"
         }
       ],
-      "latitude": 55.9486,
-      "longitude": -3.1999,
+      "lat": 55.9486,
+      "lon": -3.1999,
       "bucket_list": true
     },
     {
@@ -545,8 +545,8 @@
           "description": "Edinburgh Castle"
         }
       ],
-      "latitude": 55.9533,
-      "longitude": -3.1883,
+      "lat": 55.9533,
+      "lon": -3.1883,
       "bucket_list": true
     },
     {
@@ -573,8 +573,8 @@
           "description": "The Royal Mile"
         }
       ],
-      "latitude": 55.9506,
-      "longitude": -3.1883,
+      "lat": 55.9506,
+      "lon": -3.1883,
       "parent_id": 25
     },
     {
@@ -601,8 +601,8 @@
           "description": "Kunsthistorisches Museum Cafe"
         }
       ],
-      "latitude": 48.2038,
-      "longitude": 16.3614
+      "lat": 48.2038,
+      "lon": 16.3614
     },
     {
       "id": 28,
@@ -628,8 +628,8 @@
           "description": "The Scotsman Picturehouse - Cinema"
         }
       ],
-      "latitude": 55.9509,
-      "longitude": -3.1887,
+      "lat": 55.9509,
+      "lon": -3.1887,
       "parent_id": 25
     },
     {
@@ -663,8 +663,8 @@
           "description": "Kölner Dom Christmas Market"
         }
       ],
-      "latitude": 50.9413,
-      "longitude": 6.9583
+      "lat": 50.9413,
+      "lon": 6.9583
     },
     {
       "id": 30,
@@ -697,8 +697,8 @@
           "description": "Cologne Cathedral - Night"
         }
       ],
-      "latitude": 50.9413,
-      "longitude": 6.9582
+      "lat": 50.9413,
+      "lon": 6.9582
     },
     {
       "id": 31,
@@ -729,8 +729,8 @@
           "description": "Vasa Museum - Ship View 2"
         }
       ],
-      "latitude": 59.328,
-      "longitude": 18.0916,
+      "lat": 59.328,
+      "lon": 18.0916,
       "bucket_list": true
     },
     {
@@ -769,8 +769,8 @@
           "description": "Loen Skylift Restaurant - Exterior"
         }
       ],
-      "latitude": 61.8725,
-      "longitude": 6.8158
+      "lat": 61.8725,
+      "lon": 6.8158
     },
     {
       "id": 33,
@@ -796,8 +796,8 @@
           "description": "Café Gerstner - Interior"
         }
       ],
-      "latitude": 48.2031,
-      "longitude": 16.3704
+      "lat": 48.2031,
+      "lon": 16.3704
     },
     {
       "id": 34,
@@ -823,8 +823,8 @@
           "url": "https://www.arenes-arles.com/"
         }
       ],
-      "latitude": 43.6773,
-      "longitude": 4.6309
+      "lat": 43.6773,
+      "lon": 4.6309
     },
     {
       "id": 35,
@@ -843,8 +843,8 @@
           "url": "https://www.cafelesoirarles.com/"
         }
       ],
-      "latitude": 43.6761,
-      "longitude": 4.6275
+      "lat": 43.6761,
+      "lon": 4.6275
     },
     {
       "id": 36,
@@ -870,8 +870,8 @@
           "description": "The Malt Shovel"
         }
       ],
-      "latitude": 55.9499,
-      "longitude": -3.1912,
+      "lat": 55.9499,
+      "lon": -3.1912,
       "parent_id": 25
     }
   ]

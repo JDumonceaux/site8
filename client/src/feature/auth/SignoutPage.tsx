@@ -19,7 +19,13 @@ const SignOutpPage = (): JSX.Element => {
 		useAuth();
 
 	const fetchAuthSessionEvent = useEffectEvent(() => {
-		void authFetchAuthSession();
+		void (async () => {
+			try {
+				await authFetchAuthSession();
+			} catch {
+				// The error is in useAuth's `error`, which AuthContainer shows
+			}
+		})();
 	});
 	useEffect(() => {
 		fetchAuthSessionEvent();
