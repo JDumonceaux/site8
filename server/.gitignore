@@ -39,13 +39,13 @@ Desktop.ini
 *~
 
 # environment variables
-.env
-.env.dev
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env*.local
+.env*
+!.env.example
+# These three are tracked. Never add keys or passwords to them.
+# Real keys belong in .env.dev, which is ignored.
+!.env.production
+!.env.test
+!.env.uat
 
 # logs
 logs

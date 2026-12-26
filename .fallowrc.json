@@ -6,6 +6,6 @@
     "eslint-import-resolver-typescript"
   ],
   "rules": {
-    "unused-class-member": "off"
+    "unused-class-members": "off"
   }
 }

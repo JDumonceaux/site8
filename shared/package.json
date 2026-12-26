@@ -67,7 +67,7 @@
     "shared"
   ],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@eslint/js": "^10.0.1",

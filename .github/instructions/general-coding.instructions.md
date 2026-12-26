@@ -51,6 +51,11 @@ applyTo: "**"
 - **Avoid nested ternaries**: Use if/else or extract to functions for clarity
 - **Minimize nesting**: Prefer early returns over deep nesting
 
+## HTML Element Usage
+
+- Never use `h2`, `h3`, `h4`, `h5`, `h6`, or `p` elements.
+- Use `SectionHeading` and `Paragraph` from `@common/typography/Typography` instead. For a custom-styled heading, use a styled `div` with `.attrs({ "aria-level": 2, role: "heading" })` so screen readers still announce it.
+
 ## Error Handling
 
 - Handle every async failure: use **try/catch** where you can recover or tell the user. Server routes wrap every handler in `asyncHandler` so unexpected errors reach the error handler in `server.ts`; always `await` or return promises.
@@ -76,7 +81,9 @@ applyTo: "**"
 ## Comments and Documentation
 
 - Use **JSDoc comments** for public APIs and complex functions
+- Explain **why**, not **what** (the code shows what, comments explain reasoning)
 - Use `TODO:`, `FIXME:`, `NOTE:` prefixes for specific comment types
+- Document **edge cases** and **business logic** assumptions
 
 ## Import/Export Organization
 
@@ -91,15 +98,10 @@ applyTo: "**"
 
 - **Lazy load** routes and large components with React.lazy()
 - **Let the React Compiler memoize**: do not add `useMemo`, `useCallback` or `memo` by default. Use them only in a function the compiler skips, or for a measured problem, and say why in a comment
-- Avoid **premature optimization** (measure before optimizing)
-- Use **code splitting** to reduce initial bundle size (`client/vite.config.mts` splits vendor chunks)
-- Optimize images (WebP format, lazy loading, responsive sizes)
 
 ## Security Best Practices
 
 - **Never commit secrets** (API keys, passwords, tokens) to version control
 - Use **environment variables** for sensitive configuration, validated with Valibot (`server/src/utils/env.ts`, `client/src/lib/env.ts`)
 - **Sanitize user input** before using it in HTML, file paths, or commands
-- Use **HTTPS** for all API calls
 - Keep the security headers in `server/src/server.ts`
-- Keep **dependencies updated** (run `npm audit` regularly)

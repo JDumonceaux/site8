@@ -16,7 +16,7 @@ The server stores its data as JSON files in `server/data/` (page bodies in `serv
 
 ## Project Rules
 
-- **DO NOT USE JSDOM** in this project. Tests and frontend validation should use Vitest + browser-safe patterns, not JSDOM-based DOM emulation. Client tests run in Vitest browser mode (Chromium via Playwright, `client/vitest.config.ts`).
+- Do not use JSDOM: client tests run in real Chromium through Vitest browser mode (`client/vitest.config.ts`), and DOM emulation would hide browser behavior.
 
 ## Current Stack
 
@@ -251,4 +251,4 @@ Agent: `c-code-reviewer` — read-only code/PR review.
 
 ---
 
-_Last Updated: December 22, 2026_
+_Last Updated: December 26, 2026_

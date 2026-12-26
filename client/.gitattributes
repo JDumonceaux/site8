@@ -1,0 +1,15 @@
+# Match the client Biome formatter policy.
+* text=auto eol=crlf
+
+# Keep binary assets untouched.
+*.avif binary
+*.bmp binary
+*.gif binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.pdf binary
+*.png binary
+*.webp binary
+*.woff2 binary
+*.zip binary

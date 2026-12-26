@@ -1,14 +1,13 @@
 {
-  "name": "react-ts",
+  "name": "site8-client",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "start": "vite preview",
+    "start": "vite",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "serve": "vite preview",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
@@ -18,8 +17,7 @@
     "test:e2e": "playwright test",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "upgrade": "pnpm up --latest --interactive",
-    "clean": "rimraf dist coverage",
+    "clean": "node -e \"for(const d of ['dist','coverage'])require('node:fs').rmSync(d,{recursive:true,force:true})\"",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
     "eslint": "eslint src e2e",
     "eslint:fix": "eslint src e2e --fix",
@@ -101,7 +99,6 @@
     "eslint-plugin-unicorn": "^81.0.2",
     "globals": "^17.15.1",
     "playwright": "^1.66.1",
-    "rimraf": "^6.1.6",
     "storybook": "^11.1.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
@@ -124,7 +121,7 @@
     }
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=24.0.0",
     "npm": ">=10"
   },
   "browserslist": [
@@ -136,7 +133,7 @@
     "maintained node versions"
   ],
   "sideEffects": false,
-  "packageManager": "npm@11.10.0",
+  "packageManager": "npm@11.19.0",
   "license": "UNLICENSED",
   "allowScripts": {
     "unrs-resolver": true,

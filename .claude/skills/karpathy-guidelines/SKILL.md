@@ -61,14 +61,6 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
-For multi-step tasks, state a brief plan:
-
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
 Run the typecheck, lint and relevant tests for each package you touched. Rebuild `shared` first if it changed. Don't use JSDOM in tests. If a check can't run, say so.
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.

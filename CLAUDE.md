@@ -24,6 +24,10 @@ See `.github/instructions/` for full coding standards. Critical reminders:
   - Use when writing, reviewing, or refactoring code.
   - Focus on surgical changes, explicit assumptions, and verifiable outcomes.
 
+## Finishing
+
+- Before finishing, run lint and type-check for every package you touched.
+
 ## Related Config
 
 - See .claude/config.md for extended project configuration.
