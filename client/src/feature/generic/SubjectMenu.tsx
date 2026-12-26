@@ -14,7 +14,7 @@ type SubjectMenuProps = {
 const SubjectMenu = ({ ref }: SubjectMenuProps): JSX.Element => {
 	const { findMenuItem, getRootMenuItems, isError, isLoading } = useMenu();
 	const { pathname } = useLocation();
-	const [expandedItems, setExpandedItems] = useState(() => new Set());
+	const [expandedItems, setExpandedItems] = useState(() => new Set<number>());
 	const [, startExpansionTransition] = useTransition();
 
 	const [pn1] = getURLPath(pathname) ?? [];

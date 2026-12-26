@@ -1,11 +1,10 @@
 import { withFileLock } from "../lib/filesystem/fileLock.js";
 import { getFileService } from "../utils/ServiceFactory.js";
 import {
-	readCachedDataFile,
-	writeCachedDataFile,
+	readDataFile,
+	writeDataFile,
 } from "./BaseDataService.fileOperations.js";
 import { deriveServiceName } from "./BaseDataService.naming.js";
-import { CacheManager } from "./CacheManager.js";
 import { ErrorHandler } from "./ErrorHandler.js";
 import type { IDataService } from "./IDataService.js";
 
@@ -13,14 +12,6 @@ import type { IDataService } from "./IDataService.js";
  * Configuration options for BaseDataService
  */
 type BaseDataServiceConfig = {
-	/**
-	Cache TTL in milliseconds (default: 5000)
-	*/
-	cacheTTL?: number;
-	/**
-	Whether to enable caching (default: false)
-	*/
-	enableCache?: boolean;
 	/**
 	Full file path to read/write
 	*/
@@ -32,13 +23,12 @@ type BaseDataServiceConfig = {
 };
 
 /**
- * Base service for reading and writing a JSON data file, with optional caching.
+ * Base service for reading and writing a JSON data file.
  * Provides error handling, logging and a write lock.
  *
  * @template T - The data type this service manages
  */
 export abstract class BaseDataService<T> implements IDataService<T> {
-	private readonly cacheManager: CacheManager<T>;
 	private readonly errorHandler: ErrorHandler;
 	private readonly filePath: string;
 	private readonly fileService: ReturnType<typeof getFileService>;
@@ -52,13 +42,6 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 			this.constructor.name,
 			config.serviceName,
 		);
-
-		// Initialize utility classes
-		this.cacheManager = new CacheManager<T>({
-			cacheTTL: config.cacheTTL ?? 5000,
-			enabled: config.enableCache ?? false,
-			serviceName,
-		});
 
 		this.errorHandler = new ErrorHandler({ serviceName });
 	}
@@ -86,20 +69,12 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 	// ============================================================================
 
 	/**
-	 * Invalidates the cache, forcing next read from disk
-	 */
-	public invalidateCache(): void {
-		this.cacheManager.invalidate();
-	}
-
-	/**
-	 * Reads data from file with optional caching
+	 * Reads data from file
 	 * @returns The data from the file
 	 * @throws Error if the read fails
 	 */
 	protected async readFile(): Promise<T> {
-		return readCachedDataFile({
-			cacheManager: this.cacheManager,
+		return readDataFile({
 			errorHandler: this.errorHandler,
 			filePath: this.filePath,
 			fileService: this.fileService,
@@ -121,9 +96,8 @@ export abstract class BaseDataService<T> implements IDataService<T> {
 	 * @throws Error if the write fails
 	 */
 	protected async writeFile(data: T): Promise<void> {
-		await writeCachedDataFile(
+		await writeDataFile(
 			{
-				cacheManager: this.cacheManager,
 				errorHandler: this.errorHandler,
 				filePath: this.filePath,
 				fileService: this.fileService,

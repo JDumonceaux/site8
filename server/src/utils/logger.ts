@@ -7,23 +7,18 @@ import winston from "winston";
 import { LOG_CONFIG } from "./constants.js";
 import { env } from "./env.js";
 
-type FileTransportOptions = {
-	readonly colorize: boolean;
-	readonly filename: string;
-	readonly handleExceptions: boolean;
-	readonly json: boolean;
-	readonly level: string;
-	readonly maxFiles: number;
-	readonly maxsize: number;
-	readonly timestamp: boolean;
-};
-
 type ConsoleTransportOptions = {
 	readonly colorize: boolean;
 	readonly handleExceptions: boolean;
 	readonly json: boolean;
 	readonly level: string;
 	readonly timestamp: boolean;
+};
+
+type FileTransportOptions = ConsoleTransportOptions & {
+	readonly filename: string;
+	readonly maxFiles: number;
+	readonly maxsize: number;
 };
 
 type LoggerOptions = {

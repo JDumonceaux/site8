@@ -1,70 +1,31 @@
-import { type HTMLAttributes, type JSX, memo, type ReactNode } from "react";
+import { type JSX, memo } from "react";
 import styled from "styled-components";
-import EndAdornment, {
-	type EndAdornmentProps as EndAdornmentProperties,
-} from "../adornments/EndAdornment";
-import StartAdornment, {
-	type StartAdornmentProps as StartAdornmentProperties,
-} from "../adornments/StartAdornment";
-import FooterRow, {
-	type FooterRowProps as FooterRowProperties,
-} from "../footer-row/FooterRow";
+import EndAdornment from "../adornments/EndAdornment";
+import StartAdornment from "../adornments/StartAdornment";
+import FooterRow from "../footer-row/FooterRow";
 import LabelRow, {
 	type LabelRowProps as LabelRowProperties,
 } from "../label-row/LabelRow";
+import type { FieldWrapperProps } from "./FieldWrapper";
 import { filledInputRowStyles } from "./filledInputRowStyles";
 import TextFieldWrapper, { type TextFieldVariant } from "./TextFieldWrapper";
 
 type LabelAlignment = "left" | "right";
 
 type HorizontalFieldWrapperProps = Omit<
-	HTMLAttributes<HTMLDivElement>,
-	"onChange"
+	FieldWrapperProps,
+	"fillAvailableHeight"
 > & {
-	/**
-  Compact mode hides the entire footer row
-  */
-	compact?: boolean;
-	/**
-  Trailing adornment element
-  */
-	endAdornment?: ReactNode;
-	/**
-  Props for the trailing adornment
-  */
-	endAdornmentProps?: EndAdornmentProperties;
-	/**
-  Unique identifier for the wrapper
-  */
-	id?: string;
-	/**
-  Whether the field is required
-  */
-	isRequired?: boolean;
-	label?: string;
 	/**
   Alignment for label text
   */
 	labelAlign?: LabelAlignment;
 	/**
-  Props for the label row (children are omitted)
-  */
-	labelProps?: Omit<LabelRowProperties, "children">;
-	/**
   Fixed label width in pixels
   */
 	labelWidth?: number;
-	secondaryLabel?: string;
-	/**
-  Leading adornment element
-  */
-	startAdornment?: ReactNode;
-	/**
-  Props for the leading adornment
-  */
-	startAdornmentProps?: StartAdornmentProperties;
 	readonly variant?: TextFieldVariant;
-} & Omit<FooterRowProperties, "compact">;
+};
 
 const EMPTY_LABEL_PROPS: Omit<LabelRowProperties, "children"> = {};
 

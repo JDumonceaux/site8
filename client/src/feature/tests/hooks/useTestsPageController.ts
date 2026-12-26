@@ -1,24 +1,22 @@
 import useSnackbar from "@common/snackbar/useSnackbar";
-import type { Test, TestSection, TestsSection } from "@site8/shared";
+import type { Test, TestsSection } from "@site8/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useTestMutations from "../useTestMutations";
 import useTests from "../useTests";
 import useTestsList from "../useTestsList";
 import useTestsSections from "../useTestsSections";
-import { useTestFilters } from "./useTestFilters";
+import { type UseTestFiltersResult, useTestFilters } from "./useTestFilters";
 
-type UseTestsPageControllerResult = {
+type UseTestsPageControllerResult = UseTestFiltersResult & {
 	readonly activeError: Error | null;
 	readonly activeIsError: boolean;
 	readonly activeIsLoading: boolean;
 	readonly allSections: readonly TestsSection[];
-	readonly allTags: readonly string[];
 	readonly closeDialog: () => void;
 	readonly deleteItem: (itemId: number) => void;
 	readonly editingGroupId: null | number;
 	readonly editingItem: null | Test;
 	readonly editItem: (item: Test, groupId: number) => void;
-	readonly filteredSections: readonly TestSection[];
 	readonly hasGroupsError: boolean;
 	readonly isDialogOpen: boolean;
 	readonly isGrouped: boolean;
@@ -35,13 +33,8 @@ type UseTestsPageControllerResult = {
 	readonly openCreateDialog: (groupId: number) => void;
 	readonly saveError: string;
 	readonly saveItem: (updatedItem: Test, groupId: number) => void;
-	readonly sectionFilter: string;
-	readonly sectionNames: readonly string[];
 	readonly setIsGrouped: (isGroupedView: boolean) => void;
 	readonly setIsSettingsOpen: (isOpen: boolean) => void;
-	readonly setSectionFilter: (value: string) => void;
-	readonly setTagFilter: (value: string) => void;
-	readonly tagFilter: string;
 };
 
 const normalizeError = (error: unknown): Error | null => {

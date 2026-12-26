@@ -14,16 +14,13 @@ import TravelItemEditDialog from "./edit/dialog/TravelItemEditDialog";
 import Items from "./Items";
 import Skeleton from "./Skeleton";
 import TravelMenu from "./TravelMenu";
+import type { TravelRouteParams } from "./travelRouteParams";
 import useTravel from "./useTravel";
 import { useTravelFiltering } from "./useTravelFiltering";
 import useTravelMutations from "./useTravelMutations";
 
 const TravelPage = (): JSX.Element => {
-	const { city, country, item } = useParams<{
-		city?: string;
-		country?: string;
-		item?: string;
-	}>();
+	const { city, country, item } = useParams<TravelRouteParams>();
 
 	const { data, error, isError, isLoading, refetch } = useTravel();
 	const { setErrorMessage, setMessage } = useSnackbar();

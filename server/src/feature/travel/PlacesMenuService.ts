@@ -117,16 +117,11 @@ export class PlacesMenuService {
 	 * Builds the recursive menu structure by grouping places by country and city
 	 */
 	private buildRecursiveMenu(places: readonly Place[]): MenuItem[] {
-		// Group places by country
-		const countriesMap = new Map<string, Place[]>();
-
-		for (const place of places) {
-			if (!place.country) continue;
-
-			const countryPlaces = countriesMap.get(place.country) ?? [];
-			countryPlaces.push(place);
-			countriesMap.set(place.country, countryPlaces);
-		}
+		// Places without a country are left out of the menu
+		const countriesMap = Map.groupBy(
+			places.filter((place) => place.country),
+			(place) => place.country ?? "",
+		);
 
 		// Build country-level menu items
 		const countryMenuItems: MenuItem[] = [];

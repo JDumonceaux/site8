@@ -66,13 +66,9 @@ export const removeItemFromFile = (
 		return null;
 	}
 
-	const updatedItems = [
-		...items.slice(0, itemIndex),
-		...items.slice(itemIndex + 1),
-	];
 	return withUpdatedMetadata({
 		...testFile,
-		items: updatedItems,
+		items: items.toSpliced(itemIndex, 1),
 	});
 };
 

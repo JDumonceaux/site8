@@ -7,6 +7,7 @@ import { type JSX, useCallback, useMemo, useTransition } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styled from "styled-components";
 import TravelMenuSkeleton from "./TravelMenuSkeleton";
+import type { TravelRouteParams } from "./travelRouteParams";
 import useMenuExpansion from "./useMenuExpansion";
 import useTravelMenu from "./useTravelMenu";
 
@@ -17,11 +18,7 @@ type TravelMenuProps = {
 
 const TravelMenu = ({ onPlaceSelect, ref }: TravelMenuProps): JSX.Element => {
 	const navigate = useNavigate();
-	const { city, country, item } = useParams<{
-		city?: string;
-		country?: string;
-		item?: string;
-	}>();
+	const { city, country, item } = useParams<TravelRouteParams>();
 	const { isError, isLoading, rootMenuItems: rootItems } = useTravelMenu();
 	const { expandedItems, setExpandedItems } = useMenuExpansion({
 		city,

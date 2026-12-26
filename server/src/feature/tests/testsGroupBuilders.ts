@@ -13,22 +13,17 @@ export const buildPopulatedGroups = (
 	items: readonly Test[],
 	itemGroupIds: Map<number, number>,
 ): TestGroup[] => {
-	const itemsMap = new Map<number, Test>();
-	for (const item of items) {
-		itemsMap.set(item.id, item);
-	}
+	const itemsMap = new Map(items.map((item) => [item.id, item]));
+	const fileItemsByGroup = Map.groupBy(fileItems, (fileItem) =>
+		itemGroupIds.get(fileItem.id),
+	);
 
 	const populatedGroups: TestGroup[] = [];
 
 	for (const group of groupsWithUnknown) {
-		const groupItems: Test[] = [];
-
-		for (const fileItem of fileItems) {
-			const groupItem = itemsMap.get(fileItem.id);
-			if (groupItem && itemGroupIds.get(fileItem.id) === group.id) {
-				groupItems.push(groupItem);
-			}
-		}
+		const groupItems = (fileItemsByGroup.get(group.id) ?? []).flatMap(
+			(fileItem) => itemsMap.get(fileItem.id) ?? [],
+		);
 
 		if (groupItems.length === 0) {
 			continue;
@@ -51,25 +46,19 @@ export const buildSections = (
 	groupsWithUnknown: readonly TestFileGroup[],
 	populatedGroups: readonly TestGroup[],
 ): TestSection[] => {
-	const groupSectionMap = new Map<number, number>();
-	for (const group of groupsWithUnknown) {
-		if (typeof group.sectionId === "number") {
-			groupSectionMap.set(group.id, group.sectionId);
-		}
-	}
+	const groupSectionMap = new Map(
+		groupsWithUnknown.map((group) => [group.id, group.sectionId]),
+	);
+	const groupsBySection = Map.groupBy(populatedGroups, (group) =>
+		groupSectionMap.get(group.id),
+	);
 
 	const sections: TestSection[] = [];
 
 	for (const section of sectionsWithUnknown) {
-		const groupsForSection: TestGroup[] = [];
+		const groupsForSection = groupsBySection.get(section.id);
 
-		for (const group of populatedGroups) {
-			if (groupSectionMap.get(group.id) === section.id) {
-				groupsForSection.push({ ...group });
-			}
-		}
-
-		if (groupsForSection.length === 0) {
+		if (!groupsForSection) {
 			continue;
 		}
 

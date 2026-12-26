@@ -168,7 +168,7 @@ Use relative imports; the server has no path aliases or subpath imports.
 | `server/src/server.ts`                       | Middleware stack, security headers, timeout, rate limits |
 | `server/src/lib/RouterRegistry.ts`           | How routers are discovered and mounted                   |
 | `server/src/utils/ServiceFactory.ts`         | Service singletons                                       |
-| `server/src/services/BaseDataService.ts`     | JSON data file read/write, cache, validation             |
+| `server/src/services/BaseDataService.ts`     | JSON data file read/write, write lock                    |
 | `client/src/app/RouterProvider.tsx`          | Route tree root; route groups in `app/routes/`           |
 | `client/src/lib/utils/constants.ts`          | `ServiceUrl` and endpoint builders                       |
 | `client/src/hooks/createQueryHook.ts`        | Query hook factory pattern                               |

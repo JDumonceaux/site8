@@ -113,7 +113,7 @@ internalError(res, "handlerName", error); // 500, logs the error
 
 Data lives in JSON files under `server/data/` (`places.json`, `tests.json`, `images.json`, `pages.json`, ...). There is no database. See the `c-json-data` skill.
 
-- A domain service extends `BaseDataService<T>` (`server/src/services/BaseDataService.ts`) and passes the file path, plus optional cache settings:
+- A domain service extends `BaseDataService<T>` (`server/src/services/BaseDataService.ts`) and passes the file path:
 
 ```ts
 import type { Places } from "@site8/shared";
@@ -131,7 +131,7 @@ export class TravelService extends BaseDataService<Places> {
 - Read with `getItems()` (or the protected `readFile()` inside the service); write the whole file with the protected `writeFile(data)`, with the read, the new id (max + 1) and the write inside one `withWriteLock` call.
 - `FileService.readFile(path, schema)` validates with Valibot when given a schema and refuses paths outside `server/data/`. Pass a schema from `@site8/shared` rather than casting parsed JSON.
 - Register every service in `server/src/utils/ServiceFactory.ts`: add a `get<Name>Service()` method to `ServiceContainer` (lazy singleton via `getOrCreate`) and export a matching `get<Name>Service` function. Handlers get services only through these functions.
-- Use `toSorted()` and other non-mutating methods on data read from a file, so cached data is never changed in place.
+- Use `toSorted()` and other non-mutating methods on data read from a file.
 
 ## Middleware Validators
 

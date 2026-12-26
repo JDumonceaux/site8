@@ -7,11 +7,11 @@ export type GetHandlerConfig<T> = {
 	handlerName: string;
 };
 
-export type GetHandlerWithParamsConfig<T> = {
-	errorResponse: T;
+export type GetHandlerWithParamsConfig<T> = Omit<
+	GetHandlerConfig<T>,
+	"getData"
+> & {
 	getData: (req: Request) => Promise<T>;
-	getItemCount?: (data: T) => number;
-	handlerName: string;
 	validateParams?: (req: Request) => {
 		errorMessage?: string;
 		isValid: boolean;

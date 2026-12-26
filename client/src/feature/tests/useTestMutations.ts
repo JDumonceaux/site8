@@ -4,6 +4,12 @@ import type { Test } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toTestUpdateBody } from "./testRequests";
 
+type MoveTestParams = {
+	currentGroupId: number;
+	itemId: number;
+	newGroupId: number;
+};
+
 type UseTestMutationsOptions = {
 	onCreateError?: (error: Error) => void;
 	onCreateSuccess?: () => void;
@@ -20,11 +26,7 @@ type UseTestMutationsReturn = {
 	deleteTest: (itemId: number) => void;
 	// True while a create, update or delete is in progress.
 	isSaving: boolean;
-	moveTest: (params: {
-		currentGroupId: number;
-		itemId: number;
-		newGroupId: number;
-	}) => void;
+	moveTest: (params: MoveTestParams) => void;
 	updateTest: (params: { groupId: number; item: Test }) => void;
 };
 
@@ -107,11 +109,7 @@ const useTestMutations = ({
 	});
 
 	const { mutate: moveTest } = useMutation({
-		mutationFn: async (params: {
-			currentGroupId: number;
-			itemId: number;
-			newGroupId: number;
-		}) => {
+		mutationFn: async (params: MoveTestParams) => {
 			if (params.newGroupId === params.currentGroupId) {
 				return null;
 			}

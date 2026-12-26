@@ -6,12 +6,10 @@ import {
 	groupPlacesByCountry,
 	toSortedCountryGroups,
 } from "./travelFilterPredicates";
+import type { TravelRouteParams } from "./travelRouteParams";
 
-type UseTravelFilteringParams = {
-	readonly city?: string;
-	readonly country?: string;
+type UseTravelFilteringParams = Readonly<TravelRouteParams> & {
 	readonly data?: Places;
-	readonly item?: string;
 };
 
 type CountryGroup = {

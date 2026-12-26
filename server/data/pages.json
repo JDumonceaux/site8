@@ -1739,14 +1739,14 @@
     {
       "id": 31,
       "edit_date": "2024-06-11T02:46:00.000Z",
-      "title": "Bubble Sort",
+      "title": "Python Bubble Sort",
       "parentItems": [
         {
           "id": 21,
           "seq": 0
         }
       ],
-      "to": "bubble-sort",
+      "to": "python-bubble-sort",
       "type": "page"
     },
     {
@@ -2311,14 +2311,14 @@
     },
     {
       "id": 87,
-      "title": "Overview",
+      "title": "SEO Overview",
       "parentItems": [
         {
           "id": 85,
           "seq": 0
         }
       ],
-      "to": "overview",
+      "to": "seo-overview",
       "type": "page",
       "hasFile": true
     },
@@ -3654,19 +3654,6 @@
       "file": true
     },
     {
-      "id": 179,
-      "title": "npm dedupe",
-      "parentItems": [
-        {
-          "id": 15,
-          "seq": 1
-        }
-      ],
-      "to": "npm-dedupe",
-      "type": "page",
-      "file": true
-    },
-    {
       "id": 180,
       "title": "npm Dedupe",
       "parentItems": [
@@ -3801,7 +3788,7 @@
       "title": "Env vs.Secret Managers",
       "parentItems": [
         {
-          "id": 1,
+          "id": 46,
           "seq": 0
         }
       ],
@@ -3814,7 +3801,7 @@
       "title": "API Composition Pattern",
       "parentItems": [
         {
-          "id": 1,
+          "id": 147,
           "seq": 0
         }
       ],
@@ -3827,7 +3814,7 @@
       "title": "APi Throttling vs. Rate Limiting",
       "parentItems": [
         {
-          "id": 1,
+          "id": 147,
           "seq": 0
         }
       ],

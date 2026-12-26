@@ -1,11 +1,12 @@
 import { getPlaceCity, type Places } from "@site8/shared";
 import { byCity, byCountry, byItem, hasValue } from "./travelFilterCore";
+import type { TravelRouteParams } from "./travelRouteParams";
 
 const DEFAULT_TITLE = "Travel Destinations";
 
 export const filterPlaces = (
 	data: Places | undefined,
-	params: { city?: string; country?: string; item?: string },
+	params: TravelRouteParams,
 ): Places | undefined => {
 	if (data?.items == null) {
 		return data;
@@ -21,7 +22,7 @@ export const filterPlaces = (
 
 export const getTravelPageTitle = (
 	filteredData: Places | undefined,
-	params: { city?: string; country?: string; item?: string },
+	params: TravelRouteParams,
 ): string => {
 	const firstItem = filteredData?.items?.[0];
 

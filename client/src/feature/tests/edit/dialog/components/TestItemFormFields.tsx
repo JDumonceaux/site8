@@ -6,6 +6,7 @@ import type { TestCode, TestGroup } from "@site8/shared";
 import type { FieldError } from "@types";
 import type { JSX } from "react";
 import styled from "styled-components";
+import type { TestItemValidationData } from "../hooks/useTestItemDialogActions";
 import {
 	EmptyMessage,
 	FormField,
@@ -13,12 +14,7 @@ import {
 } from "../testItemEditDialog.styles";
 import CodeItemEditor from "./CodeItemEditor";
 
-type FormErrors = {
-	comments?: string;
-	groupId?: string;
-	name?: string;
-	tags?: string;
-};
+type FormErrors = Partial<Record<keyof TestItemValidationData, string>>;
 
 type TestItemFormFieldsProps = {
 	readonly availableGroups: readonly TestGroup[];

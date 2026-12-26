@@ -116,6 +116,5 @@ export class TestService extends BaseDataService<TestFile> {
 	private async saveTestFile(testFile: TestFile): Promise<void> {
 		const fileService = getFileService();
 		await fileService.writeFile(testFile, FilePath.getDataDir("tests.json"));
-		this.invalidateCache();
 	}
 }

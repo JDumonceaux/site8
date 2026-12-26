@@ -27,13 +27,12 @@ export class TravelService extends BaseDataService<Places> {
 }
 ```
 
-`BaseDataService<T>` (`server/src/services/BaseDataService.ts`) takes `filePath` and, optionally, `enableCache` (default `false`), `cacheTTL` (default 5000 ms) and `serviceName`. It gives you `getItems()`, `invalidateCache()`, and the protected `readFile()`, `writeFile()` and `withWriteLock()`. It delegates to:
+`BaseDataService<T>` (`server/src/services/BaseDataService.ts`) takes `filePath` and, optionally, `serviceName`. It gives you `getItems()`, and the protected `readFile()`, `writeFile()` and `withWriteLock()`. It delegates to:
 
 | File | Does |
 | --- | --- |
-| `BaseDataService.fileOperations.ts` | `readCachedDataFile` (cache, read) and `writeCachedDataFile` (write, invalidate cache) |
+| `BaseDataService.fileOperations.ts` | `readDataFile` and `writeDataFile`, with logging and error wrapping |
 | `BaseDataService.naming.ts` | Service name for logs: explicit name, else class name, else file name |
-| `CacheManager.ts` | One cached copy per service instance, with a TTL |
 | `ErrorHandler.ts` | Logs and rethrows (see pitfall 6) |
 
 Files on disk go through `FileService` (`server/src/lib/filesystem/FileService.ts`): `readFile<T>(path, schema?)`, `writeFile(data, path)`. Build paths with `FilePath` (`server/src/lib/filesystem/FilePath.ts`): `getDataDir('x.json')`, `getPagesDir('page1-en.txt')`, `getDataDirAbsolute()`, `getImageDirAbsolute()` (`client/public/images`).
@@ -88,7 +87,7 @@ The path guard calls `realpathSync` on the target, which throws for a missing fi
 | Schema | Fails on |
 | --- | --- |
 | `PlaceSchema` | 1 of 36 places: an image entry without `id` |
-| `PageSchema` | 127 of 304 pages: `create_date`/`edit_date` are ISO strings but the schema wants `v.date()`; 16 parent refs use `id: 0` but `ParentSchema` requires ≥ 1 |
+| `PageSchema` | 127 of 303 pages: `create_date`/`edit_date` are ISO strings but the schema wants `v.date()`; 16 parent refs use `id: 0` but `ParentSchema` requires ≥ 1 |
 | `TestSchema` | 4 of 367 items: code entries without `id` |
 | `ImageSchema`, `TestGroupSchema`, `TestSectionSchema`, `MetadataSchema` | Pass, but `ImageSchema` drops `hide` and `originalFolder` |
 
@@ -106,11 +105,7 @@ Existing files already contain duplicate IDs: `music.json` (107 repeats), `bookm
 
 The HTTP helpers in `lib/http/ResponseHelper.ts` do not look at the message: `internalError` always sends 500. For a 400, 404 or 409, check for that case in the handler and call `badRequest`, `notFound` or `conflict`.
 
-### 7. The Cache Is Off, and Per Instance
-
-`enableCache` defaults to `false` and no service turns it on. If you do, remember each service instance has its own cache and only invalidates it on its own writes, so four services over `tests.json` would serve stale data for up to `cacheTTL`. `getItems()` returns the cached object itself; copy before changing it.
-
-### 8. Pages Are Split Across Two Places
+### 7. Pages Are Split Across Two Places
 
 `pages.json` holds page metadata and the menu tree (`type`: `root`, `menu` or `page`, with `parentItems`). Page bodies are `server/data/pages/page<id>-en.txt`, read by `PageFileService.getFile(id)`, which returns `""` when the file is missing. There are 304 entries and 236 text files. `GenericService.getItem` joins the two for `/api/generic`. `PageFileService` only reads.
 
@@ -122,7 +117,7 @@ Shape is `{ metadata: { title }, items: [...] }` unless noted. Counts as of Dece
 
 | File | Top level | Item fields | Read by | Shared type |
 | --- | --- | --- | --- | --- |
-| `pages.json` | `metadata`, `items` (304) | `id`, `title`, `to`, `type`, `parentItems[{id, seq, sortBy\|sortby}]`, `create_date`, `edit_date`, `file`, `hasFile`, `url`, `text`, `readability_score`, `reading_time`, `sortby` | `PagesService` → `MenuService`, `GenericService` | `Pages` = `Collection<PageMenu>`; `PageSchema` |
+| `pages.json` | `metadata`, `items` (303) | `id`, `title`, `to`, `type`, `parentItems[{id, seq, sortBy\|sortby}]`, `create_date`, `edit_date`, `file`, `hasFile`, `url`, `text`, `readability_score`, `reading_time`, `sortby` | `PagesService` → `MenuService`, `GenericService` | `Pages` = `Collection<PageMenu>`; `PageSchema` |
 | `places.json` | `metadata`, `items` (36) | `id`, `name`, `description`, `city`, `country`, `continent`, `type`, `tags`, `lat`, `lon`, `address`, `images[{id, role, description}]`, `urls[{name, role, url}]`, `official_url`, `bucket_list`, `date`, `parent_id`, `notes` | `TravelService`, `PlacesMenuService` | `Places` = `Collection<Place>`; `PlaceSchema` |
 | `images.json` | `items` (434), `metadata` | `id`, `fileName`, `folder`, `title`, `description`, `hide`, `originalFolder`, `src` | `ImagesService`, `ImageService`, `ImagesApiService` | `Images` = `Collection<Image>`; `ImageSchema` |
 | `tests.json` | `metadata` (`title`, `version`, `lastUpdated`, `totalItems`), `sections` (30), `groups` (44), `items` (367) | items: `id`, `name`, `groupId`, `tags`, `code[{id, type, content}]`, `comments`, `goal`, `notes`, `status`, `score`, `testDate`; groups: `id`, `name`, `sectionId`, `tags`, `comments`; sections: `id`, `name`, `comments` | `TestService`, `TestsService`, `TestsGroupsService`, `TestsSectionsService` | `TestFile` (= `TestsFile`), `TestFileItem`, `TestFileGroup`, `TestFileSection`; `TestSchema`, `TestGroupSchema`, `TestSectionSchema` |

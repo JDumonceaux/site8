@@ -1,5 +1,6 @@
 import type { MenuItem } from "@site8/shared";
 import { useEffect, useState, useTransition } from "react";
+import type { TravelRouteParams } from "./travelRouteParams";
 
 type UseMenuExpansionResult = {
 	expandedItems: Set<number>;
@@ -7,10 +8,7 @@ type UseMenuExpansionResult = {
 	setExpandedItems: React.Dispatch<React.SetStateAction<Set<number>>>;
 };
 
-type UseMenuExpansionParams = {
-	city?: string;
-	country?: string;
-	item?: string;
+type UseMenuExpansionParams = TravelRouteParams & {
 	rootItems?: Iterable<MenuItem>;
 };
 

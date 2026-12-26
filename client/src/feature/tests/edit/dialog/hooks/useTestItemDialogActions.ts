@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { CODE_TYPE_SUGGESTIONS } from "../codeTypeSuggestions";
 import { getCodeToSave, parseTags, withCodeIds } from "../utils";
 
-type TestItemValidationData = {
+export type TestItemValidationData = {
 	comments?: string;
 	groupId: number;
 	name: string;

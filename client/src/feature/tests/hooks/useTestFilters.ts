@@ -1,7 +1,7 @@
 import type { TestSection } from "@site8/shared";
 import { useMemo, useState } from "react";
 
-type UseTestFiltersResult = {
+export type UseTestFiltersResult = {
 	readonly allTags: readonly string[];
 	readonly filteredSections: readonly TestSection[];
 	readonly sectionFilter: string;
