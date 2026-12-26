@@ -385,7 +385,7 @@ const InputBase = ({
 						isComboboxEnabled &&
 						isComboboxOpen &&
 						activeOptionIndex !== null &&
-						filteredOptions[activeOptionIndex]
+						activeOptionIndex < filteredOptions.length
 							? `${listboxId}-option-${String(activeOptionIndex)}`
 							: undefined
 					}

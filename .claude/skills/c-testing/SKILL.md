@@ -38,7 +38,7 @@ Helpers in `client/src/test/`:
 
 ### Components
 
-Render with `@testing-library/react`, find elements by role and accessible name, and act with `@testing-library/user-event` (`client/src/common/appbar/appbar.test.tsx`, `client/src/common/bottom-sheet/BottomSheet.test.tsx`). Cover the states a user can reach: loading, error, empty, loaded, disabled, and the result of each action.
+Render with `@testing-library/react`, find elements by role and accessible name, and act with `@testing-library/user-event` (`client/src/common/appbar/AppBar.test.tsx`, `client/src/common/bottom-sheet/BottomSheet.test.tsx`). Cover the states a user can reach: loading, error, empty, loaded, disabled, and the result of each action.
 
 ### Hooks with React Query
 

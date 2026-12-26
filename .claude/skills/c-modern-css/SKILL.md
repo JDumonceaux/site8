@@ -153,7 +153,7 @@ This is visual only. If the current link must be announced, keep setting `aria-c
 
 ### Scroll-driven animations
 
-Ties a style to scroll position. Use this, not scroll-state queries, to replace listeners that only toggle a style, because it works in every current browser. The app bar and side sheet already use it (`client/src/common/appbar/appbar.tsx`, `client/src/common/side-sheet/SideSheet.tsx`, inside `@supports`); copy their pattern rather than adding a scroll listener.
+Ties a style to scroll position. Use this, not scroll-state queries, to replace listeners that only toggle a style, because it works in every current browser. The app bar and side sheet already use it (`client/src/common/appbar/AppBar.tsx`, `client/src/common/side-sheet/SideSheet.tsx`, inside `@supports`); copy their pattern rather than adding a scroll listener.
 
 ```css
 /* keyframes\`from, to { box-shadow: var(--md-sys-elevation-level-2); }\` */

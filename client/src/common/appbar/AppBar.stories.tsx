@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { MemoryRouter } from "react-router-dom";
 import styled from "styled-components";
-import AppBar from "./appbar";
+import AppBar from "./AppBar";
 
 const StoryContainer = styled.div`
 	min-height: 280px;

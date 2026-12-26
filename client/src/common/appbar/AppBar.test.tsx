@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { emulateMedia } from "../../test/displayModes";
-import AppBar from "./appbar";
+import AppBar from "./AppBar";
 
 afterEach(cleanup);
 

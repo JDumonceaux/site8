@@ -1,4 +1,4 @@
-import AppBar from "@common/appbar/appbar";
+import AppBar from "@common/appbar/AppBar";
 import Avatar from "@common/avatar/Avatar";
 import {
 	createContext,
