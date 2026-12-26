@@ -35,6 +35,34 @@ describe("ApiClient", () => {
 		expect(logError).not.toHaveBeenCalled();
 	});
 
+	it("does not send a request that was cancelled beforehand", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(Response.json({}));
+
+		await expect(
+			apiClient.get("/api/images", { signal: AbortSignal.abort() }),
+		).rejects.toThrow("aborted");
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it("does not retry a request cancelled while it waits to retry", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockRejectedValue(new TypeError("Failed to fetch"));
+		const controller = new AbortController();
+		const request = apiClient.get("/api/images", {
+			retryDelayMs: 50,
+			signal: controller.signal,
+		});
+		setTimeout(() => {
+			controller.abort();
+		}, 10);
+
+		await expect(request).rejects.toThrow("aborted");
+		expect(fetchSpy).toHaveBeenCalledOnce();
+	});
+
 	it("still logs a request that timed out", async () => {
 		vi.spyOn(globalThis, "fetch").mockImplementation(hangingFetch);
 		const request = apiClient.get("/api/images", {

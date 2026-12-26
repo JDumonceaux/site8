@@ -52,7 +52,10 @@ export const useTestItemDialogActions = ({
 	tags,
 	validate,
 }: UseTestItemDialogActionsArgs): UseTestItemDialogActionsResult => {
-	const handleSave = useCallback(() => {
+	/**
+	 * The test as the form shows it, or undefined when it is not valid.
+	 */
+	const getValidTest = useCallback((): Test | undefined => {
 		const formData: TestItemValidationData = {
 			comments: comments.trim() || undefined,
 			groupId: selectedGroupId,
@@ -60,39 +63,21 @@ export const useTestItemDialogActions = ({
 			tags: tags.trim() || undefined,
 		};
 
-		if (!validate(formData)) {
-			return;
-		}
+		if (!validate(formData)) return undefined;
 
-		const code = getCodeToSave(item?.code, codeItems, normalizeCodeType);
+		return {
+			...(item ?? { id: 0 }),
+			code: getCodeToSave(item?.code, codeItems, normalizeCodeType),
+			comments: formData.comments,
+			name,
+			tags: parseTags(tags),
+		};
+	}, [codeItems, comments, item, name, selectedGroupId, tags, validate]);
 
-		const itemToSave: Test = item
-			? {
-					...item,
-					code,
-					comments: comments.trim() || undefined,
-					name,
-					tags: parseTags(tags),
-				}
-			: {
-					code,
-					comments: comments.trim() || undefined,
-					id: 0,
-					name,
-					tags: parseTags(tags),
-				};
-
-		onSave(itemToSave, selectedGroupId);
-	}, [
-		codeItems,
-		comments,
-		item,
-		name,
-		onSave,
-		selectedGroupId,
-		tags,
-		validate,
-	]);
+	const handleSave = useCallback(() => {
+		const test = getValidTest();
+		if (test) onSave(test, selectedGroupId);
+	}, [getValidTest, onSave, selectedGroupId]);
 
 	const handleCancel = useCallback(() => {
 		clearErrors();
@@ -115,16 +100,14 @@ export const useTestItemDialogActions = ({
 	}, [item, onDelete]);
 
 	const handleCopy = useCallback(() => {
-		if (!item) return;
+		const test = getValidTest();
+		if (!test) return;
 
-		const copiedItem: Test = {
-			...item,
-			...(item.code && { code: withCodeIds(item.code) }),
-			id: 0,
-		};
-
-		onSave(copiedItem, selectedGroupId);
-	}, [item, onSave, selectedGroupId]);
+		onSave(
+			{ ...test, ...(test.code && { code: withCodeIds(test.code) }), id: 0 },
+			selectedGroupId,
+		);
+	}, [getValidTest, onSave, selectedGroupId]);
 
 	return {
 		handleCancel,

@@ -100,6 +100,9 @@ class ApiClient {
 		options: ApiRequestOptions,
 		attempt: number,
 	): Promise<TResponse> {
+		// The caller may have cancelled before the request, or while it waited to retry.
+		options.signal?.throwIfAborted();
+
 		const method = options.method ?? "GET";
 		const { signal, timeoutId } = this.createRequestSignal(options);
 		const headers = mergeHeaders(this._config.defaultHeaders, options.headers);

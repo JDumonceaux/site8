@@ -1,8 +1,7 @@
 import useSnackbar from "@common/snackbar/useSnackbar";
-import { logError } from "@lib/utils/errorHandler";
 import type { ImageFile } from "@site8/shared";
 import type { ImageItem } from "@types";
-import { type DragEvent, useCallback, useState } from "react";
+import { type DragEvent, useCallback, useRef, useState } from "react";
 import { describeMoveResult } from "./describeMoveResult";
 import useDeleteImage from "./useDeleteImage";
 import useImageFolders from "./useImageFolders";
@@ -14,6 +13,7 @@ const toImageItem = (item: ImageFile, index: number): ImageItem => ({
 	currentFolder: item.folder,
 	...(item.description && { description: item.description }),
 	isMatched: (item.id ?? 0) > 0,
+	isTitleGenerated: item.isTitleGenerated ?? item.title === undefined,
 	seq: item.seq ?? index,
 	src: item.src ?? "",
 	title: item.title ?? item.fileName,
@@ -50,7 +50,7 @@ type UseImagesPageControllerResult = {
 		targetFolder: string,
 		targetFileName: string,
 		description: string,
-		imageTitle: string,
+		imageTitle: string | undefined,
 	) => void;
 	readonly imageItems: readonly ImageItem[];
 	readonly isDeletePending: boolean;
@@ -78,6 +78,9 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	const [editingImage, setEditingImage] = useState<ImageItem | null>(null);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [saveError, setSaveError] = useState("");
+	// False once the dialog that started a save is closed, so that the result
+	// does not close or mark a dialog opened since.
+	const isAwaitingSaveRef = useRef(false);
 	const [selectedImageIds, setSelectedImageIds] = useState(
 		() => new Set<number>(),
 	);
@@ -100,7 +103,22 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 		setIsDialogOpen(false);
 		setEditingImage(null);
 		setSaveError("");
+		isAwaitingSaveRef.current = false;
 	}, []);
+
+	// Hidden images would still count as selected, but would not be moved.
+	const handleFolderFilterChange = useCallback((value: string): void => {
+		setFolderFilter(value);
+		setSelectedImageIds(new Set<number>());
+	}, []);
+
+	const handleMatchedFilterChange = useCallback(
+		(value: MatchedFilter): void => {
+			setMatchedFilter(value);
+			setSelectedImageIds(new Set<number>());
+		},
+		[],
+	);
 
 	const { isPending: isMovePending, moveImages } = useMoveImages(
 		(movedCount, skippedCount) => {
@@ -129,21 +147,14 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	const { isPending: isUpdatePending, updateImage } = useUpdateImage(
 		() => {
 			setMessage("Image updated");
-			setSaveError("");
 			setSelectedImageIds(new Set<number>());
-			handleCloseDialog();
+			if (isAwaitingSaveRef.current) handleCloseDialog();
 		},
 		(renameError) => {
-			setSaveError(renameError.message);
+			if (isAwaitingSaveRef.current) setSaveError(renameError.message);
+			else setErrorMessage(renameError.message);
 		},
 	);
-
-	if (isError && error != null) {
-		logError(error, {
-			action: "loadImages",
-			componentName: "ImagesPage",
-		});
-	}
 
 	const imageItems: readonly ImageItem[] = (data?.items ?? []).map(toImageItem);
 	const count = imageItems.length;
@@ -220,8 +231,9 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 			targetFolder: string,
 			targetFileName: string,
 			description: string,
-			imageTitle: string,
+			imageTitle: string | undefined,
 		): void => {
+			isAwaitingSaveRef.current = true;
 			updateImage({
 				description,
 				src: image.src,
@@ -274,9 +286,9 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 		saveError,
 		selectedCount,
 		selectedImageIds,
-		setFolderFilter,
+		setFolderFilter: handleFolderFilterChange,
 		setIsFiltersOpen,
-		setMatchedFilter,
+		setMatchedFilter: handleMatchedFilterChange,
 	};
 };
 

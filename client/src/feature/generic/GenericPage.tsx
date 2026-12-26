@@ -1,7 +1,6 @@
 import DataState from "@common/data-state/DataState";
 import Layout from "@common/layout/Layout";
 import WithSideMenu from "@common/layout/WithSideMenu";
-import LinkButton from "@common/link/link-button/LinkButton";
 import Meta from "@common/meta/Meta";
 import useMenu from "@feature/menu/useMenu";
 import type { Page } from "@site8/shared";
@@ -44,13 +43,7 @@ const GenericPage = ({ title }: GenericPageProps): JSX.Element => {
 						isError={query.isError}
 						isLoading={isWaitingForMenu || query.isLoading}
 					>
-						<Layout.PageHeader title={pageTitle}>
-							{pageData?.id ? (
-								<LinkButton to={`/admin/page/edit/${String(pageData.id)}`}>
-									Edit
-								</LinkButton>
-							) : null}
-						</Layout.PageHeader>
+						<Layout.PageHeader title={pageTitle} />
 						<StyledSection>
 							<RenderHtml text={deferredData?.text ?? undefined} />
 						</StyledSection>

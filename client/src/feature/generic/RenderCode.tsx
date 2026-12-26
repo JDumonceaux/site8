@@ -1,6 +1,6 @@
 import IconButton from "@common/button/icon-button/IconButton";
 import { CopyIcon } from "@common/icons/CopyIcon";
-import useSnackbar from "@common/snackbar/useSnackbar";
+import { useCopyToClipboard } from "@hooks/useCopyToClipboard";
 import { useRef } from "react";
 import styled from "styled-components";
 
@@ -10,26 +10,7 @@ type RenderCodeProps = {
 
 const RenderCode = ({ children }: RenderCodeProps) => {
 	const ref = useRef<HTMLElement>(null);
-	const { setErrorMessage, setMessage } = useSnackbar();
-
-	const copyToClipboard = async (text: string) => {
-		try {
-			const permissionStatus = await navigator.permissions.query({
-				name: "clipboard-write" as PermissionName,
-			});
-			if (
-				permissionStatus.state === "granted" ||
-				permissionStatus.state === "prompt"
-			) {
-				await navigator.clipboard.writeText(text);
-				setMessage("Copied to clipboard");
-			} else {
-				setErrorMessage("Copy to clipboard is not supported");
-			}
-		} catch {
-			setErrorMessage("Failed to copy");
-		}
-	};
+	const copyToClipboard = useCopyToClipboard();
 
 	const handleCopy = () => {
 		const text = ref.current?.textContent;

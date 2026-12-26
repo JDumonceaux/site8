@@ -1,6 +1,6 @@
 import useSnackbar from "@common/snackbar/useSnackbar";
 import type { Test, TestSection, TestsSection } from "@site8/shared";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useTestMutations from "../useTestMutations";
 import useTests from "../useTests";
 import useTestsList from "../useTestsList";
@@ -66,6 +66,9 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 	const [editingItem, setEditingItem] = useState<null | Test>(null);
 	const [editingGroupId, setEditingGroupId] = useState<null | number>(null);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
+	// False once the dialog that started a save is closed, so that the result
+	// does not close a dialog opened since.
+	const isAwaitingSaveRef = useRef(false);
 	const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 	const [isGrouped, setIsGrouped] = useState(() => {
 		try {
@@ -133,7 +136,13 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 		setIsDialogOpen(false);
 		setEditingItem(null);
 		setEditingGroupId(null);
+		isAwaitingSaveRef.current = false;
 	}, []);
+
+	const finishSave = (message: string): void => {
+		setMessage(message);
+		if (isAwaitingSaveRef.current) closeDialog();
+	};
 
 	const { createTest, deleteTest, isSaving, moveTest, updateTest } =
 		useTestMutations({
@@ -141,15 +150,13 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 				setMessage(`Failed to add item: ${error.message}`);
 			},
 			onCreateSuccess: () => {
-				setMessage("Item added successfully");
-				closeDialog();
+				finishSave("Item added successfully");
 			},
 			onDeleteError: (error: Error) => {
 				setMessage(`Failed to delete item: ${error.message}`);
 			},
 			onDeleteSuccess: () => {
-				setMessage("Item deleted successfully");
-				closeDialog();
+				finishSave("Item deleted successfully");
 			},
 			onMoveError: (error: Error) => {
 				setErrorMessage(`Failed to move item: ${error.message}`);
@@ -161,8 +168,7 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 				setMessage(`Failed to update item: ${error.message}`);
 			},
 			onUpdateSuccess: () => {
-				setMessage("Item updated successfully");
-				closeDialog();
+				finishSave("Item updated successfully");
 			},
 		});
 
@@ -180,6 +186,7 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 
 	const saveItem = useCallback(
 		(updatedItem: Test, groupId: number) => {
+			isAwaitingSaveRef.current = true;
 			if (updatedItem.id === 0) {
 				createTest({ groupId, item: updatedItem });
 				return;
@@ -192,6 +199,7 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 
 	const deleteItem = useCallback(
 		(itemId: number) => {
+			isAwaitingSaveRef.current = true;
 			deleteTest(itemId);
 		},
 		[deleteTest],

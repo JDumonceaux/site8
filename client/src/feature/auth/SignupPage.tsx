@@ -112,8 +112,7 @@ const SignupPage = (): JSX.Element => {
 					By selecting &quot;Sign up&quot; you are agreeing to the{" "}
 					<StyledLink to="/terms-of-use">Terms of Use</StyledLink>,{" "}
 					<StyledLink to="/privacy-policy">Privacy Policy</StyledLink>, and{" "}
-					<StyledLink to="/cookie-use">Cookie Use Policy</StyledLink> of this
-					site.
+					<StyledLink to="/cookies">Cookie Use Policy</StyledLink> of this site.
 				</TermsDiv>
 				<StyledBottomMsgCenter>
 					Already have an account?

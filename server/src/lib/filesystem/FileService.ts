@@ -9,15 +9,25 @@ import * as v from "valibot";
 import { Logger } from "../../utils/logger.js";
 
 import FilePath from "./FilePath.js";
+import { withFileLock } from "./fileLock.js";
 
 const BUSY_CODES = new Set(["EACCES", "EBUSY", "EPERM"]);
-const RENAME_ATTEMPTS = 20;
-const RENAME_RETRY_MS = 25;
+const RENAME_ATTEMPTS = 5;
+const RENAME_RETRY_MS = 50;
+
+/**
+ * Lets one read or replacement of a file run at a time, because Windows does
+ * not replace a file that is open. This is a separate lock from the one that
+ * callers hold for a whole read, change and write.
+ */
+const withFileAccess = async <T>(
+	filePath: string,
+	access: () => Promise<T>,
+): Promise<T> => withFileLock(`${filePath}.access`, access);
 
 /**
  * Renames a file over another one. On Windows this fails for a moment while
- * something has the target open: another request reading it, an editor or a
- * virus scanner.
+ * another program, such as an editor or a virus scanner, has the target open.
  */
 const replaceFile = async (
 	source: string,
@@ -154,8 +164,10 @@ export class FileService {
 				throw new Error("Access denied: Invalid file path");
 			}
 
-			// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated above
-			let data = await readFile(resolvedPath, { encoding: "utf8" });
+			let data = await withFileAccess(resolvedPath, async () =>
+				// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated above
+				readFile(resolvedPath, { encoding: "utf8" }),
+			);
 
 			// Remove BOM if present
 			if (data.codePointAt(0) === 0xfe_ff) {
@@ -196,7 +208,9 @@ export class FileService {
 				await writeFile(temporaryPath, JSON.stringify(data, null, 2), {
 					encoding: "utf8",
 				});
-				await replaceFile(temporaryPath, resolvedPath);
+				await withFileAccess(resolvedPath, async () =>
+					replaceFile(temporaryPath, resolvedPath),
+				);
 			} finally {
 				await rm(temporaryPath, { force: true });
 			}

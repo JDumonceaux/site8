@@ -13,9 +13,9 @@ type UseMenuReturn = {
 	data?: Menu;
 	error: unknown;
 	/**
-	Search for a menu item by title (case-insensitive)
+	The top-level item for the first segment of a path, such as "code-snippets"
 	*/
-	findMenuItem: (title: string) => MenuItem | undefined;
+	findMenuItem: (segment: string) => MenuItem | undefined;
 	getRootMenuItems: () => MenuItem[];
 	isError: boolean;
 	isLoading: boolean;
@@ -24,12 +24,9 @@ type UseMenuReturn = {
 const useMenu = (): UseMenuReturn => {
 	const { data, error, isError, isLoading } = useMenuQuery();
 
-	const findMenuItem = (title: string): MenuItem | undefined => {
-		return data?.items
-			? data.items.find(
-					(item) => item.title?.toLowerCase() === title.toLowerCase(),
-				)
-			: undefined;
+	const findMenuItem = (segment: string): MenuItem | undefined => {
+		const url = `/${segment.toLowerCase()}`;
+		return data?.items?.find((item) => item.url === url);
 	};
 
 	// Get root level menu items

@@ -24,7 +24,7 @@ const LINKS: readonly MenuLink[] = [
 	{ label: "Maintenance", left: "- 350px", to: "/maintenance", top: "+ 210px" },
 	{ label: "Security", left: "+ 150px", to: "/security", top: "+ 210px" },
 	{ label: "AWS", left: "+ 100px", to: "/aws", top: "+ 280px" },
-	{ label: "Photos", left: "- 100px", to: "/photos", top: "+ 350px" },
+	{ label: "Photos", left: "- 100px", to: "/images", top: "+ 350px" },
 ];
 
 const CircleMenuAnimation = (): JSX.Element => (

@@ -30,9 +30,10 @@ export const useSignIn = (authState: AuthState) => {
 			}
 			case "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED": {
 				// The user was created with a temporary password and must set a new one.
-				// Complete the process with confirmSignIn.
-				void navigate("/password-reset");
-				break;
+				// Complete the process with confirmSignIn, which has no page yet.
+				throw new Error(
+					"This account needs a new password, which can't be set here yet.",
+				);
 			}
 			case "CONFIRM_SIGN_IN_WITH_SMS_CODE": {
 				// The sign-in must be confirmed with a SMS code from the user.
@@ -70,7 +71,7 @@ export const useSignIn = (authState: AuthState) => {
 			}
 			case "RESET_PASSWORD": {
 				//  The user must reset their password via resetPassword
-				void navigate("/password-reset");
+				void navigate("/password/forgot");
 				break;
 			}
 			default: {

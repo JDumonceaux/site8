@@ -6,9 +6,8 @@ import WithSideMenu from "@common/layout/WithSideMenu";
 import Meta from "@common/meta/Meta";
 import useSnackbar from "@common/snackbar/useSnackbar";
 import { SectionHeading } from "@common/typography/Typography";
-import { logError } from "@lib/utils/errorHandler";
 import type { Place } from "@site8/shared";
-import { type JSX, useCallback, useState } from "react";
+import { type JSX, useCallback, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import styled from "styled-components";
 import TravelItemEditDialog from "./edit/dialog/TravelItemEditDialog";
@@ -27,11 +26,14 @@ const TravelPage = (): JSX.Element => {
 	}>();
 
 	const { data, error, isError, isLoading, refetch } = useTravel();
-	const { setMessage } = useSnackbar();
+	const { setErrorMessage, setMessage } = useSnackbar();
 	const [editingItem, setEditingItem] = useState<null | Place>(null);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	// Shown inside the dialog, where a snackbar would cover its buttons.
 	const [saveError, setSaveError] = useState("");
+	// False once the dialog that started a save is closed, so that the result
+	// does not close or mark a dialog opened since.
+	const isAwaitingSaveRef = useRef(false);
 
 	const { filteredData, pageTitle, sortedCountryGroups } = useTravelFiltering({
 		city,
@@ -44,43 +46,52 @@ const TravelPage = (): JSX.Element => {
 		setIsDialogOpen(false);
 		setEditingItem(null);
 		setSaveError("");
+		isAwaitingSaveRef.current = false;
 	}, []);
+
+	const finishSave = (message: string): void => {
+		setMessage(message);
+		if (isAwaitingSaveRef.current) handleCloseDialog();
+	};
+
+	const failSave = (message: string): void => {
+		if (isAwaitingSaveRef.current) setSaveError(message);
+		else setErrorMessage(message);
+	};
 
 	const { copyPlace, deletePlace, isSaving, savePlace } = useTravelMutations({
 		onCopyError: (copyError: Error) => {
-			setSaveError(`Failed to copy place: ${copyError.message}`);
+			failSave(`Failed to copy place: ${copyError.message}`);
 		},
 		onCopySuccess: () => {
-			setMessage("Place copied successfully");
-			handleCloseDialog();
+			finishSave("Place copied successfully");
 		},
 		onDeleteError: (placeDeleteError: Error) => {
 			const errorMessage =
 				placeDeleteError instanceof Error
 					? placeDeleteError.message
 					: "Unknown error";
-			setSaveError(`Failed to delete place: ${errorMessage}`);
+			failSave(`Failed to delete place: ${errorMessage}`);
 		},
 		onDeleteSuccess: () => {
-			setMessage("Place deleted successfully");
-			handleCloseDialog();
+			finishSave("Place deleted successfully");
 		},
 		onUpdateError: (updateError: Error) => {
 			const errorMessage =
 				updateError instanceof Error ? updateError.message : "Unknown error";
-			setSaveError(`Failed to save place: ${errorMessage}`);
+			failSave(`Failed to save place: ${errorMessage}`);
 		},
 		onUpdateSuccess: (isNewPlace: boolean) => {
-			setMessage(
+			finishSave(
 				isNewPlace ? "Place added successfully" : "Place updated successfully",
 			);
-			handleCloseDialog();
 		},
 	});
 
 	const handleSaveItem = useCallback(
 		(updatedItem: Place) => {
 			setSaveError("");
+			isAwaitingSaveRef.current = true;
 			savePlace(updatedItem);
 		},
 		[savePlace],
@@ -89,6 +100,7 @@ const TravelPage = (): JSX.Element => {
 	const handleCopyItem = useCallback(
 		(itemId: number) => {
 			setSaveError("");
+			isAwaitingSaveRef.current = true;
 			copyPlace(itemId);
 		},
 		[copyPlace],
@@ -97,6 +109,7 @@ const TravelPage = (): JSX.Element => {
 	const handleDeleteItem = useCallback(
 		(itemId: number) => {
 			setSaveError("");
+			isAwaitingSaveRef.current = true;
 			deletePlace(itemId);
 		},
 		[deletePlace],
@@ -111,13 +124,6 @@ const TravelPage = (): JSX.Element => {
 		setEditingItem(placeToEdit);
 		setIsDialogOpen(true);
 	}, []);
-
-	if (isError && error != null) {
-		logError(error, {
-			action: "loadDestinations",
-			componentName: "TravelPage",
-		});
-	}
 
 	return (
 		<>

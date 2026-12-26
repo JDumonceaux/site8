@@ -16,14 +16,14 @@ const image: ImageItem = {
 	title: "Sunset",
 };
 
-const renderDialog = () => {
+const renderDialog = (shownImage = image) => {
 	const onClose = vi.fn<() => void>();
 	const onSave = vi.fn();
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<ImageEditDialog
 				availableFolders={["Art"]}
-				image={image}
+				image={shownImage}
 				isOpen={true}
 				onClose={onClose}
 				onDelete={vi.fn()}
@@ -52,6 +52,21 @@ describe("ImageEditDialog", () => {
 			"sunset.jpg",
 			"A red sky",
 			"Red sunset",
+		);
+	});
+
+	it("leaves out a title made from the file name unless it was edited", async () => {
+		const generated: ImageItem = { ...image, isTitleGenerated: true };
+		const { onSave } = renderDialog(generated);
+
+		await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+		expect(onSave).toHaveBeenCalledWith(
+			generated,
+			"",
+			"sunset.jpg",
+			"A red sky",
+			undefined,
 		);
 	});
 

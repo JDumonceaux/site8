@@ -37,7 +37,7 @@ type ImageEditDialogProps = {
 		targetFolder: string,
 		targetFileName: string,
 		description: string,
-		title: string,
+		title: string | undefined,
 	) => void;
 	readonly saveError?: string;
 };
@@ -301,7 +301,10 @@ const ImageEditDialog = ({
 									targetFolder,
 									saveFileName,
 									descriptionValue,
-									titleValue,
+									// A title made from the file name is not saved as a real one.
+									titleValueInput === null && image.isTitleGenerated
+										? undefined
+										: titleValue,
 								);
 							}}
 							variant="primary"

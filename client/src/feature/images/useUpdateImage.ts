@@ -7,7 +7,10 @@ type UpdateImageParams = {
 	readonly src: string;
 	readonly targetFileName: string;
 	readonly targetFolder?: string;
-	readonly title: string;
+	/**
+	Left out to keep the stored title as it is
+	*/
+	readonly title?: string;
 };
 
 type UpdateImageResponse = {

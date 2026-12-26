@@ -5,17 +5,27 @@ import { useTestItemDialogActions } from "./useTestItemDialogActions";
 
 const test1: Test = { id: 5, name: "Sorting" };
 
-const renderActions = (item: Test = test1) => {
+type RenderOptions = {
+	readonly comments?: string;
+	readonly item?: Test;
+	readonly name?: string;
+};
+
+const renderActions = ({
+	comments = "",
+	item = test1,
+	name = "Sorting",
+}: RenderOptions = {}) => {
 	const onClose = vi.fn<() => void>();
 	const onDelete = vi.fn<(itemId: number) => void>();
 	const onSave = vi.fn<(updatedItem: Test, groupId: number) => void>();
 	const { result } = renderHook(() =>
 		useTestItemDialogActions({
 			clearErrors: vi.fn<() => void>(),
-			codeItems: [],
-			comments: "",
+			codeItems: item.code ?? [],
+			comments,
 			item,
-			name: "Sorting",
+			name,
 			onClose,
 			onDelete,
 			onSave,
@@ -72,7 +82,7 @@ describe("useTestItemDialogActions", () => {
 			{ content: "b", id: 1, type: "bash" },
 			{ content: "c", type: "bash" },
 		] as TestCode[];
-		const { onSave, result } = renderActions({ ...test1, code });
+		const { onSave, result } = renderActions({ item: { ...test1, code } });
 		act(() => {
 			result.current.handleCopy();
 		});
@@ -86,7 +96,29 @@ describe("useTestItemDialogActions", () => {
 				],
 				id: 0,
 				name: "Sorting",
+				tags: [],
 			},
+			2,
+		);
+	});
+
+	test("copies what is in the form, including unsaved edits", () => {
+		expect.assertions(1);
+
+		const { onSave, result } = renderActions({
+			comments: "New comment",
+			name: "Renamed",
+		});
+		act(() => {
+			result.current.handleCopy();
+		});
+
+		expect(onSave).toHaveBeenCalledWith(
+			expect.objectContaining({
+				comments: "New comment",
+				id: 0,
+				name: "Renamed",
+			}),
 			2,
 		);
 	});
