@@ -9,6 +9,10 @@ import { SERVER_CONFIG } from "./utils/constants.js";
 import { env } from "./utils/env.js";
 import { Logger } from "./utils/logger.js";
 
+// Until the server is listening, any way it stops is a failed start. The logger
+// catches uncaught errors, so without this the process would report success.
+process.exitCode = 1;
+
 if (!/^AIza[\w-]{20,}$/u.test(env.GEMINI_API_KEY.trim())) {
 	throw new Error(
 		"Startup failed: GEMINI_API_KEY appears malformed. Check server/.env.dev.",
@@ -106,10 +110,10 @@ app.use((_req: Request, res: Response) => {
 // Express 5 also calls this on a listen error; the "error" handler below reports it.
 const server = app.listen(env.PORT, env.HOST, (error?: Error) => {
 	if (error) return;
+	process.exitCode = 0;
 	Logger.info(`Service is listening on ${env.HOST}:${env.PORT}`);
 });
 
 server.on("error", (error: Error) => {
-	Logger.error(`Failed to start server: ${error.message}`, error);
-	throw new Error(`Server startup failed: ${error.message}`);
+	Logger.error("Server error:", error);
 });

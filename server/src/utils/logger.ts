@@ -6,6 +6,7 @@ import winston from "winston";
 
 import { LOG_CONFIG } from "./constants.js";
 import { env } from "./env.js";
+import { developmentFormat, productionFormat } from "./logFormat.js";
 
 type ConsoleTransportOptions = {
 	readonly colorize: boolean;
@@ -52,23 +53,13 @@ const transports: winston.transport[] = [
 	new winston.transports.Console(OPTIONS.console),
 ];
 
-const format = isDevelopment
-	? winston.format.combine(
-			winston.format.timestamp({ format: "YYYY/MM/DD HH:mm:ss" }),
-			winston.format.printf(
-				(info) =>
-					`[${String(info.timestamp)}] ${info.level}: ${String(info.message)}`,
-			),
-		)
-	: winston.format.json();
-
 if (isDevelopment) {
 	transports.push(new winston.transports.File(OPTIONS.file));
 }
 
 export const Logger = winston.createLogger({
 	exitOnError: false,
-	format,
+	format: isDevelopment ? developmentFormat : productionFormat,
 	level: env.NODE_ENV === "production" ? "info" : "debug",
 	transports,
 });
