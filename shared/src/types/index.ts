@@ -19,6 +19,8 @@ export type {
 } from "./ImageRequests.js";
 export {
 	ImageAddInputSchema,
+	ImageIdentifyInputSchema,
+	ImageMoveInputSchema,
 	ImageUpdateInputSchema,
 	MATCHED_FILTERS,
 } from "./ImageRequests.js";

@@ -73,9 +73,23 @@ export type ImageDeleteResponse = {
 	readonly removedEntries: number;
 };
 
-export type ImageIdentifyInput = {
-	readonly src: string;
-};
+const IDENTIFY_SRC_MESSAGE = "src is required";
+
+/**
+ * Body of POST /api/image/identify.
+ */
+export const ImageIdentifyInputSchema = v.object(
+	{
+		src: v.pipe(
+			v.string(IDENTIFY_SRC_MESSAGE),
+			v.trim(),
+			v.minLength(1, IDENTIFY_SRC_MESSAGE),
+		),
+	},
+	IDENTIFY_SRC_MESSAGE,
+);
+
+export type ImageIdentifyInput = v.InferOutput<typeof ImageIdentifyInputSchema>;
 
 export type ImageIdentifyResponse = {
 	readonly description?: string;
@@ -85,16 +99,37 @@ export type ImageIdentifyResponse = {
 	readonly title?: string;
 };
 
-export type ImageMoveInput = {
-	readonly imageSrcs: readonly string[];
-	readonly targetFolder: string;
-};
+const IMAGE_SRCS_MESSAGE = "imageSrcs is required";
+const MOVE_FOLDER_MESSAGE = "targetFolder is required";
+
+/**
+ * Body of POST /api/images/move.
+ */
+export const ImageMoveInputSchema = v.object(
+	{
+		imageSrcs: v.pipe(
+			v.array(
+				v.string("imageSrcs must be a list of strings"),
+				IMAGE_SRCS_MESSAGE,
+			),
+			v.minLength(1, IMAGE_SRCS_MESSAGE),
+		),
+		targetFolder: v.pipe(
+			v.string(MOVE_FOLDER_MESSAGE),
+			v.trim(),
+			v.minLength(1, MOVE_FOLDER_MESSAGE),
+		),
+	},
+	"imageSrcs and targetFolder are required",
+);
+
+export type ImageMoveInput = v.InferOutput<typeof ImageMoveInputSchema>;
 
 export type ImageMoveResponse = {
 	readonly movedCount: number;
 	readonly ok: boolean;
 	/**
-	Sources not moved: invalid, or a file with that name is already in the target folder
+	Sources not moved: invalid, not an image file on disk, or a file with that name is already in the target folder
 	*/
 	readonly skippedSrcs: readonly string[];
 };

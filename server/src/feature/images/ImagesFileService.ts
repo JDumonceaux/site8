@@ -10,7 +10,7 @@ import FilePath from "../../lib/filesystem/FilePath.js";
 import { Logger } from "../../utils/logger.js";
 import type { ImageFileEdit, ImageFileLocation } from "./Image.js";
 
-import { normalizeFolder } from "./imageUtils.js";
+import { normalizeFolder, toImageSrc } from "./imageUtils.js";
 
 export class ImagesFileService {
 	private readonly imageDir: string = "";
@@ -49,6 +49,25 @@ export class ImagesFileService {
 	// Get all data
 	public getItemsFromBaseDirectory(): ImageFileLocation[] | undefined {
 		return this.getItemsFromDirectory(this.imageDir);
+	}
+
+	/**
+	 * Returns a check for whether a folder and name are an image file on disk,
+	 * so a request cannot move a folder or a missing file. Ignores case, as
+	 * Windows does. Files in the site folder do not count.
+	 */
+	public getFileCheck(): (folder: string, fileName: string) => boolean {
+		const files = this.getItemsFromBaseDirectory();
+		if (!files) {
+			throw new Error("Unable to read the images folder");
+		}
+		const sources = new Set(
+			files.map((file) =>
+				toImageSrc(file.folder, file.fileName).toLowerCase(),
+			),
+		);
+		return (folder, fileName) =>
+			sources.has(toImageSrc(folder, fileName).toLowerCase());
 	}
 
 	/**

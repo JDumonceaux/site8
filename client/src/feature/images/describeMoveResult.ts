@@ -14,5 +14,5 @@ export const describeMoveResult = (
 		return moved;
 	}
 
-	return `${moved}. ${pluralImages(skippedCount)} ${skippedCount === 1 ? "was" : "were"} not moved because that folder already has a file with the same name.`;
+	return `${moved}. ${pluralImages(skippedCount)} ${skippedCount === 1 ? "was" : "were"} not moved because the file is missing or that folder already has a file with the same name.`;
 };

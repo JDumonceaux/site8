@@ -1,13 +1,10 @@
 import compression from "compression";
 import cors from "cors";
-import express, {
-	type NextFunction,
-	type Request,
-	type Response,
-} from "express";
+import express, { type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 
 import { registerRoutes } from "./lib/RouterRegistry.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 import { SERVER_CONFIG } from "./utils/constants.js";
 import { env } from "./utils/env.js";
 import { Logger } from "./utils/logger.js";
@@ -22,14 +19,6 @@ const app = express();
 
 app.set("x-powered-by", false);
 app.set("etag", false);
-
-app.use(express.json({ limit: SERVER_CONFIG.JSON_SIZE_LIMIT }));
-app.use(
-	express.urlencoded({
-		extended: true,
-		limit: SERVER_CONFIG.JSON_SIZE_LIMIT,
-	}),
-);
 
 // CORS configuration - restrict origins based on environment
 const allowedOrigins =
@@ -56,9 +45,20 @@ app.use(
 				callback(null, true);
 			} else {
 				Logger.warn(`CORS blocked origin: ${origin}`);
-				callback(new Error("Not allowed by CORS"));
+				callback(
+					Object.assign(new Error("Not allowed by CORS"), { status: 403 }),
+				);
 			}
 		},
+	}),
+);
+
+// After CORS, so the browser can read the answer to a malformed body.
+app.use(express.json({ limit: SERVER_CONFIG.JSON_SIZE_LIMIT }));
+app.use(
+	express.urlencoded({
+		extended: true,
+		limit: SERVER_CONFIG.JSON_SIZE_LIMIT,
 	}),
 );
 
@@ -109,31 +109,16 @@ const mutationLimiter = rateLimit({
 // Auto-discover and register all routes from app/routes/*Router.js
 await registerRoutes(app, mutationLimiter);
 
-app.use((err: Error, _req: Request, res: Response, next: NextFunction) => {
-	Logger.error("Unhandled error", { error: err.message, stack: err.stack });
-	if (res.headersSent) {
-		next(err);
-		return;
-	}
-
-	// Sanitize error messages in production
-	const isDevelopment = env.NODE_ENV === "development";
-	const errorMessage = isDevelopment ? err.message : "Internal Server Error";
-
-	res.status(500).json({
-		error: errorMessage,
-		...(isDevelopment && { stack: err.stack }),
-	});
-});
+app.use(errorHandler);
 
 app.use((_req: Request, res: Response) => {
 	res.status(404).json({ error: "API Not Found" });
 });
 
 // Express 5 also calls this on a listen error; the "error" handler below reports it.
-const server = app.listen(env.PORT, (error?: Error) => {
+const server = app.listen(env.PORT, env.HOST, (error?: Error) => {
 	if (error) return;
-	Logger.info(`Service is listening on port ${env.PORT}`);
+	Logger.info(`Service is listening on ${env.HOST}:${env.PORT}`);
 });
 
 server.on("error", (error: Error) => {

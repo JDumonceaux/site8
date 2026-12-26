@@ -6,10 +6,14 @@ import type { ImageAddInput } from "@site8/shared";
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { withFileLock } from "../../lib/filesystem/fileLock.js";
 import { getCurrentYear } from "../../utils/constants.js";
-import { getFileService } from "../../utils/ServiceFactory.js";
+import {
+	getFileService,
+	getImagesFileService,
+} from "../../utils/ServiceFactory.js";
 import type { ImagesIndexFile, ImagesIndexItem } from "../images/Image.js";
 import {
 	findImageRecords,
+	IMAGE_FILE_NOT_FOUND,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
 	TARGET_FOLDER_NOT_FOUND,
@@ -243,6 +247,9 @@ export class ImageService {
 
 			const { fileName: currentFileName, folder: currentFolder } =
 				parseSourceOrThrow(params.src);
+			if (!getImagesFileService().getFileCheck()(currentFolder, currentFileName)) {
+				throw new Error(IMAGE_FILE_NOT_FOUND);
+			}
 			const candidates = findImageRecords(
 				items,
 				currentFileName,

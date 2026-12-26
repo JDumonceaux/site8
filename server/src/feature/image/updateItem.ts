@@ -5,9 +5,17 @@ import {
 import type { Request, Response } from "express";
 import * as v from "valibot";
 
-import { badRequest, conflict, ok } from "../../lib/http/ResponseHelper.js";
+import {
+	badRequest,
+	conflict,
+	notFound,
+	ok,
+} from "../../lib/http/ResponseHelper.js";
 import { getImageService } from "../../utils/ServiceFactory.js";
-import { TARGET_FOLDER_NOT_FOUND } from "../images/imageUtils.js";
+import {
+	IMAGE_FILE_NOT_FOUND,
+	TARGET_FOLDER_NOT_FOUND,
+} from "../images/imageUtils.js";
 
 const isConflictMessage = (message: string): boolean =>
 	message === "File name already exists" ||
@@ -54,6 +62,11 @@ export const updateItem = async (
 		}
 
 		const { message } = error;
+
+		if (message === IMAGE_FILE_NOT_FOUND) {
+			notFound(res, message);
+			return;
+		}
 
 		if (isConflictMessage(message)) {
 			conflict(res, message);

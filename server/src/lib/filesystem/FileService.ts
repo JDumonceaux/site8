@@ -1,12 +1,40 @@
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 
 import * as v from "valibot";
 
 import { Logger } from "../../utils/logger.js";
 
 import FilePath from "./FilePath.js";
+
+const BUSY_CODES = new Set(["EACCES", "EBUSY", "EPERM"]);
+const RENAME_ATTEMPTS = 5;
+const RENAME_RETRY_MS = 50;
+
+/**
+ * Renames a file over another one. On Windows this fails for a moment while
+ * another program, such as an editor or a virus scanner, has the target open.
+ */
+const replaceFile = async (
+	source: string,
+	target: string,
+	attemptsLeft = RENAME_ATTEMPTS,
+): Promise<void> => {
+	try {
+		// eslint-disable-next-line security/detect-non-literal-fs-filename -- writeFile has checked that the target is in the data folder
+		await rename(source, target);
+	} catch (error) {
+		const { code = "" } = error as NodeJS.ErrnoException;
+		if (attemptsLeft <= 1 || !BUSY_CODES.has(code)) {
+			throw error;
+		}
+		await delay(RENAME_RETRY_MS);
+		await replaceFile(source, target, attemptsLeft - 1);
+	}
+};
 
 export class FileService {
 	public createFolder(folderPath: string): boolean {
@@ -159,10 +187,18 @@ export class FileService {
 				throw new Error("Access denied: Invalid file path");
 			}
 
-			// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated above
-			await writeFile(resolvedPath, JSON.stringify(data, null, 2), {
-				encoding: "utf8",
-			});
+			// Written to a temporary file first, so a read or a crash during the
+			// write never finds a half-written data file.
+			const temporaryPath = `${resolvedPath}.${randomUUID()}.tmp`;
+			try {
+				// eslint-disable-next-line security/detect-non-literal-fs-filename -- Path validated above
+				await writeFile(temporaryPath, JSON.stringify(data, null, 2), {
+					encoding: "utf8",
+				});
+				await replaceFile(temporaryPath, resolvedPath);
+			} finally {
+				await rm(temporaryPath, { force: true });
+			}
 			return true;
 		} catch (error) {
 			const errorMessage =

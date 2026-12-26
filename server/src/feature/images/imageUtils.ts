@@ -39,6 +39,7 @@ export const findImageRecords = <
 };
 
 export const TARGET_FOLDER_NOT_FOUND = "Target folder not found";
+export const IMAGE_FILE_NOT_FOUND = "Image file not found";
 
 export const toImageSrc = (folder: string, fileName: string): string => {
 	const normalizedFolder = normalizeFolder(folder);

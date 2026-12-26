@@ -34,7 +34,7 @@ export const addItem = async (
 	try {
 		Logger.info("Test:addItem: Processing add request");
 
-		const { groupId, item } = req.body as {
+		const { groupId, item } = (req.body ?? {}) as {
 			readonly groupId?: unknown;
 			readonly item?: unknown;
 		};

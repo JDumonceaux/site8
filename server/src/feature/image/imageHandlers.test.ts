@@ -25,6 +25,7 @@ import { getCurrentYear } from "../../utils/constants.js";
 import { getImagesApiService } from "../../utils/ServiceFactory.js";
 import { moveItems } from "../images/moveItems.js";
 import { addItem } from "./addItem.js";
+import { identifyItem } from "./identifyItem.js";
 import { updateItem } from "./updateItem.js";
 
 // Every file these tests write is in this folder, never in the real data.
@@ -44,13 +45,14 @@ const call = async (
 			result.body = value;
 			return res;
 		},
+		setTimeout: () => res,
 		status: (code: number) => {
 			result.status = code;
 			return res;
 		},
 	};
 	await (handler as Handler)(
-		{ body } as Request,
+		{ body, setTimeout: () => undefined } as unknown as Request,
 		res as unknown as Response<never>,
 	);
 	return result;
@@ -80,6 +82,7 @@ beforeEach(() => {
 		[`${year}/landscapes`, "no_title.jpg"],
 		["2024", "shared_name.jpg"],
 		["sort", "shared_name.jpg"],
+		["sort", "only_here.jpg"],
 	] as const) {
 		mkdirSync(path.join(imageDir, folder), { recursive: true });
 		writeFileSync(path.join(imageDir, folder, file), folder);
@@ -186,6 +189,75 @@ describe("updating an image", () => {
 
 		expect(status).toBe(400);
 		expect(readRecords()).toStrictEqual(before);
+	});
+});
+
+describe("requests for something that is not an image file", () => {
+	it("skips a missing file and still moves the others", async () => {
+		const { body, status } = await call(moveItems, {
+			imageSrcs: [
+				"/images/2024/shared_name.jpg",
+				"/images/2024/missing.jpg",
+				"/images/sort/only_here.jpg",
+			],
+			targetFolder: "Landscapes",
+		});
+
+		expect(status).toBe(200);
+		expect(body).toStrictEqual({
+			movedCount: 2,
+			ok: true,
+			skippedSrcs: ["/images/2024/missing.jpg"],
+		});
+		expect(readdirSync(path.join(imageDir, year, "landscapes"))).toContain(
+			"only_here.jpg",
+		);
+	});
+
+	it("does not move a whole folder", async () => {
+		const { body } = await call(moveItems, {
+			imageSrcs: ["/images/2024"],
+			targetFolder: "Landscapes",
+		});
+
+		expect(body).toMatchObject({
+			movedCount: 0,
+			skippedSrcs: ["/images/2024"],
+		});
+		expect(readdirSync(imageDir)).toContain("2024");
+	});
+
+	it("does not rename a whole folder", async () => {
+		const { status } = await call(updateItem, {
+			src: "/images/2024",
+			targetFileName: "renamed",
+		});
+
+		expect(status).toBe(404);
+		expect(readdirSync(imageDir)).toContain("2024");
+	});
+
+	it("does not add a record for a missing file", async () => {
+		const before = readRecords();
+		const { status } = await call(updateItem, {
+			src: "/images/2024/missing.jpg",
+			targetFileName: "missing.jpg",
+			title: "Missing",
+		});
+
+		expect(status).toBe(404);
+		expect(readRecords()).toStrictEqual(before);
+	});
+
+	it.each([
+		["move", moveItems, undefined],
+		["move", moveItems, { imageSrcs: [5], targetFolder: "Landscapes" }],
+		["identify", identifyItem, undefined],
+		["identify", identifyItem, { src: 5 }],
+	])("answers 400 to %s for a bad body", async (_name, handler, requestBody) => {
+		const { status } = await call(handler, requestBody);
+
+		expect(status).toBe(400);
 	});
 });
 

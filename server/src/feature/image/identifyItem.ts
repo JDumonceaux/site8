@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises";
-import type { ImageIdentifyInput, ImageIdentifyResponse } from "@site8/shared";
+import {
+	type ImageIdentifyInput,
+	ImageIdentifyInputSchema,
+	type ImageIdentifyResponse,
+} from "@site8/shared";
 import type { Request, Response } from "express";
+import * as v from "valibot";
 
 import {
 	badRequest,
@@ -34,14 +39,15 @@ export const identifyItem = async (
 	req.setTimeout(IDENTIFY_TIMEOUT_MS);
 	res.setTimeout(IDENTIFY_TIMEOUT_MS);
 
-	const body = req.body as Partial<ImageIdentifyInput>;
-	const source = body.src?.trim();
+	const input = v.safeParse(ImageIdentifyInputSchema, req.body);
 
-	if (!source) {
+	if (!input.success) {
 		Logger.debug("Identify validation failed: missing src");
 		badRequest(res, "src is required", "Images:identifyItem");
 		return;
 	}
+
+	const source = input.output.src;
 
 	const parsed = parseImageSource(source);
 	if (!parsed) {

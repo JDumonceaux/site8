@@ -1,5 +1,6 @@
-import type { ImageMoveInput, ImageMoveResponse } from "@site8/shared";
+import { ImageMoveInputSchema, type ImageMoveResponse } from "@site8/shared";
 import type { Request, Response } from "express";
+import * as v from "valibot";
 
 import { badRequest, ok } from "../../lib/http/ResponseHelper.js";
 import { getImagesApiService } from "../../utils/ServiceFactory.js";
@@ -9,20 +10,14 @@ export const moveItems = async (
 	req: Request,
 	res: Response<ImageMoveResponse | { error: string }>,
 ): Promise<void> => {
-	const body = req.body as Partial<ImageMoveInput>;
-	const { imageSrcs } = body;
+	const input = v.safeParse(ImageMoveInputSchema, req.body);
 
-	if (!Array.isArray(imageSrcs) || imageSrcs.length === 0) {
-		badRequest(res, "imageSrcs is required");
+	if (!input.success) {
+		badRequest(res, input.issues.map((issue) => issue.message).join(" "));
 		return;
 	}
 
-	const targetFolder = body.targetFolder?.trim();
-
-	if (!targetFolder) {
-		badRequest(res, "targetFolder is required");
-		return;
-	}
+	const { imageSrcs, targetFolder } = input.output;
 
 	try {
 		const { movedCount, skippedSrcs } =

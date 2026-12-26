@@ -205,13 +205,14 @@ export class ImagesApiService {
 
 			const imagesIndex = await this.readImagesIndexFile();
 			const items = [...(imagesIndex.items ?? [])];
+			const isImageFile = this.imagesFileService.getFileCheck();
 			const skippedSrcs: string[] = [];
 			let movedCount = 0;
 
 			try {
 				for (const source of imageSrcs) {
 					const parsed = parseImageSource(source);
-					if (!parsed) {
+					if (!parsed || !isImageFile(parsed.folder, parsed.fileName)) {
 						skippedSrcs.push(source);
 						continue;
 					}

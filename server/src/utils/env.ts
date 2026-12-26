@@ -16,6 +16,9 @@ const envSchema = v.object({
 	BASE_URL: v.optional(urlSchema, "http://localhost:3005"),
 	GEMINI_API_KEY: v.pipe(v.string(), v.minLength(1)),
 	GEMINI_MODEL: v.optional(v.string(), "gemini-2.0-flash"),
+	// This computer only. Set "0.0.0.0" to let other devices reach the API,
+	// which has no sign-in check.
+	HOST: v.optional(v.pipe(v.string(), v.minLength(1)), "127.0.0.1"),
 	NODE_ENV: v.optional(
 		v.picklist(["development", "production", "test"]),
 		"development",
@@ -34,6 +37,7 @@ const parseEnv = (): Env => {
 		BASE_URL: process.env.BASE_URL,
 		GEMINI_API_KEY: process.env.GEMINI_API_KEY,
 		GEMINI_MODEL: process.env.GEMINI_MODEL,
+		HOST: process.env.HOST,
 		NODE_ENV: process.env.NODE_ENV,
 		PORT: process.env.PORT,
 		USE_AUTH: process.env.USE_AUTH,

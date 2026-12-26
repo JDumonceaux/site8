@@ -9,10 +9,10 @@ describe("describeMoveResult", () => {
 
 	it("says which images were not moved and why", () => {
 		expect(describeMoveResult(2, 1)).toBe(
-			"Moved 2 images. 1 image was not moved because that folder already has a file with the same name.",
+			"Moved 2 images. 1 image was not moved because the file is missing or that folder already has a file with the same name.",
 		);
 		expect(describeMoveResult(0, 2)).toBe(
-			"Moved 0 images. 2 images were not moved because that folder already has a file with the same name.",
+			"Moved 0 images. 2 images were not moved because the file is missing or that folder already has a file with the same name.",
 		);
 	});
 });
