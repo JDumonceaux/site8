@@ -136,6 +136,18 @@ describe("listing images", () => {
 		expect(isGenerated("no_title.jpg")).toBe(true);
 		expect(isGenerated("Hill.JPG")).toBeUndefined();
 	});
+
+	it("lists only files a browser can show as an image", async () => {
+		for (const fileName of ["clip.mov", "notes.txt", "phone.HEIC", "a.WebP"]) {
+			writeFileSync(path.join(imageDir, "sort", fileName), "");
+		}
+		const names = (await listImages()).map((image) => image.fileName);
+
+		expect(names).toContain("a.WebP");
+		expect(names).not.toContain("clip.mov");
+		expect(names).not.toContain("notes.txt");
+		expect(names).not.toContain("phone.HEIC");
+	});
 });
 
 describe("updating an image", () => {

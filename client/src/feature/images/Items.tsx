@@ -1,8 +1,9 @@
 import IconButton from "@common/button/icon-button/IconButton";
 import { CheckIcon, EditIcon } from "@common/icons";
 import { SectionHeading } from "@common/typography/Typography";
+import { ENDPOINT_IMAGE_THUMBNAIL } from "@lib/utils/constants";
 import type { ImageItem } from "@types";
-import { type DragEvent, type JSX, memo } from "react";
+import { type DragEvent, type JSX, memo, type SyntheticEvent } from "react";
 import styled from "styled-components";
 import { IMAGE_DRAG_TYPE } from "./imageDrag";
 
@@ -30,6 +31,80 @@ const formatFolderLabel = (folderPath: string): string => {
 		.join(" / ");
 };
 
+type ImageCardProps = Pick<
+	ItemsProps,
+	"onCardDragStart" | "onCardEdit" | "onCardSelect"
+> & {
+	readonly isSelected: boolean;
+	readonly item: ImageItem;
+};
+
+// Memoized so that selecting one image does not render every card again.
+const ImageCard = memo(
+	({
+		isSelected,
+		item,
+		onCardDragStart,
+		onCardEdit,
+		onCardSelect,
+	}: ImageCardProps): JSX.Element => (
+		<Card
+			$selected={isSelected}
+			draggable={true}
+			onDragStart={(event: DragEvent<HTMLElement>) => {
+				const { dataTransfer } = event;
+				dataTransfer.effectAllowed = "move";
+				dataTransfer.setData(IMAGE_DRAG_TYPE, item.src);
+				onCardDragStart(item.src);
+			}}
+		>
+			<SelectButton
+				aria-label={`Select ${item.title}`}
+				aria-pressed={isSelected}
+				onClick={() => {
+					onCardSelect(item.src);
+				}}
+				type="button"
+			>
+				<ImageElement
+					alt=""
+					loading="lazy"
+					onError={(event: SyntheticEvent<HTMLImageElement>) => {
+						// The server could not make a small version. If the original fails
+						// too, stop there.
+						const { currentTarget } = event;
+						if (currentTarget.getAttribute("src") !== item.src) {
+							currentTarget.setAttribute("src", item.src);
+						}
+					}}
+					src={ENDPOINT_IMAGE_THUMBNAIL(item.src)}
+				/>
+				{isSelected ? (
+					<SelectedMark>
+						<CheckIcon isAriaHidden={true} isFocusable={false} />
+					</SelectedMark>
+				) : null}
+			</SelectButton>
+			<CardFooter>
+				<CardText>
+					<CardTitle>{item.title}</CardTitle>
+					{item.isMatched ? <MatchLabel>Matched</MatchLabel> : null}
+				</CardText>
+				<IconButton
+					aria-label={`Edit ${item.title}`}
+					onClick={() => {
+						onCardEdit(item);
+					}}
+				>
+					<EditIcon />
+				</IconButton>
+			</CardFooter>
+		</Card>
+	),
+);
+
+ImageCard.displayName = "ImageCard";
+
 const Items = memo(
 	({
 		items,
@@ -53,47 +128,14 @@ const Items = memo(
 						<FolderHeading>{folder}</FolderHeading>
 						<Grid>
 							{folderItems.map((item) => (
-								<Card
-									$selected={selectedSrcs.has(item.src)}
-									draggable={true}
+								<ImageCard
+									isSelected={selectedSrcs.has(item.src)}
+									item={item}
 									key={item.src}
-									onDragStart={(event: DragEvent<HTMLElement>) => {
-										const { dataTransfer } = event;
-										dataTransfer.effectAllowed = "move";
-										dataTransfer.setData(IMAGE_DRAG_TYPE, item.src);
-										onCardDragStart(item.src);
-									}}
-								>
-									<SelectButton
-										aria-label={`Select ${item.title}`}
-										aria-pressed={selectedSrcs.has(item.src)}
-										onClick={() => {
-											onCardSelect(item.src);
-										}}
-										type="button"
-									>
-										<ImageElement alt="" loading="lazy" src={item.src} />
-										{selectedSrcs.has(item.src) ? (
-											<SelectedMark>
-												<CheckIcon isAriaHidden={true} isFocusable={false} />
-											</SelectedMark>
-										) : null}
-									</SelectButton>
-									<CardFooter>
-										<CardText>
-											<CardTitle>{item.title}</CardTitle>
-											{item.isMatched ? <MatchLabel>Matched</MatchLabel> : null}
-										</CardText>
-										<IconButton
-											aria-label={`Edit ${item.title}`}
-											onClick={() => {
-												onCardEdit(item);
-											}}
-										>
-											<EditIcon />
-										</IconButton>
-									</CardFooter>
-								</Card>
+									onCardDragStart={onCardDragStart}
+									onCardEdit={onCardEdit}
+									onCardSelect={onCardSelect}
+								/>
 							))}
 						</Grid>
 					</FolderSection>
@@ -129,7 +171,10 @@ const Grid = styled.div`
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 `;
 
+// The browser skips the cards that are off screen, about 240px high each.
 const Card = styled.article<{ $selected: boolean }>`
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
   overflow: hidden;
   border: 1px solid
     ${({ $selected }) =>

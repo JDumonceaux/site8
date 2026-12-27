@@ -110,6 +110,12 @@ export const getImageMimeType = (inputPath: string): string => {
 	}
 };
 
+/**
+Whether a browser can show the file as an image; false for .heic and videos.
+*/
+export const isDisplayableImage = (fileName: string): boolean =>
+	getImageMimeType(fileName).startsWith("image/");
+
 export const isSiteFolder = (folder: string): boolean => {
 	const normalized = normalizeFolder(folder);
 	return normalized === "site" || normalized.startsWith("site/");

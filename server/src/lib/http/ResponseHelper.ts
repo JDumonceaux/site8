@@ -105,6 +105,18 @@ export const notFound = (
 };
 
 /**
+ * Sends a 422 Unprocessable Content response
+ * @param res - Express response object
+ * @param errorMessage - Error message
+ */
+export const unprocessable = (
+	res: Response<{ error: string }>,
+	errorMessage: string,
+): void => {
+	res.status(422).json({ error: errorMessage });
+};
+
+/**
  * Sends a 200 OK response with data
  * @param res - Express response object
  * @param data - Data to send

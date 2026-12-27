@@ -19,6 +19,7 @@ import type { ImagesService } from "./ImagesService.js";
 
 import {
 	findImageRecords,
+	isDisplayableImage,
 	isSiteFolder,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
@@ -226,9 +227,9 @@ export class ImagesApiService {
 	}
 
 	private getDirectoryImages(): ImageFileLocation[] {
-		return (this.imagesFileService.getItemsFromBaseDirectory() ?? [])
-			.filter((file) => !isSiteFolder(file.folder))
-			.filter((file) => path.extname(file.fileName).toLowerCase() !== ".heic");
+		return (this.imagesFileService.getItemsFromBaseDirectory() ?? []).filter(
+			(file) => !isSiteFolder(file.folder) && isDisplayableImage(file.fileName),
+		);
 	}
 
 	private mergeFileWithRecord(

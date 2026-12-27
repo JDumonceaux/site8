@@ -42,6 +42,9 @@ const FilePath = {
 		joinPath(FilePath.getDataDirAbsolute(), "pages", fileName),
 
 	getServerRoot: (): string => joinPath(appRootAbsolute, "server"),
+
+	getThumbnailDirAbsolute: (): string =>
+		joinPath(appRootAbsolute, "server", ".cache", "thumbnails"),
 };
 
 export default FilePath;

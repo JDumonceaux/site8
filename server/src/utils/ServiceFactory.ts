@@ -13,6 +13,7 @@ import { ImagesApiService } from "../feature/images/ImagesApiService.js";
 // NOTE: This is the correct format.  GPT 5.0 fixes are incorrect.
 import { ImagesFileService } from "../feature/images/ImagesFileService.js";
 import { ImagesService } from "../feature/images/ImagesService.js";
+import { ThumbnailService } from "../feature/images/ThumbnailService.js";
 import { MenuService } from "../feature/menu/MenuService.js";
 import { PageFileService } from "../feature/page/PageFileService.js";
 import { PagesService } from "../feature/pages/PagesService.js";
@@ -107,6 +108,10 @@ class ServiceContainer {
 		return this.getOrCreate("TestsService", () => new TestsService());
 	}
 
+	public getThumbnailService(): ThumbnailService {
+		return this.getOrCreate("ThumbnailService", () => new ThumbnailService());
+	}
+
 	public getTravelService(): TravelService {
 		return this.getOrCreate("TravelService", () => new TravelService());
 	}
@@ -148,5 +153,7 @@ export const getTestsGroupsService = (): TestsGroupsService =>
 	container.getTestsGroupsService();
 export const getTestsSectionsService = (): TestsSectionsService =>
 	container.getTestsSectionsService();
+export const getThumbnailService = (): ThumbnailService =>
+	container.getThumbnailService();
 export const getTravelService = (): TravelService =>
 	container.getTravelService();

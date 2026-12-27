@@ -53,6 +53,11 @@ export const ServiceUrl = {
 } as const satisfies Record<string, string>;
 
 // Dynamic endpoint helpers
+/**
+A small version of the image, for lists.
+*/
+export const ENDPOINT_IMAGE_THUMBNAIL = (src: string): string =>
+	`${API_ROOT}/images/thumbnail?src=${encodeURIComponent(src)}`;
 export const ENDPOINT_TEST = (id: number): string => `${API_ROOT}/tests/${id}`;
 export const MAX_EMAIL_LENGTH = 250;
 export const MAX_PASSWORD_LENGTH = 60;

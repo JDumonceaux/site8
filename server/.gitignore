@@ -26,6 +26,8 @@ node_modules
 
 # Cache
 .eslintcache
+# Small versions of images; safe to delete, they are made again when needed
+/.cache
 
 # Stats
 stats.html
