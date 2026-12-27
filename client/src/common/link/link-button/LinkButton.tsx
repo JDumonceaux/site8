@@ -1,7 +1,12 @@
+import { StyledButton } from "@common/button/Button";
+import type { MaterialVariant, Size } from "@common/button/buttonVariants";
 import type { JSX, ReactNode, Ref } from "react";
-import type { LinkProps as BaseLinkProperties, To } from "react-router-dom";
-
-import StyledLink from "../styled-link/StyledLink";
+import {
+	Link,
+	type LinkProps as LinkProperties,
+	type To,
+} from "react-router-dom";
+import styled from "styled-components";
 
 type LinkButtonProps = {
 	/**
@@ -13,10 +18,18 @@ type LinkButtonProps = {
   */
 	readonly ref?: Ref<HTMLAnchorElement>;
 	/**
+  Button size
+  */
+	readonly size?: Size;
+	/**
   Destination URL
   */
 	readonly to: To;
-} & Omit<BaseLinkProperties, "children" | "to">;
+	/**
+  Button emphasis
+  */
+	readonly variant?: MaterialVariant;
+} & Omit<LinkProperties, "children" | "to">;
 
 /**
  * A link styled as a button.
@@ -24,28 +37,34 @@ type LinkButtonProps = {
  */
 const LinkButton = ({
 	children,
-	ref,
-	to,
+	rel,
+	size = "sm",
+	target,
+	variant = "tonal",
 	...rest
-}: LinkButtonProps): JSX.Element => {
-	// Combine rel attributes, ensuring security for target="_blank"
-	const relSuffix = rest.rel ? ` ${rest.rel}` : "";
-	const rel =
-		rest.target === "_blank" ? `noopener noreferrer${relSuffix}` : rest.rel;
-
-	// Extract aria-label to handle undefined properly
-	const { "aria-label": ariaLabel, ...restWithoutAriaLabel } = rest;
-
-	return (
-		<StyledLink
-			ref={ref}
-			to={to}
-			{...(ariaLabel !== undefined && { "aria-label": ariaLabel })}
-			{...restWithoutAriaLabel}
-			rel={rel}
-		>
-			{children}
-		</StyledLink>
-	);
-};
+}: LinkButtonProps): JSX.Element => (
+	<Anchor
+		{...rest}
+		$fullWidth={false}
+		$selected={false}
+		$shape="round"
+		$size={size}
+		$toggle={false}
+		$variant={variant}
+		as={Link}
+		// Combine rel attributes, ensuring security for target="_blank"
+		rel={
+			target === "_blank"
+				? ["noopener noreferrer", rel].filter(Boolean).join(" ")
+				: rel
+		}
+		target={target}
+	>
+		{children}
+	</Anchor>
+);
 export default LinkButton;
+
+const Anchor = styled(StyledButton)`
+	text-decoration: none;
+`;

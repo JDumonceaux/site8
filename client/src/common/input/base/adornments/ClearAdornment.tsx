@@ -1,3 +1,4 @@
+import IconButton from "@common/button/icon-button/IconButton";
 import Tooltip from "@common/tooltip/Tooltip";
 import { AccessibleIcon } from "@radix-ui/react-accessible-icon";
 import { Cross1Icon } from "@radix-ui/react-icons";
@@ -56,7 +57,6 @@ const ClearAdornment = ({
 				aria-label={ariaLabel}
 				onClick={onClick}
 				ref={ref}
-				type="button"
 				{...rest}
 			>
 				<AccessibleIcon label={label}>
@@ -69,40 +69,11 @@ const ClearAdornment = ({
 );
 export default ClearAdornment;
 
-const TriggerButton = styled.button`
-  flex-shrink: 0;
+const TriggerButton = styled(IconButton)`
   width: 48px;
   height: 48px;
-  padding: 0;
-  color: var(--md-sys-color-on-surface-variant);
-  background: transparent;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-
-  &:hover,
-  &:focus-visible {
-    background-color: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface);
-  }
 
   &:focus-visible {
-    outline: 2px solid var(--md-sys-color-primary);
-    outline-offset: -2px;
-  }
-
-  svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    outline-offset: -3px;
   }
 `;

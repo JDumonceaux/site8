@@ -1,108 +1,144 @@
-import { type JSX, memo } from "react";
+import type { HTMLAttributes, JSX, ReactNode } from "react";
 import styled from "styled-components";
-import EndAdornment from "../adornments/EndAdornment";
-import StartAdornment from "../adornments/StartAdornment";
-import FooterRow from "../footer-row/FooterRow";
+import EndAdornment, {
+	type EndAdornmentProps as EndAdornmentProperties,
+} from "../adornments/EndAdornment";
+import StartAdornment, {
+	type StartAdornmentProps as StartAdornmentProperties,
+} from "../adornments/StartAdornment";
+import FooterRow, {
+	type FooterRowProps as FooterRowProperties,
+} from "../footer-row/FooterRow";
 import LabelRow, {
 	type LabelRowProps as LabelRowProperties,
 } from "../label-row/LabelRow";
-import type { FieldWrapperProps } from "./FieldWrapper";
 import { filledInputRowStyles } from "./filledInputRowStyles";
 import TextFieldWrapper, { type TextFieldVariant } from "./TextFieldWrapper";
 
 type LabelAlignment = "left" | "right";
 
 type HorizontalFieldWrapperProps = Omit<
-	FieldWrapperProps,
-	"fillAvailableHeight"
+	HTMLAttributes<HTMLDivElement>,
+	"onChange"
 > & {
+	/**
+  Compact mode hides the entire footer row
+  */
+	compact?: boolean;
+	/**
+  Trailing adornment element
+  */
+	endAdornment?: ReactNode;
+	/**
+  Props for the trailing adornment
+  */
+	endAdornmentProps?: EndAdornmentProperties;
+	/**
+  Unique identifier for the wrapper
+  */
+	id?: string;
+	/**
+  Whether the field is required
+  */
+	isRequired?: boolean;
+	label?: string;
 	/**
   Alignment for label text
   */
 	labelAlign?: LabelAlignment;
 	/**
+  Props for the label row (children are omitted)
+  */
+	labelProps?: Omit<LabelRowProperties, "children">;
+	/**
   Fixed label width in pixels
   */
 	labelWidth?: number;
+	secondaryLabel?: string;
+	/**
+  Leading adornment element
+  */
+	startAdornment?: ReactNode;
+	/**
+  Props for the leading adornment
+  */
+	startAdornmentProps?: StartAdornmentProperties;
 	readonly variant?: TextFieldVariant;
-};
+} & Omit<FooterRowProperties, "compact">;
 
 const EMPTY_LABEL_PROPS: Omit<LabelRowProperties, "children"> = {};
 
-const HorizontalFieldWrapper = memo(
-	({
-		children,
-		endAdornment,
-		endAdornmentProps,
-		id,
-		isRequired = false,
-		label,
-		labelAlign = "left",
-		labelProps: labelProperties = EMPTY_LABEL_PROPS,
-		labelWidth,
-		secondaryLabel,
-		startAdornment,
-		startAdornmentProps,
-		variant,
-		...footerProperties
-	}: HorizontalFieldWrapperProps): JSX.Element => {
-		const {
-			endAdornment: labelEndAdornment,
-			...labelPropertiesWithoutAdornment
-		} = labelProperties;
+const HorizontalFieldWrapper = ({
+	children,
+	endAdornment,
+	endAdornmentProps,
+	id,
+	isRequired = false,
+	label,
+	labelAlign = "left",
+	labelProps: labelProperties = EMPTY_LABEL_PROPS,
+	labelWidth,
+	secondaryLabel,
+	startAdornment,
+	startAdornmentProps,
+	variant,
+	...footerProperties
+}: HorizontalFieldWrapperProps): JSX.Element => {
+	const {
+		endAdornment: labelEndAdornment,
+		...labelPropertiesWithoutAdornment
+	} = labelProperties;
 
-		return (
-			<Container $variant={variant} id={id}>
-				<HorizontalRow>
-					<LabelColumn $labelWidth={labelWidth}>
-						<LabelRow
-							isRequired={isRequired}
-							textAlign={labelAlign}
-							{...(label !== undefined && { label })}
-							{...(secondaryLabel !== undefined && { secondaryLabel })}
-							{...labelPropertiesWithoutAdornment}
-						/>
-					</LabelColumn>
-					<InputColumn>
-						{labelEndAdornment ? (
-							<LabelEndAdornment>{labelEndAdornment}</LabelEndAdornment>
-						) : null}
-						{variant ? (
-							<TextFieldWrapper
-								{...footerProperties}
-								endAdornment={endAdornment}
-								endAdornmentProps={endAdornmentProps}
-								startAdornment={startAdornment}
-								startAdornmentProps={startAdornmentProps}
-								variant={variant}
-							>
+	return (
+		<Container $variant={variant} id={id}>
+			<HorizontalRow>
+				<LabelColumn $labelWidth={labelWidth}>
+					<LabelRow
+						isRequired={isRequired}
+						textAlign={labelAlign}
+						{...(label !== undefined && { label })}
+						{...(secondaryLabel !== undefined && { secondaryLabel })}
+						{...labelPropertiesWithoutAdornment}
+					/>
+				</LabelColumn>
+				<InputColumn>
+					{labelEndAdornment ? (
+						<LabelEndAdornment>{labelEndAdornment}</LabelEndAdornment>
+					) : null}
+					{variant ? (
+						<TextFieldWrapper
+							{...footerProperties}
+							endAdornment={endAdornment}
+							endAdornmentProps={endAdornmentProps}
+							startAdornment={startAdornment}
+							startAdornmentProps={startAdornmentProps}
+							variant={variant}
+						>
+							{children}
+						</TextFieldWrapper>
+					) : (
+						<>
+							<InputRow>
+								{startAdornment ? (
+									<StartAdornment {...startAdornmentProps}>
+										{startAdornment}
+									</StartAdornment>
+								) : null}
 								{children}
-							</TextFieldWrapper>
-						) : (
-							<>
-								<InputRow>
-									{startAdornment ? (
-										<StartAdornment {...startAdornmentProps}>
-											{startAdornment}
-										</StartAdornment>
-									) : null}
-									{children}
-									{endAdornment ? (
-										<EndAdornment {...endAdornmentProps}>
-											{endAdornment}
-										</EndAdornment>
-									) : null}
-								</InputRow>
-								<FooterRow {...footerProperties} />
-							</>
-						)}
-					</InputColumn>
-				</HorizontalRow>
-			</Container>
-		);
-	},
-);
-HorizontalFieldWrapper.displayName = "HorizontalFieldWrapper";
+								{endAdornment ? (
+									<EndAdornment {...endAdornmentProps}>
+										{endAdornment}
+									</EndAdornment>
+								) : null}
+							</InputRow>
+							<FooterRow {...footerProperties} />
+						</>
+					)}
+				</InputColumn>
+			</HorizontalRow>
+		</Container>
+	);
+};
 export default HorizontalFieldWrapper;
 
 const getHoverLabelColor = (variant: TextFieldVariant): string =>

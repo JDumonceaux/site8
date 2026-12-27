@@ -1,14 +1,10 @@
-import { safeParse } from "@lib/utils/schemaHelper";
+import { safeParse, type ValidationIssues } from "@lib/utils/schemaHelper";
 import { type BaseIssue, type BaseSchema, flatten } from "valibot";
 
 const formatValidationErrors = (
-	issues: BaseIssue<unknown>[],
+	issues: ValidationIssues,
 ): Record<string, string> => {
-	if (issues.length === 0) return {};
-
-	const flattened = flatten(
-		issues as [BaseIssue<unknown>, ...BaseIssue<unknown>[]],
-	);
+	const flattened = flatten(issues);
 	const result: Record<string, string> = {};
 	const entries = Object.entries(flattened.nested ?? {});
 	for (const [key, value] of entries) {

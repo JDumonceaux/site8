@@ -99,6 +99,26 @@ describe("InputBase suggestions", () => {
 		expect(getActiveOption()).toBeUndefined();
 	});
 
+	it("draws only the first matches of a long list and says how to see the rest", async () => {
+		const user = userEvent.setup();
+		const data = Array.from({ length: 150 }, (_, index) => ({
+			key: String(index),
+			value: `Place ${String(index)}`,
+		}));
+		const { input } = renderCombobox({ dataList: { data, id: "places" } });
+		await user.click(input);
+		expect(screen.getAllByRole("option", { name: /^Place/u })).toHaveLength(
+			100,
+		);
+		expect(
+			screen.getByRole("option", { name: /keep typing/iu }),
+		).toHaveAttribute("aria-disabled", "true");
+		await user.keyboard("{ArrowUp}");
+		expect(getActiveOption()).toBe("Place 99");
+		await user.type(input, "Place 149");
+		expect(screen.getByRole("option")).toHaveTextContent("Place 149");
+	});
+
 	it("selects by mouse and keeps focus in the field", async () => {
 		const user = userEvent.setup();
 		const { input, onSelect } = renderCombobox();

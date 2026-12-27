@@ -10,12 +10,8 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
-import SideSheet, {
-	SideSheetActions,
-	SideSheetBody,
-	SideSheetHeader,
-	SideSheetTitle,
-} from "./SideSheet";
+import SideSheet, { SideSheetActions, SideSheetBody } from "./SideSheet";
+import { SideSheetHeader, SideSheetTitle } from "./sideSheetHeader";
 
 afterEach(cleanup);
 

@@ -13,8 +13,8 @@ const Root = styled.span`
 	display: inline-block;
 	padding: 0.125rem 0.375rem;
 	border: 1px solid var(--md-sys-color-primary);
-	border-radius: var(--border-radius-md);
-	font-size: var(--font-size-sm);
+	border-radius: var(--md-sys-shape-corner-extra-small);
+	font-size: var(--md-sys-typescale-body-medium-size);
 	line-height: 1;
 	color: var(--md-sys-color-primary);
 `;

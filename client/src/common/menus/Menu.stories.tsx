@@ -71,11 +71,15 @@ const MenuExample = ({
 			items={items}
 			label="Record actions"
 			onClose={() => setOpen(false)}
-			trigger={
-				<Button onClick={() => setOpen(!open)} variant="outlined">
+			renderTrigger={(triggerProps) => (
+				<Button
+					onClick={() => setOpen(!open)}
+					variant="outlined"
+					{...triggerProps}
+				>
 					Actions
 				</Button>
-			}
+			)}
 		/>
 	);
 };
@@ -86,7 +90,7 @@ const meta = {
 		items: [],
 		label: "Actions",
 		onClose: () => {},
-		trigger: <Button>Actions</Button>,
+		renderTrigger: (triggerProps) => <Button {...triggerProps}>Actions</Button>,
 	},
 	component: Menu,
 	title: "@common/Menu",

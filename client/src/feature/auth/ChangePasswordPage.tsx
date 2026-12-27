@@ -5,6 +5,7 @@ import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
 import { requiredString } from "@lib/validation/schemas";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import { password } from "@types";
 import { type JSX, useActionState } from "react";
 import styled from "styled-components";
@@ -56,30 +57,24 @@ const ChangePasswordPage = (): JSX.Element => {
 				<StyledForm action={formAction} noValidate={true}>
 					<Message text={state.message} />
 					<Input.Password
-						{...(state.errors?.password && {
-							errors: [{ message: state.errors.password }],
-						})}
 						autoComplete="current-password"
+						errors={toFieldErrors(state.errors?.password)}
 						id="password"
 						label="Current password"
 						name="password"
 						placeholder="Current password"
 					/>
 					<Input.Password
-						{...(state.errors?.newPassword && {
-							errors: [{ message: state.errors.newPassword }],
-						})}
 						autoComplete="new-password"
+						errors={toFieldErrors(state.errors?.newPassword)}
 						id="newPassword"
 						label="New password"
 						name="newPassword"
 						placeholder="New password"
 					/>
 					<Input.Password
-						{...(state.errors?.confirmPassword && {
-							errors: [{ message: state.errors.confirmPassword }],
-						})}
 						autoComplete="new-password"
+						errors={toFieldErrors(state.errors?.confirmPassword)}
 						id="confirmPassword"
 						label="Confirm new password"
 						name="confirmPassword"

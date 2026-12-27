@@ -7,6 +7,7 @@ import Meta from "@common/meta/Meta";
 import { type SocialProvider, SocialProviders } from "@feature/auth/types";
 import useAuth from "@feature/auth/useAuth";
 import { logError } from "@lib/utils/errorHandler";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import { emailAddress, password } from "@types";
 import { type JSX, useActionState, useCallback } from "react";
 import styled from "styled-components";
@@ -82,22 +83,18 @@ const SignupPage = (): JSX.Element => {
 				<StyledForm action={formAction} noValidate={true}>
 					<Message text={state.message} />
 					<Input.Email
-						required={true}
-						{...(state.errors?.emailAddress && {
-							errors: [{ message: state.errors.emailAddress }],
-						})}
 						autoComplete="email"
+						errors={toFieldErrors(state.errors?.emailAddress)}
 						id="emailAddress"
 						label="Email address"
 						name="emailAddress"
 						placeholder="name@example.com"
+						required={true}
 						spellCheck="false"
 					/>
 					<Input.Password
-						{...(state.errors?.password && {
-							errors: [{ message: state.errors.password }],
-						})}
 						autoComplete="new-password"
+						errors={toFieldErrors(state.errors?.password)}
 						id="password"
 						label="Password"
 						name="password"

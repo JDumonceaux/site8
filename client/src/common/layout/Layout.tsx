@@ -1,5 +1,6 @@
 import AppBar from "@common/appbar/AppBar";
 import Avatar from "@common/avatar/Avatar";
+import Button from "@common/button/Button";
 import {
 	createContext,
 	type JSX,
@@ -61,7 +62,7 @@ const ErrorFallback = ({
 }: ErrorFallbackProperties): JSX.Element => {
 	const message = String(
 		error && typeof error === "object" && "message" in error
-			? (error as { message?: string }).message
+			? error.message
 			: error,
 	);
 
@@ -69,9 +70,7 @@ const ErrorFallback = ({
 		<ErrorContainer aria-live="assertive" role="alert">
 			<ErrorTitle>Something went wrong</ErrorTitle>
 			<ErrorMessage>{message}</ErrorMessage>
-			<RetryButton onClick={resetErrorBoundary} type="button">
-				Try again
-			</RetryButton>
+			<Button onClick={resetErrorBoundary}>Try again</Button>
 		</ErrorContainer>
 	);
 };
@@ -155,7 +154,7 @@ const ErrorContainer = styled.div`
   max-width: 600px;
   background: var(--md-sys-color-error-container);
   color: var(--md-sys-color-on-error-container);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--md-sys-shape-corner-extra-small);
 `;
 
 const ErrorTitle = styled.div`
@@ -168,18 +167,9 @@ const ErrorMessage = styled.pre`
   margin: 0 0 1rem 0;
   padding: 0.5rem;
   background: var(--md-sys-color-error-container);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--md-sys-shape-corner-extra-small);
   overflow-x: auto;
-  font-size: var(--font-size-sm);
+  font-size: var(--md-sys-typescale-body-medium-size);
   white-space: pre-wrap;
   overflow-wrap: break-word;
-`;
-
-const RetryButton = styled.button`
-  padding: 0.5rem 0.75rem;
-  border: none;
-  border-radius: var(--border-radius-md);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  cursor: pointer;
 `;

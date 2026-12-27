@@ -42,7 +42,7 @@ const SplitButton = ({
 				onClose={() => {
 					setIsOpen(false);
 				}}
-				trigger={
+				renderTrigger={(triggerProps) => (
 					<TrailingButton
 						$elevated={variant === "elevated"}
 						aria-label={menuLabel}
@@ -53,10 +53,11 @@ const SplitButton = ({
 						size={size}
 						variant={variant === "elevated" ? "tonal" : variant}
 						width="narrow"
+						{...triggerProps}
 					>
 						<ChevronRightIcon isAriaHidden={true} isFocusable={false} />
 					</TrailingButton>
-				}
+				)}
 			/>
 		</Root>
 	);

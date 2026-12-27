@@ -36,7 +36,11 @@ const renderMenu = ({
 			isOpen={true}
 			label="Actions"
 			onClose={onClose}
-			trigger={<button type="button">Open</button>}
+			renderTrigger={(triggerProps) => (
+				<button type="button" {...triggerProps}>
+					Open
+				</button>
+			)}
 			{...props}
 		>
 			{children}
@@ -119,7 +123,7 @@ describe("PopoverPanel trigger and placement", () => {
 	});
 
 	it("accepts a trigger that is only text", () => {
-		renderMenu({ trigger: "Actions for Jane" });
+		renderMenu({ renderTrigger: () => "Actions for Jane" });
 		expect(screen.getByText("Actions for Jane")).toBeVisible();
 		expect(screen.getByRole("menu")).toBeInTheDocument();
 	});
@@ -132,7 +136,11 @@ describe("PopoverPanel trigger and placement", () => {
 					label="Actions"
 					onClose={vi.fn()}
 					placement={placement}
-					trigger={<button type="button">Open</button>}
+					renderTrigger={(triggerProps) => (
+						<button type="button" {...triggerProps}>
+							Open
+						</button>
+					)}
 				>
 					<button role="menuitem" type="button">
 						Edit
@@ -152,4 +160,58 @@ describe("PopoverPanel trigger and placement", () => {
 				: bounds.top - anchor.bottom,
 		).toBeGreaterThanOrEqual(0);
 	});
+});
+
+const renderPanel = () =>
+	renderMenu({
+		children: (
+			<>
+				<input aria-label="Count" defaultValue="12" />
+				<button aria-checked={false} role="menuitemradio" type="button">
+					Red
+				</button>
+				<button aria-checked={false} role="menuitemradio" type="button">
+					Blue
+				</button>
+			</>
+		),
+	});
+
+describe("PopoverPanel with a text box", () => {
+	it("focuses the first choice on opening", () => {
+		renderPanel();
+		expect(screen.getByRole("menuitemradio", { name: "Red" })).toHaveFocus();
+	});
+
+	it("moves with Tab between the choices and the text box, then closes", async () => {
+		const { onClose } = renderPanel();
+		const user = userEvent.setup();
+		await user.keyboard("{ArrowDown}");
+		await user.tab({ shift: true });
+		expect(screen.getByRole("textbox")).toHaveFocus();
+		await user.tab();
+		expect(screen.getByRole("menuitemradio", { name: "Red" })).toHaveFocus();
+		expect(onClose).not.toHaveBeenCalled();
+		await user.tab();
+		expect(onClose).toHaveBeenCalledOnce();
+	});
+
+	it("closes on Shift+Tab from the first stop", async () => {
+		const { onClose } = renderPanel();
+		const user = userEvent.setup();
+		await user.tab({ shift: true });
+		await user.tab({ shift: true });
+		expect(onClose).toHaveBeenCalledOnce();
+	});
+
+	it.each(["Home", "End", "ArrowDown", "ArrowUp"])(
+		"leaves %s to the text box",
+		(key) => {
+			renderPanel();
+			const input = screen.getByRole("textbox");
+			input.focus();
+			expect(fireEvent.keyDown(input, { key })).toBe(true);
+			expect(input).toHaveFocus();
+		},
+	);
 });

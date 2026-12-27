@@ -31,6 +31,11 @@ const meta = {
 			control: false,
 			description: "Optional interactive action nodes.",
 		},
+		align: {
+			control: "select",
+			description: "Trigger edge the tooltip lines up with.",
+			options: ["start", "center", "end"],
+		},
 		content: {
 			control: "text",
 			description: "Supporting text or rich content.",
@@ -69,6 +74,7 @@ const meta = {
 		controls: {
 			expanded: true,
 			include: [
+				"align",
 				"content",
 				"title",
 				"delayDuration",
@@ -89,6 +95,10 @@ export const OpenByDefault: Story = {
 	args: {
 		tooltipProps: { defaultOpen: true },
 	},
+};
+
+export const AlignedToStart: Story = {
+	args: { align: "start", tooltipProps: { defaultOpen: true } },
 };
 
 export const WithTitle: Story = {

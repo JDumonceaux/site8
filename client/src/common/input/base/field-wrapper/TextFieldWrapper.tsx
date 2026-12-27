@@ -1,12 +1,6 @@
 import { ErrorIcon } from "@common/icons";
 import { parseCssPixels } from "@lib/utils/parseCssPixels";
-import {
-	type JSX,
-	type ReactNode,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { type JSX, useLayoutEffect, useRef, useState } from "react";
 import styled, { css } from "styled-components";
 import EndAdornment from "../adornments/EndAdornment";
 import StartAdornment from "../adornments/StartAdornment";
@@ -21,25 +15,6 @@ type TextFieldWrapperProps = FieldWrapperProps & {
 	readonly isSearchBar?: boolean;
 	readonly variant?: TextFieldVariant;
 };
-
-type TrailingContentProps = Pick<
-	FieldWrapperProps,
-	"endAdornment" | "endAdornmentProps"
-> & {
-	readonly labelEndAdornment: ReactNode;
-};
-
-const TrailingContent = ({
-	endAdornment,
-	endAdornmentProps,
-	labelEndAdornment,
-}: TrailingContentProps): JSX.Element | null =>
-	endAdornment || labelEndAdornment ? (
-		<EndAdornment {...endAdornmentProps}>
-			{labelEndAdornment}
-			{endAdornment}
-		</EndAdornment>
-	) : null;
 
 const TextFieldWrapper = ({
 	children,
@@ -65,10 +40,12 @@ const TextFieldWrapper = ({
 	);
 	const isFloating =
 		hasLabel &&
-		(isFocused ||
-			Boolean(footerProperties.fieldLength) ||
-			hasPlaceholder ||
-			Boolean(startAdornment));
+		[
+			isFocused,
+			footerProperties.fieldLength,
+			hasPlaceholder,
+			startAdornment,
+		].some(Boolean);
 
 	useLayoutEffect(() => {
 		const control = controlRef.current;
@@ -143,11 +120,12 @@ const TextFieldWrapper = ({
 						</StartAdornment>
 					) : null}
 					{children}
-					<TrailingContent
-						endAdornment={endAdornment}
-						endAdornmentProps={endAdornmentProps}
-						labelEndAdornment={labelProps?.endAdornment}
-					/>
+					{endAdornment || labelProps?.endAdornment ? (
+						<EndAdornment {...endAdornmentProps}>
+							{labelProps?.endAdornment}
+							{endAdornment}
+						</EndAdornment>
+					) : null}
 					<ErrorIndicator>
 						<ErrorIcon />
 					</ErrorIndicator>
@@ -197,7 +175,7 @@ const Control = styled.div<{
 			: "transparent"};
 	border-radius: ${({ $variant }) =>
 		$variant === "filled" ? "0.25rem 0.25rem 0 0" : "0.25rem"};
-	transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
+	transition: background-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 
 	&::before {
 		position: absolute;
@@ -210,9 +188,9 @@ const Control = styled.div<{
 		content: "";
 		pointer-events: none;
 		opacity: ${({ $isFloating }) => ($isFloating ? 0 : 1)};
-		transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1),
-			border-color 150ms cubic-bezier(0.2, 0, 0, 1),
-			border-width 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			border-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			border-width var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 
 	&::after {
@@ -227,8 +205,8 @@ const Control = styled.div<{
 		border-radius: inherit;
 		content: "";
 		pointer-events: none;
-		transition: border-color 150ms cubic-bezier(0.2, 0, 0, 1),
-			border-width 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: border-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			border-width var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 
 	&:where(:hover):where(:not(:has(:is(input, textarea, select):disabled))) {
@@ -346,9 +324,9 @@ const LabelLine = styled.div<{
 				? "var(--text-field-indicator-width) solid var(--text-field-indicator-color)"
 				: "none"};
 		content: "";
-		transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1),
-			border-color 150ms cubic-bezier(0.2, 0, 0, 1),
-			border-width 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			border-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			border-width var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 		opacity: ${({ $isFloating }) => ($isFloating ? 1 : 0)};
 	}
 
@@ -375,8 +353,8 @@ const LabelLine = styled.div<{
 			$isFloating && $variant === "outlined" ? "0 0.25rem" : "0"};
 		color: var(--md-sys-color-on-surface-variant);
 		pointer-events: auto;
-		transition: top 150ms cubic-bezier(0.2, 0, 0, 1),
-			color 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: top var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 
 	${Control}:where(:hover):where(:not(:has(:is(input, textarea, select):disabled))) & > label {

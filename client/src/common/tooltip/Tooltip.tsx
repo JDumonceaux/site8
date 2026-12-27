@@ -114,6 +114,10 @@ export type TooltipProps = {
   */
 	actions?: ReactNode;
 	/**
+  Which edge of the trigger the tooltip lines up with, defaults to "end"
+  */
+	align?: TooltipRadix.TooltipContentProps["align"];
+	/**
   Supporting text displayed inside the tooltip
   */
 	content?: ReactNode;
@@ -151,26 +155,15 @@ export type TooltipProps = {
 	triggerProps?: TooltipRadix.TooltipTriggerProps;
 };
 
-const TooltipBody = ({
-	actions,
-	content,
-	title,
-}: Pick<TooltipProps, "actions" | "content" | "title">): JSX.Element => (
-	<>
-		{title ? <StyledTitle>{title}</StyledTitle> : null}
-		{content ? <StyledSupportingText>{content}</StyledSupportingText> : null}
-		{actions ? <StyledActions>{actions}</StyledActions> : null}
-	</>
-);
-
 const Tooltip = ({
 	actions,
+	align = "end",
 	content,
-	tooltipProps,
-	delayDuration = tooltipProps?.delayDuration ?? 0,
+	delayDuration,
 	isHoverableContentDisabled = false,
 	isPortalled = true,
 	title,
+	tooltipProps,
 	trigger,
 	triggerColor,
 	triggerProps,
@@ -189,7 +182,7 @@ const Tooltip = ({
 		<TooltipRadix.Provider disableHoverableContent={isHoverableContentDisabled}>
 			<TooltipRadix.Root
 				{...tooltipProps}
-				delayDuration={delayDuration}
+				delayDuration={delayDuration ?? tooltipProps?.delayDuration ?? 0}
 				onOpenChange={openState.onOpenChange}
 				open={openState.open}
 			>
@@ -203,7 +196,7 @@ const Tooltip = ({
 				</StyledTrigger>
 				<ContentContainer>
 					<StyledContent
-						align="end"
+						align={align}
 						onBlurCapture={openState.onContentBlur}
 						onEscapeKeyDown={openState.onEscapeKeyDown}
 						onFocusCapture={openState.onContentFocus}
@@ -220,6 +213,18 @@ const Tooltip = ({
 };
 
 export default Tooltip;
+
+const TooltipBody = ({
+	actions,
+	content,
+	title,
+}: Pick<TooltipProps, "actions" | "content" | "title">): JSX.Element => (
+	<>
+		{title ? <StyledTitle>{title}</StyledTitle> : null}
+		{content ? <StyledSupportingText>{content}</StyledSupportingText> : null}
+		{actions ? <StyledActions>{actions}</StyledActions> : null}
+	</>
+);
 
 const StyledTrigger = styled(TooltipRadix.Trigger)<{ $color?: string }>`
   display: inline-flex;
@@ -238,14 +243,14 @@ const StyledTrigger = styled(TooltipRadix.Trigger)<{ $color?: string }>`
 
 const StyledTitle = styled.div`
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--font-size-sm);
+  font-size: var(--md-sys-typescale-body-medium-size);
   font-weight: 500;
   line-height: 1.25rem;
 `;
 
 const StyledSupportingText = styled.div`
   color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--font-size-sm);
+  font-size: var(--md-sys-typescale-body-medium-size);
   line-height: 1.25rem;
 `;
 

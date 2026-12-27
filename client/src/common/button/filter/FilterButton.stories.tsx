@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import type { JSX } from "react";
+import type { ComponentProps, JSX } from "react";
 import { useArgs } from "storybook/preview-api";
 import { expect, fn, userEvent, within } from "storybook/test";
-import FilterButton, { type FilterButtonProps } from "./FilterButton";
+import FilterButton from "./FilterButton";
+
+type FilterButtonProps = ComponentProps<typeof FilterButton>;
 
 const meta = {
 	args: { isActive: false, onClick: fn() },

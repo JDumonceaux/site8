@@ -5,9 +5,12 @@ import { QueryClient } from "@tanstack/react-query";
 const isClientError = (
 	errorValue: unknown,
 ): errorValue is { status: number } => {
-	if (typeof errorValue !== "object" || errorValue === null) return false;
-	const maybeStatus = (errorValue as Record<string, unknown>).status;
-	return typeof maybeStatus === "number";
+	return (
+		typeof errorValue === "object" &&
+		errorValue !== null &&
+		"status" in errorValue &&
+		typeof errorValue.status === "number"
+	);
 };
 
 export const createQueryClient = (): QueryClient =>

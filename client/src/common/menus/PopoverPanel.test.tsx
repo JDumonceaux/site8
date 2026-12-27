@@ -18,15 +18,16 @@ const MenuHarness = ({
 				setIsOpen(false);
 				onClose();
 			}}
-			trigger={
+			renderTrigger={(triggerProps) => (
 				<button
 					aria-label="Actions"
 					onClick={() => setIsOpen((previous) => !previous)}
 					type="button"
+					{...triggerProps}
 				>
 					Actions
 				</button>
-			}
+			)}
 		>
 			<button role="menuitem" type="button">
 				Edit
@@ -46,7 +47,11 @@ describe("PopoverPanel", () => {
 					isOpen={true}
 					label="Edge actions"
 					onClose={vi.fn()}
-					trigger={<button type="button">Open</button>}
+					renderTrigger={(triggerProps) => (
+						<button type="button" {...triggerProps}>
+							Open
+						</button>
+					)}
 				>
 					<button role="menuitem" type="button">
 						Find A Grave Import
@@ -154,7 +159,11 @@ it("is not clipped by a scrolling container and opens upward near the bottom edg
 				isOpen={true}
 				label="Clipped actions"
 				onClose={vi.fn()}
-				trigger={<button type="button">Open</button>}
+				renderTrigger={(triggerProps) => (
+					<button type="button" {...triggerProps}>
+						Open
+					</button>
+				)}
 			>
 				<button role="menuitem" type="button">
 					Edit

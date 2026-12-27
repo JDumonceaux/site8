@@ -2,6 +2,8 @@ import { highContrastContainer } from "@common/highContrastContainer";
 import type { FieldWrapperProps as FieldWrapperProperties } from "@common/input/base/field-wrapper/FieldWrapper";
 import LabelRow from "@common/input/base/label-row/LabelRow";
 import {
+	type Active,
+	type Announcements,
 	type CollisionDetection,
 	closestCenter,
 	DndContext,
@@ -10,22 +12,27 @@ import {
 	type DragOverEvent,
 	type DragStartEvent,
 	KeyboardSensor,
+	type Over,
 	PointerSensor,
 	useSensor,
 	useSensors,
 } from "@dnd-kit/core";
 import {
+	hasSortableData,
 	SortableContext,
 	sortableKeyboardCoordinates,
 	useSortable,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { type JSX, type ReactNode, type RefObject, useMemo } from "react";
+import { type JSX, type ReactNode, type RefObject, useId } from "react";
 
 import styled, { css } from "styled-components";
 
 type ListProperties<T> = {
+	/**
+	48px rows rather than 56px.
+	*/
 	readonly compact?: boolean;
 	readonly disableMinHeight?: boolean;
 	readonly emptyMessage: string;
@@ -45,8 +52,11 @@ type ListProperties<T> = {
 	readonly sortableOptions?: ListSortableOptions<T>;
 };
 
-type ListSortableOptions<T> = {
+export type ListSortableOptions<T> = {
 	readonly collisionDetection?: CollisionDetection;
+	/**
+	Defaults to "Drag to reorder" and the item's text.
+	*/
 	readonly getDragHandleLabel?: (item: T) => string;
 	readonly onDragEnd?: (event: DragEndEvent) => void;
 	readonly onDragOver?: (event: DragOverEvent) => void;
@@ -56,6 +66,7 @@ type ListSortableOptions<T> = {
 
 type ListItemProperties<T> = Pick<
 	ListProperties<T>,
+	| "compact"
 	| "endAdornment"
 	| "getItemKey"
 	| "itemRef"
@@ -74,7 +85,40 @@ type SortableListItemProperties<T> = ListItemProperties<T> &
 		readonly item: T;
 	};
 
+/**
+The item's text, since its key is often a database ID.
+*/
+const getItemName = ({ data }: Active): string => {
+	const selectId: unknown = data.current?.selectId;
+	const button =
+		typeof selectId === "string"
+			? document.querySelector(`#${globalThis.CSS.escape(selectId)}`)
+			: null;
+	const name = button?.textContent.trim();
+	return name === undefined || name === "" ? "The item" : name;
+};
+
+const getPosition = (entry: Active | Over): string => {
+	if (!hasSortableData(entry)) return "";
+	const { index, items } = entry.data.current.sortable;
+	return ` at position ${index + 1} of ${items.length}`;
+};
+
+const announcements: Announcements = {
+	onDragCancel: ({ active }) =>
+		`Reordering canceled. ${getItemName(active)} was put back.`,
+	onDragEnd: ({ active, over }) =>
+		`Dropped ${getItemName(active)}${over ? getPosition(over) : ""}.`,
+	onDragOver: ({ active, over }) =>
+		over
+			? `${getItemName(active)} is${getPosition(over)}.`
+			: `${getItemName(active)} is outside the list.`,
+	onDragStart: ({ active }) =>
+		`Picked up ${getItemName(active)}${getPosition(active)}.`,
+};
+
 const SortableListItem = <T,>({
+	compact = false,
 	endAdornment,
 	getDragHandleLabel,
 	getItemKey,
@@ -85,6 +129,9 @@ const SortableListItem = <T,>({
 	selectedItemKey,
 }: SortableListItemProperties<T>): JSX.Element => {
 	const itemKey = getItemKey(item);
+	const handleId = useId();
+	const selectId = useId();
+	const dragHandleLabel = getDragHandleLabel?.(item);
 	const {
 		attributes,
 		isDragging,
@@ -92,18 +139,16 @@ const SortableListItem = <T,>({
 		setNodeRef,
 		transform,
 		transition,
-	} = useSortable({ id: itemKey });
+	} = useSortable({ data: { selectId }, id: itemKey });
 	const isSelected = selectedItemKey !== null && itemKey === selectedItemKey;
-	const style = useMemo(
-		() => ({
-			transform: CSS.Transform.toString(transform),
-			transition,
-		}),
-		[transform, transition],
-	);
+	const style = {
+		transform: CSS.Transform.toString(transform),
+		transition,
+	};
 
 	return (
 		<ListItem
+			$compact={compact}
 			$isDragging={isDragging}
 			$isSelected={isSelected}
 			key={String(itemKey)}
@@ -125,9 +170,11 @@ const SortableListItem = <T,>({
 			style={style}
 		>
 			<DragHandle
-				aria-label={
-					getDragHandleLabel?.(item) ?? `Drag to reorder ${String(itemKey)}`
+				aria-label={dragHandleLabel ?? "Drag to reorder"}
+				aria-labelledby={
+					dragHandleLabel === undefined ? `${handleId} ${selectId}` : undefined
 				}
+				id={handleId}
 				onClick={(event) => {
 					event.stopPropagation();
 				}}
@@ -139,6 +186,7 @@ const SortableListItem = <T,>({
 			</DragHandle>
 			<SelectButton
 				aria-pressed={isSelected}
+				id={selectId}
 				onClick={() => {
 					onSelect(item);
 				}}
@@ -152,6 +200,7 @@ const SortableListItem = <T,>({
 };
 
 const ListRows = <T,>({
+	compact = false,
 	endAdornment,
 	getItemKey,
 	isSortable,
@@ -173,6 +222,7 @@ const ListRows = <T,>({
 
 					return (
 						<ListItem
+							$compact={compact}
 							$isDragging={false}
 							$isSelected={isSelected}
 							key={String(itemKey)}
@@ -208,6 +258,7 @@ const ListRows = <T,>({
 
 	return (
 		<DndContext
+			accessibility={{ announcements }}
 			collisionDetection={sortableOptions?.collisionDetection ?? closestCenter}
 			onDragEnd={sortableOptions?.onDragEnd}
 			onDragOver={sortableOptions?.onDragOver}
@@ -221,6 +272,7 @@ const ListRows = <T,>({
 				<ListElement aria-label={label}>
 					{items.map((item) => (
 						<SortableListItem
+							compact={compact}
 							endAdornment={endAdornment}
 							getDragHandleLabel={sortableOptions?.getDragHandleLabel}
 							getItemKey={getItemKey}
@@ -239,6 +291,7 @@ const ListRows = <T,>({
 };
 
 const List = <T,>({
+	compact,
 	disableMinHeight = false,
 	emptyMessage,
 	endAdornment,
@@ -264,13 +317,10 @@ const List = <T,>({
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
 	);
-	const resolvedSortableOptions = useMemo(
-		() => ({
-			...sortableOptions,
-			sensors: sortableOptions?.sensors ?? defaultSensors,
-		}),
-		[sortableOptions, defaultSensors],
-	);
+	const resolvedSortableOptions = {
+		...sortableOptions,
+		sensors: sortableOptions?.sensors ?? defaultSensors,
+	};
 	return (
 		<ListWrapper $horizontal={labelPlacement === "left"}>
 			{label === undefined && labelProps === undefined ? null : (
@@ -286,6 +336,7 @@ const List = <T,>({
 					<EmptyState>{emptyMessage}</EmptyState>
 				) : (
 					<ListRows
+						compact={compact}
 						endAdornment={endAdornment}
 						getItemKey={getItemKey}
 						isSortable={isSortable}
@@ -365,17 +416,19 @@ const getListItemBackground = ({
 };
 
 const ListItem = styled.li<{
+	readonly $compact: boolean;
 	readonly $isDragging: boolean;
 	readonly $isSelected: boolean;
 }>`
+  --list-item-height: ${({ $compact }) => ($compact ? "48px" : "56px")};
   --list-item-focus-color: ${({ $isSelected }) =>
 		$isSelected
 			? "var(--md-sys-color-on-primary-container)"
-			: "var(--md-sys-color-primary)"};
+			: "var(--md-sys-color-secondary)"};
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 56px;
+  min-height: var(--list-item-height);
   padding-inline: 16px;
   background: ${getListItemBackground};
   box-shadow: inset 0 -1px 0 var(--md-sys-color-outline-variant);
@@ -397,6 +450,11 @@ const ListItem = styled.li<{
     box-shadow: none;
   }
 
+  /* The drag library sets its transition inline. */
+  @media (prefers-reduced-motion: reduce) {
+    transition: none !important;
+  }
+
   @media (forced-colors: active) {
     outline: ${({ $isSelected }) => ($isSelected ? "2px solid Highlight" : "none")};
     outline-offset: -2px;
@@ -409,8 +467,9 @@ const SelectButton = styled.button`
   flex: 1 1 auto;
   align-self: stretch;
   min-width: 0;
-  min-height: 56px;
-  padding: 12px 0;
+  min-height: var(--list-item-height);
+  padding-block: calc((var(--list-item-height) - 1.5rem) / 2 - 4px);
+  padding-inline: 0;
   border: 0;
   color: inherit;
   font: inherit;
@@ -425,12 +484,12 @@ const SelectButton = styled.button`
   }
 
   &:active {
-    background: color-mix(in srgb, currentColor 12%, transparent);
+    background: color-mix(in srgb, currentColor 10%, transparent);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--list-item-focus-color);
-    outline-offset: -2px;
+    outline: 3px solid var(--list-item-focus-color);
+    outline-offset: -3px;
   }
 `;
 
@@ -443,7 +502,7 @@ const DragHandle = styled.button`
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--md-sys-shape-corner-extra-small);
   background: transparent;
   color: inherit;
   cursor: grab;
@@ -454,7 +513,7 @@ const DragHandle = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid var(--list-item-focus-color);
-    outline-offset: -2px;
+    outline: 3px solid var(--list-item-focus-color);
+    outline-offset: -3px;
   }
 `;

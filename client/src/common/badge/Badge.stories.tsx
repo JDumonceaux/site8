@@ -33,7 +33,7 @@ const meta = {
 		docs: {
 			description: {
 				component:
-					"Small notification dots and large count or status badges use Material 3 error colors. Numeric counts above 999 display as 999+; text longer than four characters is truncated. The accessible name retains the full value unless overridden..",
+					"Small notification dots and large count or status badges use Material 3 error colors. Numeric counts above 999 display as 999+; text longer than four characters is truncated. The accessible name retains the full value unless overridden. The swatch variant preserves RootsMagic color indicators.",
 			},
 		},
 	},

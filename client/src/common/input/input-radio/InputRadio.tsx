@@ -111,7 +111,7 @@ const RadioLabel = styled.label`
 
 const LabelText = styled.span`
 	min-width: 0;
-	font-size: var(--font-size-sm);
+	font-size: var(--md-sys-typescale-body-medium-size);
 	line-height: 1.25rem;
 	overflow-wrap: anywhere;
 `;
@@ -139,7 +139,7 @@ const Target = styled.span`
 		background: var(--md-sys-color-primary);
 		opacity: 0.1;
 		transform: scale(1);
-		animation: radio-press 225ms cubic-bezier(0.2, 0, 0, 1);
+		animation: radio-press 225ms var(--md-sys-motion-easing-standard);
 	}
 	&:active:has(input:checked):not(:has(input:disabled))::before,
 	label:active &:has(input:checked):not(:has(input:disabled))::before {
@@ -170,7 +170,7 @@ const Icon = styled.span`
 	border: 2px solid currentColor;
 	border-radius: 50%;
 	color: var(--md-sys-color-on-surface-variant);
-	transition: color 150ms cubic-bezier(0.2, 0, 0, 1);
+	transition: color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 
 	&::before {
 		position: absolute;
@@ -179,7 +179,7 @@ const Icon = styled.span`
 		background: currentColor;
 		content: "";
 		transform: scale(0);
-		transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: transform var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 	input:checked + & { color: var(--md-sys-color-primary); }
 	input:checked + &::before { transform: scale(1); }

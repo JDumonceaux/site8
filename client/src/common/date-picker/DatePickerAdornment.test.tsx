@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ComponentProps, type JSX, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import DatePickerAdornment from "./DatePickerAdornment";
 
 afterEach(cleanup);
@@ -92,10 +93,12 @@ describe("DatePickerAdornment", () => {
 		await user.keyboard("01/15/2020");
 		expect(field).toHaveFocus();
 		expect(field).toHaveValue("01/15/2020");
-		expect(screen.getByText("January 2020")).toBeVisible();
+		expect(screen.getByRole("grid", { name: "January 2020" })).toBeVisible();
 		expect(
+			page.getByRole("gridcell", { selected: true }).element(),
+		).toContainElement(
 			screen.getByRole("button", { name: "January 15, 2020" }),
-		).toHaveAttribute("aria-selected", "true");
+		);
 	});
 
 	it.each([

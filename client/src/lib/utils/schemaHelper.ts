@@ -1,14 +1,17 @@
 import {
 	type BaseIssue,
 	type BaseSchema,
-	flatten,
 	safeParse as valibotSafeParse,
 } from "valibot";
 
+/**
+The issues of a failed parse, of which there is always at least one.
+*/
+export type ValidationIssues = [BaseIssue<unknown>, ...BaseIssue<unknown>[]];
+
 type SafeParseProps<T> = {
 	data: null | T;
-	error: BaseIssue<unknown>[] | null;
-	formattedError: null | Record<string, string[]>;
+	error: null | ValidationIssues;
 	success: boolean;
 };
 
@@ -29,26 +32,13 @@ export const safeParse = <T>(
 		return {
 			data: result.output,
 			error: null,
-			formattedError: null,
 			success: true,
 		};
-	}
-
-	let formatted: Record<string, string[]> = {};
-	if (result.issues.length > 0) {
-		const flattened = flatten<BaseSchema<unknown, T, BaseIssue<unknown>>>(
-			result.issues,
-		);
-		const arrayEntries = Object.entries(flattened.nested ?? {})
-			.filter(([, value]) => Array.isArray(value))
-			.map(([key, value]): [string, string[]] => [key, value as string[]]);
-		formatted = Object.fromEntries(arrayEntries);
 	}
 
 	return {
 		data: null,
 		error: result.issues,
-		formattedError: formatted,
 		success: false,
 	};
 };

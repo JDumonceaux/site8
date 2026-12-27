@@ -58,7 +58,13 @@ export default defineConfig(({ mode }) => ({
 	},
 	server: {
 		proxy: {
-			"/api": "http://localhost:3005",
+			"/api": {
+				// The "API" menu's pages live under /api too, so a page load gets
+				// the app and only its requests go to the API.
+				bypass: (req) =>
+					req.headers.accept?.includes("text/html") ? "/index.html" : undefined,
+				target: "http://localhost:3005",
+			},
 		},
 	},
 }));

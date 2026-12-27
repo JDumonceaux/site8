@@ -65,6 +65,28 @@ describe("Switch", () => {
 		expect(control).toHaveAttribute("aria-checked", "true");
 	});
 
+	it.each(["{Enter}", " "])(
+		"does not toggle with %s while disabled",
+		async (key) => {
+			const onCheckedChange = vi.fn();
+			render(
+				<Switch
+					checked={true}
+					disabled={true}
+					id="dark-mode"
+					label="Dark mode"
+					onCheckedChange={onCheckedChange}
+				/>,
+			);
+			const control = screen.getByRole("switch", { name: "Dark mode" });
+			control.focus();
+			await userEvent.keyboard(key);
+			await userEvent.click(screen.getByText("Dark mode"));
+			expect(onCheckedChange).not.toHaveBeenCalled();
+			expect(control).toHaveAttribute("aria-checked", "true");
+		},
+	);
+
 	it("uses M3 disabled track and handle opacity", () => {
 		render(<Switch disabled={true} id="dark-mode" label="Dark mode" />);
 

@@ -133,8 +133,8 @@ export const ChipSet = ({
 				"[data-chip-primary]:not(:disabled)",
 			),
 		);
-		const { activeElement } = document;
-		const currentChip = activeElement?.closest("[data-chip]");
+		const currentChip =
+			event.currentTarget.ownerDocument.activeElement?.closest("[data-chip]");
 		const index = actions.findIndex(
 			(action) => action.closest("[data-chip]") === currentChip,
 		);
@@ -142,7 +142,7 @@ export const ChipSet = ({
 		const isRtl = getComputedStyle(event.currentTarget).direction === "rtl";
 		const step = (event.key === "ArrowRight") === isRtl ? -1 : 1;
 		event.preventDefault();
-		actions[(index + step + actions.length) % actions.length]?.focus();
+		actions[(index + step + actions.length) % actions.length].focus();
 	};
 	return (
 		<SetRoot {...rest} onKeyDown={handleKeyDown}>

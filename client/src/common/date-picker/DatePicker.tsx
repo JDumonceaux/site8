@@ -2,24 +2,27 @@ import Button from "@common/button/Button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@common/icons";
 import Tooltip from "@common/tooltip/Tooltip";
 import {
+	addDays,
 	addMonths,
-	endOfMonth,
+	addWeeks,
+	addYears,
+	endOfWeek,
 	format,
-	getDate,
-	getDay,
 	isSameDay,
+	isSameMonth,
 	isValid,
 	parse,
 	startOfMonth,
+	startOfWeek,
 	subMonths,
 } from "date-fns";
 import {
 	type JSX,
+	type KeyboardEvent as ReactKeyboardEvent,
 	type RefObject,
 	useEffect,
 	useEffectEvent,
 	useLayoutEffect,
-	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -28,6 +31,7 @@ import {
 	DateInputField,
 	DateInputLabel,
 	DayButton,
+	DayCell,
 	DayGrid,
 	Header,
 	ModalActions,
@@ -36,13 +40,23 @@ import {
 	MonthLabel,
 	Panel,
 	WeekdayCell,
-	WeekdayRow,
+	YearSelect,
 } from "./DatePickerLayout";
 
 const DISPLAY_DATE_FORMAT = "MM/dd/yyyy";
-const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"] as const;
-const CALENDAR_DAY_COUNT = 42;
-const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+const WEEKDAYS = [
+	"Sunday",
+	"Monday",
+	"Tuesday",
+	"Wednesday",
+	"Thursday",
+	"Friday",
+	"Saturday",
+] as const;
+const CALENDAR_WEEK_COUNT = 6;
+const FIRST_LISTED_YEAR = 1500;
+// Below this, the year was typed with two digits: "1/2/90" parses as year 90.
+const EARLIEST_YEAR = 100;
 export type DatePickerVariant = "docked" | "input" | "modal";
 
 // Backdrop clicks target the dialog itself, so compare positions for those.
@@ -67,12 +81,8 @@ const closePanel = (panel: HTMLDialogElement): void => {
 	}
 };
 
-type CalendarDayCell = {
-	readonly day: number;
-	readonly isAdjacentMonth: boolean;
-	readonly key: string;
-	readonly monthOffset: -1 | 0 | 1;
-};
+const getTabStop = (panel: HTMLDialogElement | null): HTMLElement | null =>
+	panel?.querySelector<HTMLElement>(':scope td [tabindex="0"]') ?? null;
 
 export type DatePickerProps = {
 	readonly anchorRef?: RefObject<HTMLDivElement | null>;
@@ -105,7 +115,7 @@ const parseDateValue = (value?: string): Date | null => {
 
 	for (const formatString of formats) {
 		const parsedValue = parse(normalizedValue, formatString, new Date());
-		if (isValid(parsedValue)) {
+		if (isValid(parsedValue) && parsedValue.getFullYear() >= EARLIEST_YEAR) {
 			return parsedValue;
 		}
 	}
@@ -113,54 +123,83 @@ const parseDateValue = (value?: string): Date | null => {
 	return null;
 };
 
-const getCalendarDays = (month: Date): CalendarDayCell[] => {
-	const firstDay = startOfMonth(month);
-	const firstDayWeekday = getDay(firstDay);
-	const monthLength = getDate(endOfMonth(month));
-	const previousMonthLength = getDate(endOfMonth(subMonths(month, 1)));
-	const leadingDays = Array.from({ length: firstDayWeekday }, (_, index) => ({
-		day: previousMonthLength - firstDayWeekday + index + 1,
-		isAdjacentMonth: true,
-		key: `previous-day-${month.getFullYear()}-${month.getMonth()}-${index + 1}`,
-		monthOffset: -1 as const,
-	}));
-	const days = Array.from({ length: monthLength }, (_, index) => ({
-		day: index + 1,
-		isAdjacentMonth: false,
-		key: `day-${month.getFullYear()}-${month.getMonth()}-${index + 1}`,
-		monthOffset: 0 as const,
-	}));
-	const trailingDays = Array.from(
-		{ length: CALENDAR_DAY_COUNT - leadingDays.length - days.length },
-		(_, index) => ({
-			day: index + 1,
-			isAdjacentMonth: true,
-			key: `next-day-${month.getFullYear()}-${month.getMonth()}-${index + 1}`,
-			monthOffset: 1 as const,
-		}),
+const getCalendarWeeks = (month: Date): Date[][] => {
+	const firstDay = startOfWeek(startOfMonth(month));
+	return Array.from({ length: CALENDAR_WEEK_COUNT }, (_week, weekIndex) =>
+		WEEKDAYS.map((_weekday, dayIndex) =>
+			addDays(firstDay, weekIndex * WEEKDAYS.length + dayIndex),
+		),
 	);
-
-	return [...leadingDays, ...days, ...trailingDays];
 };
 
-type TypedDateFieldProps = {
+/**
+The usual range, stretched to include the year shown.
+*/
+const getListedYears = (shownYear: number): number[] => {
+	const first = Math.min(FIRST_LISTED_YEAR, shownYear);
+	const last = Math.max(new Date().getFullYear(), shownYear);
+	return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+};
+
+const getKeyboardDay = (
+	{ key, shiftKey }: ReactKeyboardEvent,
+	day: Date,
+): Date | null => {
+	switch (key) {
+		case "ArrowDown": {
+			return addWeeks(day, 1);
+		}
+		case "ArrowLeft": {
+			return addDays(day, -1);
+		}
+		case "ArrowRight": {
+			return addDays(day, 1);
+		}
+		case "ArrowUp": {
+			return addWeeks(day, -1);
+		}
+		case "End": {
+			return endOfWeek(day);
+		}
+		case "Home": {
+			return startOfWeek(day);
+		}
+		case "PageDown": {
+			return shiftKey ? addYears(day, 1) : addMonths(day, 1);
+		}
+		case "PageUp": {
+			return shiftKey ? addYears(day, -1) : addMonths(day, -1);
+		}
+		default: {
+			return null;
+		}
+	}
+};
+
+type DateTextInputProps = {
 	readonly id: string;
 	readonly onSelect: (value: string) => void;
 	readonly value: string | undefined;
 };
 
-const TypedDateField = ({
+const DateTextInput = ({
 	id,
 	onSelect,
 	value,
-}: TypedDateFieldProps): JSX.Element => {
+}: DateTextInputProps): JSX.Element => {
 	const [inputText, setInputText] = useState(value ?? "");
-	const [previousInputValue, setPreviousInputValue] = useState(value);
-	if (previousInputValue !== value) {
-		setPreviousInputValue(value);
+	const [previousValue, setPreviousValue] = useState(value);
+	if (previousValue !== value) {
+		setPreviousValue(value);
 		setInputText(value ?? "");
 	}
+
 	const parsedInput = parseDateValue(inputText);
+	const selectTypedDate = (): void => {
+		if (parsedInput) {
+			onSelect(format(parsedInput, DISPLAY_DATE_FORMAT));
+		}
+	};
 
 	return (
 		<DateInputField>
@@ -168,22 +207,13 @@ const TypedDateField = ({
 			<DateInput
 				aria-invalid={inputText.trim() !== "" && parsedInput === null}
 				id={id}
-				onBlur={() => {
-					const parsedValue = parseDateValue(inputText);
-					if (parsedValue) {
-						onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
-					}
-				}}
+				onBlur={selectTypedDate}
 				onChange={(event) => {
 					setInputText(event.target.value);
 				}}
 				onKeyDown={(event) => {
-					if (event.key !== "Enter") {
-						return;
-					}
-					const parsedValue = parseDateValue(inputText);
-					if (parsedValue) {
-						onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
+					if (event.key === "Enter") {
+						selectTypedDate();
 					}
 				}}
 				placeholder="MM/DD/YYYY"
@@ -205,22 +235,27 @@ const DatePicker = ({
 	variant = "docked",
 }: DatePickerProps): JSX.Element | null => {
 	const panelRef = useRef<HTMLDialogElement>(null);
-	const selectedDate = useMemo(() => parseDateValue(value), [value]);
+	const selectedDate = parseDateValue(value);
 	const [month, setMonth] = useState<Date>(() => selectedDate ?? new Date());
 	const [pendingDate, setPendingDate] = useState<Date | null>(selectedDate);
-	const calendarDays = useMemo(() => getCalendarDays(month), [month]);
-	const [previousSelectedDate, setPreviousSelectedDate] =
-		useState(selectedDate);
-	if (previousSelectedDate !== selectedDate) {
-		setPreviousSelectedDate(selectedDate);
+	const [previousValue, setPreviousValue] = useState(value);
+	// Set only to move focus to a day: by keyboard, or by a click in a modal.
+	const [focusedDay, setFocusedDay] = useState<Date | null>(null);
+	// Compare the text, not the date: parsing makes a new Date on every render.
+	if (previousValue !== value) {
+		setPreviousValue(value);
 		if (selectedDate) {
 			setMonth(selectedDate);
 			setPendingDate(selectedDate);
+			setFocusedDay(null);
 		}
 	}
+	const [today, setToday] = useState(() => new Date());
 	const [wasOpen, setWasOpen] = useState(isOpen);
 	if (wasOpen !== isOpen) {
 		setWasOpen(isOpen);
+		setFocusedDay(null);
+		setToday(() => new Date());
 		if (isOpen && variant === "modal") {
 			// Discard any draft left over from a dismissed picker.
 			setPendingDate(selectedDate);
@@ -228,14 +263,25 @@ const DatePicker = ({
 		}
 	}
 
-	// Only where focus starts: a date typed while open must not reopen the panel.
-	const getInitialFocusDate = useEffectEvent(() => selectedDate ?? new Date());
+	const shownYear = month.getFullYear();
+	const shownSelection = variant === "modal" ? pendingDate : selectedDate;
+	const tabStopDay =
+		[focusedDay, shownSelection, today].find(
+			(day) => day !== null && isSameMonth(day, month),
+		) ?? startOfMonth(month);
+
+	useLayoutEffect(() => {
+		if (focusedDay !== null) getTabStop(panelRef.current)?.focus();
+	}, [focusedDay]);
 
 	useLayoutEffect(() => {
 		const panel = panelRef.current;
 		if (!isOpen || !panel) return undefined;
 		const isModal = variant === "modal";
 		const previouslyFocused = isModal ? document.activeElement : null;
+		// Opening then focuses this day. Otherwise a modal first focuses its
+		// "Previous month" button, whose tooltip would open and stay.
+		getTabStop(panel)?.setAttribute("autofocus", "");
 		if (isModal) {
 			// Makes the rest of the page inert, so focus stays in the picker.
 			panel.showModal();
@@ -245,12 +291,6 @@ const DatePicker = ({
 				source: anchorRef?.current ?? panel.parentElement ?? undefined,
 			});
 		}
-		const focusDate = format(getInitialFocusDate(), "MMMM d, yyyy");
-		panel
-			.querySelector<HTMLButtonElement>(
-				`button[aria-label="${CSS.escape(focusDate)}"]`,
-			)
-			?.focus();
 		return () => {
 			// Removing the focused panel can move focus to the document body.
 			const shouldRestoreFocus =
@@ -309,7 +349,7 @@ const DatePicker = ({
 
 	if (variant === "input") {
 		return (
-			<TypedDateField
+			<DateTextInput
 				id={id ?? labelledBy ?? "date-input"}
 				onSelect={onSelect}
 				value={value}
@@ -325,6 +365,7 @@ const DatePicker = ({
 		<>
 			<Header>
 				<Tooltip
+					align="start"
 					content="Previous month"
 					isHoverableContentDisabled={true}
 					isPortalled={false}
@@ -334,13 +375,29 @@ const DatePicker = ({
 							onClick={() => {
 								setMonth((previousMonth) => subMonths(previousMonth, 1));
 							}}
-							type="button"
 						>
 							<ChevronLeftIcon isAriaHidden={true} isFocusable={false} />
 						</MonthButton>
 					}
 				/>
-				<MonthLabel>{format(month, "MMMM yyyy")}</MonthLabel>
+				<MonthLabel>
+					{format(month, "MMMM")}
+					<YearSelect
+						aria-label="Year"
+						onChange={(event) => {
+							setMonth(
+								new Date(Number(event.target.value), month.getMonth(), 1),
+							);
+						}}
+						value={shownYear}
+					>
+						{getListedYears(shownYear).map((year) => (
+							<option key={year} value={year}>
+								{year}
+							</option>
+						))}
+					</YearSelect>
+				</MonthLabel>
 				<Tooltip
 					content="Next month"
 					isHoverableContentDisabled={true}
@@ -351,7 +408,6 @@ const DatePicker = ({
 							onClick={() => {
 								setMonth((previousMonth) => addMonths(previousMonth, 1));
 							}}
-							type="button"
 						>
 							<ChevronRightIcon isAriaHidden={true} isFocusable={false} />
 						</MonthButton>
@@ -359,70 +415,65 @@ const DatePicker = ({
 				/>
 			</Header>
 
-			<WeekdayRow aria-hidden="true">
-				{WEEKDAY_LABELS.map((label, index) => (
-					<WeekdayCell key={WEEKDAY_KEYS[index]}>{label}</WeekdayCell>
-				))}
-			</WeekdayRow>
+			<DayGrid aria-label={format(month, "MMMM yyyy")} role="grid">
+				<thead>
+					<tr>
+						{WEEKDAYS.map((weekday) => (
+							<WeekdayCell aria-label={weekday} key={weekday} scope="col">
+								{weekday.charAt(0)}
+							</WeekdayCell>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{getCalendarWeeks(month).map((week) => (
+						<tr key={week[0].getTime()}>
+							{week.map((day) => {
+								const isAdjacentMonth = !isSameMonth(day, month);
+								const isSelected =
+									shownSelection !== null && isSameDay(day, shownSelection);
+								const isToday = isSameDay(day, today);
 
-			<DayGrid>
-				{calendarDays.map(
-					({ day, isAdjacentMonth, key, monthOffset }, index) => {
-						const dayDate = new Date(
-							month.getFullYear(),
-							month.getMonth() + monthOffset,
-							day,
-						);
-						const comparisonDate =
-							variant === "modal" ? pendingDate : selectedDate;
-						const isSelected =
-							comparisonDate !== null && isSameDay(dayDate, comparisonDate);
-
-						return (
-							<DayButton
-								$isAdjacentMonth={isAdjacentMonth}
-								$isSelected={isSelected}
-								aria-label={format(dayDate, "MMMM d, yyyy")}
-								aria-selected={isSelected}
-								key={key}
-								onClick={() => {
-									if (isAdjacentMonth) {
-										setMonth(dayDate);
-									}
-									if (variant === "modal") {
-										setPendingDate(dayDate);
-										return;
-									}
-									onSelect(format(dayDate, DISPLAY_DATE_FORMAT));
-									onOpenChange(false);
-								}}
-								onKeyDown={(event) => {
-									const offsets: Partial<Record<string, number>> = {
-										ArrowDown: 7,
-										ArrowLeft: -1,
-										ArrowRight: 1,
-										ArrowUp: -7,
-									};
-									const offset = offsets[event.key];
-									if (offset === undefined) {
-										return;
-									}
-									event.preventDefault();
-									const dayButtons =
-										event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-											"button",
-										);
-									// item() returns null past either end of the grid.
-									const nextButton = dayButtons?.item(index + offset);
-									nextButton?.focus();
-								}}
-								type="button"
-							>
-								{day}
-							</DayButton>
-						);
-					},
-				)}
+								return (
+									<DayCell aria-selected={isSelected} key={day.getTime()}>
+										<DayButton
+											$isAdjacentMonth={isAdjacentMonth}
+											$isSelected={isSelected}
+											$isToday={isToday}
+											aria-current={isToday ? "date" : undefined}
+											aria-label={format(day, "MMMM d, yyyy")}
+											onClick={() => {
+												if (isAdjacentMonth) {
+													setMonth(day);
+												}
+												if (variant === "modal") {
+													setPendingDate(day);
+													setFocusedDay(day);
+													return;
+												}
+												onSelect(format(day, DISPLAY_DATE_FORMAT));
+												onOpenChange(false);
+											}}
+											onKeyDown={(event) => {
+												const nextDay = getKeyboardDay(event, day);
+												if (nextDay === null) {
+													return;
+												}
+												event.preventDefault();
+												setMonth(nextDay);
+												setFocusedDay(nextDay);
+											}}
+											tabIndex={isSameDay(day, tabStopDay) ? 0 : -1}
+											type="button"
+										>
+											{day.getDate()}
+										</DayButton>
+									</DayCell>
+								);
+							})}
+						</tr>
+					))}
+				</tbody>
 			</DayGrid>
 		</>
 	);

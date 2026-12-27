@@ -36,7 +36,7 @@ export const ComboboxOption = styled.li<{ $isActive: boolean }>`
   min-height: 3rem;
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  font-size: var(--font-size-md);
+  font-size: var(--md-sys-typescale-body-large-size);
   font-family: inherit;
   color: var(--md-sys-color-on-surface);
   background: ${({ $isActive }) => ($isActive ? "var(--md-sys-color-surface-container-high)" : "transparent")};
@@ -73,7 +73,7 @@ export const ComboboxEmpty = styled.li`
   align-items: center;
   min-height: 3rem;
   padding: 0.5rem 1rem;
-  font-size: var(--font-size-md);
+  font-size: var(--md-sys-typescale-body-large-size);
   color: var(--md-sys-color-on-surface-variant);
 `;
 
@@ -83,7 +83,7 @@ export const StyledInput = styled.input<{
 }>`
   min-width: 0;
   height: 3.5rem;
-  font-size: var(--font-size-md);
+  font-size: var(--md-sys-typescale-body-large-size);
   font-family: inherit;
   color: ${({ $isAlert }) =>
 		$isAlert

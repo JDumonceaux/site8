@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { hideSnackbar, showSnackbar } from "../../store/snackbarSlice";
 import { store } from "../../store/store";
 import Snackbar from "./Snackbar";
+import "../../styles/main.css";
 
 const MESSAGE = {
 	contents: "Save failed",

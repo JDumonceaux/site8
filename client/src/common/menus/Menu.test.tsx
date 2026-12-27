@@ -59,11 +59,15 @@ const Example = ({
 				items={items}
 				label="Actions"
 				onClose={() => setOpen(false)}
-				trigger={
-					<button onClick={() => setOpen(!open)} type="button">
+				renderTrigger={(triggerProps) => (
+					<button
+						onClick={() => setOpen(!open)}
+						type="button"
+						{...triggerProps}
+					>
 						Open
 					</button>
-				}
+				)}
 			/>
 			<button type="button">Outside</button>
 		</div>
@@ -209,7 +213,11 @@ it("moves the submenu beside each item it is opened from", async () => {
 			}))}
 			label="Actions"
 			onClose={vi.fn()}
-			trigger={<button type="button">Open</button>}
+			renderTrigger={(triggerProps) => (
+				<button type="button" {...triggerProps}>
+					Open
+				</button>
+			)}
 		/>,
 	);
 	const expectSubmenuBeside = async (label: string): Promise<void> => {

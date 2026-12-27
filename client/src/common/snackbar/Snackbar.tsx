@@ -1,3 +1,4 @@
+import IconButton from "@common/button/icon-button/IconButton";
 import { CloseIcon, CopyIcon } from "@common/icons";
 import { SNACKBAR_DEFAULT_DURATION } from "@lib/utils/constants";
 import { logError } from "@lib/utils/errorHandler";
@@ -17,7 +18,7 @@ import useSnackbar, { SnackbarVariants } from "./useSnackbar";
 
 // The element stays open in the top layer, so messages show above any dialog and
 // the live region is always there for screen readers.
-const showInTopLayer = (element: HTMLElement | null): void => {
+const showInTopLayer = (element: HTMLOutputElement | null): void => {
 	if (element?.matches(":popover-open") === false) element.showPopover();
 };
 
@@ -97,6 +98,7 @@ const Snackbar = (): JSX.Element | null => {
 	const { inUseHandlers, isInUse } = useMessageInUse(isOpen);
 	if (data !== null && data !== shownData) setShownData(data);
 
+	// Kept: the effects below depend on it.
 	const handleClose = useCallback(() => {
 		try {
 			closeSnackbar();
@@ -105,7 +107,7 @@ const Snackbar = (): JSX.Element | null => {
 		}
 	}, [closeSnackbar]);
 
-	const handleCopy = useCallback(async () => {
+	const handleCopy = async () => {
 		const text = typeof data?.contents === "string" ? data.contents : "";
 		if (!text) return;
 		try {
@@ -117,7 +119,7 @@ const Snackbar = (): JSX.Element | null => {
 		} catch (error) {
 			logError(error, { action: "copy", componentName: "Snackbar" });
 		}
-	}, [data]);
+	};
 
 	// One timer here, rather than in each caller, so every message auto-dismisses
 	// and a new message always restarts the countdown. It waits while in use.
@@ -129,7 +131,7 @@ const Snackbar = (): JSX.Element | null => {
 		return () => {
 			clearTimeout(timeout);
 		};
-	}, [data, handleClose, isInUse, isOpen]);
+	}, [data, handleClose, isOpen, isInUse]);
 
 	useEffect((): (() => void) | undefined => {
 		if (isOpen) {
@@ -209,7 +211,7 @@ const StyledSnackbar = styled.output<{
   min-height: 48px;
   margin: 0;
   border: 0;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--md-sys-shape-corner-extra-small);
   padding: 4px 8px 4px 16px;
   background: var(--md-sys-color-inverse-surface);
   color: var(--md-sys-color-inverse-on-surface);
@@ -221,12 +223,15 @@ const StyledSnackbar = styled.output<{
     ${({ $isOpen }) => ($isOpen ? "0" : "calc(100% + 16px)")}
   );
   transition-property: opacity, transform;
-  transition-duration: ${({ $isOpen }) => ($isOpen ? "180ms" : "160ms")};
-  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  transition-duration: ${({ $isOpen }) => ($isOpen ? "var(--md-sys-motion-duration-short-4)" : "var(--md-sys-motion-duration-short-3)")};
+  transition-timing-function: ${({ $isOpen }) =>
+		$isOpen
+			? "var(--md-sys-motion-easing-standard-decelerate)"
+			: "var(--md-sys-motion-easing-standard-accelerate)"};
 
   @media (prefers-reduced-motion: reduce) {
     transform: translateX(-50%);
-    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
+    transition: opacity var(--md-sys-motion-duration-short-2) var(--md-sys-motion-easing-standard);
   }
 
   @media (min-width: 600px) {
@@ -242,45 +247,32 @@ const StyledSnackbar = styled.output<{
   }
 `;
 
-// A span, because an output element may only hold inline content.
-const Message = styled.span`
+const Message = styled.div`
   flex: 1;
   min-width: 0;
   margin-inline-end: 8px;
-  font-size: var(--font-size-sm);
+  font-size: var(--md-sys-typescale-body-medium-size);
   line-height: 1.25rem;
   overflow-wrap: anywhere;
   max-height: 50dvh;
   overflow-y: auto;
 `;
 
-const ActionButton = styled.button`
-  flex: 0 0 48px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+const ActionButton = styled(IconButton)`
   width: 48px;
   height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--border-radius-circle);
-  background: transparent;
   color: var(--md-sys-color-inverse-primary);
-  cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--md-sys-color-inverse-primary);
+    outline-color: var(--md-sys-color-inverse-primary);
     outline-offset: -4px;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.38;
   }
 `;
 
 const CloseButton = styled(ActionButton)`
-  color: var(--md-sys-color-inverse-on-surface);
+  &, &:disabled {
+    color: var(--md-sys-color-inverse-on-surface);
+  }
 `;
 
 const CopyButton = styled(ActionButton)`

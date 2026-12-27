@@ -182,7 +182,8 @@ export const LeftLabel: Story = {
 };
 export const LongLabel: Story = {
 	args: {
-		label: "Include this page and its related sections in the generated report",
+		label:
+			"Include this record and its related genealogical events in the generated report",
 	},
 	decorators: [
 		(Story) => (

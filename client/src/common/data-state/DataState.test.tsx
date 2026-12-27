@@ -13,6 +13,13 @@ describe("DataState", () => {
 		expect(getByText("Loading…")).toBeInTheDocument();
 	});
 
+	it("announces loading as a status, without adding a page heading", () => {
+		const { getByRole, queryByRole } = render(<DataState isLoading={true} />);
+
+		expect(getByRole("status")).toHaveTextContent("Loading…");
+		expect(queryByRole("heading")).not.toBeInTheDocument();
+	});
+
 	it("renders the supplied error message when errored", () => {
 		const { getByText } = render(
 			<DataState errorMessage="Unable to load people" isError={true}>

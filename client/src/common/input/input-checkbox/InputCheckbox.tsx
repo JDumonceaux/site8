@@ -148,7 +148,7 @@ const Wrapper = styled.div<{ $labelPlacement: "left" | "right" }>`
 
 const LabelText = styled.span<{ $labelAlign: "left" | "right" }>`
 	min-width: 0;
-	font-size: var(--font-size-sm);
+	font-size: var(--md-sys-typescale-body-medium-size);
 	line-height: 1.25rem;
 	text-align: ${({ $labelAlign }) => $labelAlign};
 	overflow-wrap: anywhere;
@@ -213,7 +213,7 @@ const Target = styled.span`
 		opacity: 0.1;
 		transform: scale(1);
 		background: var(--checkbox-selected);
-		animation: checkbox-press 225ms cubic-bezier(0.2, 0, 0, 1);
+		animation: checkbox-press 225ms var(--md-sys-motion-easing-standard);
 	}
 
 	label:active &:has(input:checked, input:indeterminate):not(:has(input:disabled))::before {
@@ -251,8 +251,8 @@ const Box = styled.span`
 	height: 18px;
 	border: 2px solid var(--checkbox-outline);
 	border-radius: 2px;
-	transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1),
-		border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+	transition: background-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+		border-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 
 	&::before {
 		position: absolute;
@@ -261,7 +261,7 @@ const Box = styled.span`
 		clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 20%, 84% 6%, 37% 62%);
 		content: "";
 		transform: scale(0);
-		transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: transform var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 
 	label:hover input:not(:disabled) + &,

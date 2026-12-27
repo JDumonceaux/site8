@@ -10,7 +10,7 @@ export const usePreloadResources = () => {
 		prefetchDNS("https://player.vimeo.com");
 
 		// API server (if different from app origin)
-		const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
+		const apiUrl = import.meta.env.VITE_API_URL;
 		if (apiUrl && !apiUrl.startsWith(globalThis.location.origin)) {
 			preconnect(apiUrl);
 		}

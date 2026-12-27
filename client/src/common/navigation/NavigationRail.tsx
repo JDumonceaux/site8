@@ -141,7 +141,7 @@ const Rail = styled.nav<{ readonly $expanded: boolean }>`
 	overflow-y: auto;
 	background: var(--md-sys-color-surface-container);
 	color: var(--md-sys-color-on-surface);
-	transition: width 200ms ease;
+	transition: width var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard);
 	@media (prefers-reduced-motion: reduce) { transition: none; }
 `;
 
@@ -180,7 +180,7 @@ const RailLink = styled(NavLink)<{ readonly $expanded: boolean }>`
 	color: var(--md-sys-color-on-surface-variant);
 	text-decoration: none;
 	&:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); text-decoration: none; }
-	&:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+	&:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
 	&[aria-current="page"] { color: var(--md-sys-color-on-surface); }
 	&[aria-current="page"] > span:first-child {
 		background: ${({ $expanded }) => ($expanded ? "transparent" : "var(--md-sys-color-secondary-container)")};

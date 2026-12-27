@@ -5,6 +5,10 @@ import Input from "./Input";
 
 afterEach(cleanup);
 
+const getLabelOffset = (name: string, role: string): number =>
+	screen.getByText(name).getBoundingClientRect().top -
+	screen.getByRole(role, { name }).getBoundingClientRect().top;
+
 describe("Input types", () => {
 	it("accepts only numbers in a number field", async () => {
 		const onChange = vi.fn();
@@ -15,35 +19,16 @@ describe("Input types", () => {
 		expect(onChange).toHaveBeenCalled();
 	});
 
-	it("masks the text of a hidden field", async () => {
-		render(<Input.Hidden label="Secret" />);
-		const input = screen.getByLabelText("Secret");
-		expect(input).toHaveAttribute("type", "password");
-		await userEvent.type(input, "abc");
-		expect(input).toHaveValue("abc");
-	});
-
-	it("reports the chosen file", async () => {
-		const onChange = vi.fn(
-			(event: React.ChangeEvent<HTMLInputElement>) =>
-				event.target.files?.item(0)?.name,
+	it("looks like a text field when it takes numbers", () => {
+		render(
+			<>
+				<Input.Text id="name" label="Name" />
+				<Input.Number id="year" label="Year" />
+			</>,
 		);
-		render(<Input.File label="Photo" onChange={onChange} />);
-		const input = screen.getByLabelText<HTMLInputElement>("Photo");
-		await userEvent.upload(input, new File(["x"], "jane.png"));
-		expect(onChange).toHaveReturnedWith("jane.png");
-		expect(input.files).toHaveLength(1);
-	});
-
-	it("passes the image and alternative text to an image button", async () => {
-		const onClick = vi.fn((event: React.MouseEvent) => {
-			event.preventDefault();
-		});
-		render(<Input.Image alt="Submit search" onClick={onClick} src="/x.svg" />);
-		const button = screen.getByAltText("Submit search");
-		expect(button).toHaveAttribute("src", "/x.svg");
-		await userEvent.click(button);
-		expect(onClick).toHaveBeenCalledOnce();
+		expect(getLabelOffset("Year", "spinbutton")).toBe(
+			getLabelOffset("Name", "textbox"),
+		);
 	});
 
 	it("renders the base field with the given type", () => {

@@ -5,6 +5,7 @@ import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import { Paragraph } from "@common/typography/Typography";
 import useAuth from "@feature/auth/useAuth";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import { deletionCode } from "@types";
 import { type JSX, useActionState } from "react";
 import * as v from "valibot";
@@ -44,16 +45,14 @@ const DeleteAccountPage = (): JSX.Element => {
 						cannot be undone.
 					</Paragraph>
 					<Input.Text
-						required={true}
-						{...(state.errors?.deleteCode && {
-							errors: [{ message: state.errors.deleteCode }],
-						})}
 						autoComplete="off"
+						errors={toFieldErrors(state.errors?.deleteCode)}
 						id="deleteCode"
 						inputMode="text"
 						label="Type delete to confirm"
 						name="deleteCode"
 						placeholder="delete"
+						required={true}
 						spellCheck="false"
 					/>
 					<SubmitButton id="delete-account">Delete account</SubmitButton>

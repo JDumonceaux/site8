@@ -200,7 +200,7 @@ describe("Material radio button", () => {
 		const radio = view.getByRole("radio");
 		await userEvent.click(radio);
 		expect(onChange).toHaveBeenCalledOnce();
-		expect(onChange.mock.calls[0]?.[0].target).toBe(radio);
+		expect(onChange.mock.calls[0][0].target).toBe(radio);
 		expect(radio).not.toBeChecked();
 		view.rerender(
 			<InputRadio checked={true} label="Choice" onChange={onChange} />,

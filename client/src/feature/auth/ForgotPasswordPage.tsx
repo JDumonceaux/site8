@@ -4,6 +4,7 @@ import StyledLink from "@common/link/styled-link/StyledLink";
 import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import { emailAddress } from "@types";
 import { type JSX, useActionState } from "react";
 import * as v from "valibot";
@@ -42,16 +43,14 @@ const ForgotPasswordPage = (): JSX.Element => {
 				<StyledForm action={formAction} noValidate={true}>
 					<Message text={state.message} />
 					<Input.Email
-						required={true}
-						{...(state.errors?.emailAddress && {
-							errors: [{ message: state.errors.emailAddress }],
-						})}
 						autoComplete="email"
+						errors={toFieldErrors(state.errors?.emailAddress)}
 						id="emailAddress"
 						inputMode="email"
 						label="Email address"
 						name="emailAddress"
 						placeholder="name@example.com"
+						required={true}
 						spellCheck="false"
 					/>
 					<InstDiv>We will email you a code to reset your password.</InstDiv>

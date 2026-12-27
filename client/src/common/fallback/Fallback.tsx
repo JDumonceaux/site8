@@ -1,4 +1,3 @@
-import Layout from "@common/layout/Layout";
 import type { JSX } from "react";
 
 import styled, { keyframes } from "styled-components";
@@ -20,7 +19,7 @@ const Fallback = ({ numberOfLines = 5 }: FallbackProps): JSX.Element => {
 
 	return (
 		<Container>
-			<Layout.PageTitle title="Loading…" />
+			<Status>Loading…</Status>
 			{shimmerLineNumbers.map((lineNumber) => (
 				<ShimmerLine
 					$width={getShimmerWidth(lineNumber - 1)}
@@ -47,6 +46,14 @@ const Container = styled.div`
   flex-direction: column;
   gap: 0.75rem;
   padding: 1rem 0;
+`;
+
+// An output element is announced as a status.
+const Status = styled.output`
+  display: block;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
 `;
 
 const ShimmerLine = styled.div<{ $width: number }>`

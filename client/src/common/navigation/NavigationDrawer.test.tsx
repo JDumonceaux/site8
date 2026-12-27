@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
+import "../../styles/main.css";
 import NavigationDrawer, { NavigationDrawerLink } from "./NavigationDrawer";
 
 afterEach(cleanup);
@@ -52,6 +53,22 @@ describe("NavigationDrawer", () => {
 		await waitFor(() =>
 			expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
 		);
+	});
+
+	it("keeps the backdrop until the drawer has slid out", async () => {
+		const user = userEvent.setup();
+		render(<Example variant="modal" />);
+		await user.click(screen.getByRole("button", { name: "Open navigation" }));
+		const dialog = screen.getByRole("dialog", { name: "Site navigation" });
+		const backdrop = dialog.previousElementSibling;
+		expect(backdrop).toHaveAttribute("data-state", "open");
+		await user.keyboard("{Escape}");
+		expect(dialog).toBeInTheDocument();
+		expect(backdrop).toBeInTheDocument();
+		await waitFor(() => {
+			expect(dialog).not.toBeInTheDocument();
+			expect(backdrop).not.toBeInTheDocument();
+		});
 	});
 
 	it("renders standard navigation without blocking the page", async () => {

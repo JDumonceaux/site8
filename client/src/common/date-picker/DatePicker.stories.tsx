@@ -101,7 +101,10 @@ export const ModalKeyboard: Story = {
 		const nextDay = canvas.getByRole("button", { name: "January 16, 2020" });
 		await expect(nextDay).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
-		await expect(nextDay).toHaveAttribute("aria-selected", "true");
+		await expect(nextDay.closest("td")).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
 		canvas.getByRole("button", { name: "OK" }).focus();
 		await userEvent.keyboard("{Enter}");
 		await expect(canvas.queryByRole("dialog")).not.toBeInTheDocument();

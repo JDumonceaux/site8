@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import popoverEntrance from "./popoverEntrance";
 
 export const Root = styled.span`
 	display: inline-flex;
@@ -30,8 +31,9 @@ export const Panel = styled.div<{
 	border-radius: ${({ $hasSubmenu }) => ($hasSubmenu ? "12px" : "28px")};
 	background: ${({ $color }) => ($color === "vibrant" ? "var(--md-sys-color-tertiary-container)" : "var(--md-sys-color-surface-container-low)")};
 	color: ${({ $color }) => ($color === "vibrant" ? "var(--md-sys-color-on-tertiary-container)" : "var(--md-sys-color-on-surface)")};
-	box-shadow: var(--shadow-level-2);
-	transition: border-radius 180ms ease;
+	box-shadow: var(--md-sys-elevation-level-2);
+	transition: border-radius var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard);
+	${popoverEntrance}
 	@media (prefers-reduced-motion: reduce) { transition: none; }
 	@media (forced-colors: active) { border: 1px solid CanvasText; }
 `;
@@ -68,7 +70,7 @@ export const Item = styled.button<{
 	text-decoration: none;
 	cursor: pointer;
 	&:hover:not(:disabled), &:focus-visible:not(:disabled) { background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent)); }
-	&:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+	&:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
 	&:disabled { opacity: 0.38; cursor: not-allowed; }
 `;
 
@@ -90,6 +92,7 @@ export const Trailing = styled.span`flex-shrink: 0; font-size: 0.75rem;`;
 export const Chevron = styled(IconSlot)`&:dir(rtl) { transform: scaleX(-1); }`;
 
 export const Separator = styled.hr<{ readonly $gap: boolean }>`
+	align-self: stretch;
 	border: 0;
 	height: ${({ $gap }) => ($gap ? "8px" : "1px")};
 	margin: ${({ $gap }) => ($gap ? "0" : "8px 4px")};

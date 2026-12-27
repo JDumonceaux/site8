@@ -6,9 +6,9 @@ import styled from "styled-components";
 type FontSize = "lg" | "md" | "sm";
 
 const FONT_SIZES: Record<FontSize, string> = {
-	lg: "var(--font-size-md)",
-	md: "var(--font-size-sm)",
-	sm: "var(--font-size-xs)",
+	lg: "var(--md-sys-typescale-body-large-size)",
+	md: "var(--md-sys-typescale-body-medium-size)",
+	sm: "var(--md-sys-typescale-body-small-size)",
 };
 
 type TextLinkProps = {
@@ -114,7 +114,7 @@ const Anchor = styled.a<{ $isDisabled: boolean; $size?: FontSize }>`
     background: currentColor;
     transform: scaleX(0);
     transform-origin: center;
-    transition: transform 0.4s ease;
+    transition: transform var(--md-sys-motion-duration-medium-2) var(--md-sys-motion-easing-standard);
     @media (prefers-reduced-motion: reduce) { transition: none; }
   }
 

@@ -28,6 +28,12 @@ type FloatingActionButtonProps = Omit<
 		| { readonly extended: true; readonly size?: Exclude<FabSize, "compact"> }
 	);
 
+/**
+The color token for the icon and label on a FAB of this color.
+*/
+const contentColorToken = (color: FabColor): string =>
+	color === "surface" ? "primary" : `on-${color}`;
+
 const sizeTokens: Record<
 	FabSize,
 	{
@@ -125,7 +131,7 @@ const Root = styled.button<{
 	border: 0;
 	border-radius: ${({ $shape, $size }) => ($shape === "round" ? "9999px" : `${sizeTokens[$size].radius}px`)};
 	background: ${({ $color }) => `var(--md-sys-color-${$color === "surface" ? "surface-container-high" : $color})`};
-	color: ${({ $color }) => ($color === "surface" ? "var(--md-sys-color-primary)" : `var(--md-sys-color-on-${$color})`)};
+	color: ${({ $color }) => `var(--md-sys-color-${contentColorToken($color)})`};
 	box-shadow: var(--md-sys-elevation-level-3);
 	font-family: inherit;
 	font-size: ${({ $extended, $size }) => ($extended ? sizeTokens[$size].fontSize : 14)}px;
@@ -149,6 +155,7 @@ const Root = styled.button<{
 		content: "";
 		opacity: 0;
 		pointer-events: none;
+		transition: opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 	&:hover:not(:disabled)::after { opacity: 0.08; }
 	&:focus-visible:not(:disabled)::after, &:active:not(:disabled)::after { opacity: 0.1; }
@@ -161,7 +168,7 @@ const Root = styled.button<{
 	}
 	&:disabled::before { pointer-events: none; }
 	svg { width: ${({ $size }) => sizeTokens[$size].icon}px; height: ${({ $size }) => sizeTokens[$size].icon}px; flex-shrink: 0; }
-	@media (prefers-reduced-motion: reduce) { transition: none; }
+	@media (prefers-reduced-motion: reduce) { &, &::after { transition: none; } }
 	@media (forced-colors: active) {
 		forced-color-adjust: none;
 		color: ButtonText;

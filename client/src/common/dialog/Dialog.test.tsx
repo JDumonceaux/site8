@@ -100,6 +100,26 @@ describe("Dialog", () => {
 		);
 	});
 
+	it("keeps a small dialog at Material's 560px on a wide screen", async () => {
+		const { innerHeight, innerWidth } = globalThis;
+		try {
+			await page.viewport(1920, 900);
+			const view = render(
+				<Dialog
+					isOpen={true}
+					label="Wide screen"
+					onOpenChange={vi.fn()}
+					size="sm"
+				>
+					Content
+				</Dialog>,
+			);
+			expect(view.getByRole("dialog").getBoundingClientRect().width).toBe(560);
+		} finally {
+			await page.viewport(innerWidth, innerHeight);
+		}
+	});
+
 	it("fits small screens without hiding the close action", async () => {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
@@ -225,4 +245,31 @@ describe("Dialog", () => {
 		await user.click(view.getByRole("button", { name: "Close dialog" }));
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 	});
+});
+
+const renderDialog = (message?: string) => (
+	<Dialog
+		buttons={<button type="button">Save</button>}
+		footerMessage={message}
+		isOpen={true}
+		label="Edit"
+		onOpenChange={vi.fn()}
+	>
+		Content
+	</Dialog>
+);
+
+it("keeps the message area ready to announce without taking up space", () => {
+	const view = render(renderDialog());
+	const region = view.getByRole("dialog").querySelector("[aria-live]");
+	const row = view.getByRole("button", { name: "Save" }).parentElement;
+	const footer = row?.parentElement;
+	if (!region || !row || !footer) throw new Error("Missing dialog footer");
+	expect(getComputedStyle(region).display).not.toBe("none");
+	expect(
+		row.getBoundingClientRect().top - footer.getBoundingClientRect().top,
+	).toBeCloseTo(8, 1);
+	view.rerender(renderDialog("Enter a name"));
+	expect(region).toBeInTheDocument();
+	expect(region).toHaveTextContent("Enter a name");
 });

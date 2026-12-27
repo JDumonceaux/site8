@@ -23,15 +23,15 @@ const MenuExample = ({
 			isOpen={isOpen}
 			label="Record actions"
 			onClose={() => setIsOpen(false)}
-			trigger={
+			renderTrigger={(triggerProps) => (
 				<Button
-					aria-expanded={isOpen}
 					onClick={() => setIsOpen((previous) => !previous)}
 					variant="outlined"
+					{...triggerProps}
 				>
 					Actions
 				</Button>
-			}
+			)}
 		>
 			<button role="menuitem" type="button">
 				Edit record
@@ -69,7 +69,11 @@ const meta = {
 		isOpen: false,
 		label: "Record actions",
 		onClose: fn(),
-		trigger: <Button variant="outlined">Actions</Button>,
+		renderTrigger: (triggerProps) => (
+			<Button variant="outlined" {...triggerProps}>
+				Actions
+			</Button>
+		),
 	},
 	component: PopoverPanel,
 	parameters: {

@@ -112,6 +112,13 @@ export const WithFavorites: Story = {
 	args: { endAdornment: (item) => <FavoriteAction item={item} /> },
 };
 
+export const Compact: Story = {
+	args: {
+		compact: true,
+		endAdornment: (item) => <FavoriteAction item={item} />,
+	},
+};
+
 export const Sortable: Story = {
 	args: { isSortable: true },
 };

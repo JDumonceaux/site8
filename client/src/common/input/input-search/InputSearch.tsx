@@ -1,3 +1,4 @@
+import IconButton from "@common/button/icon-button/IconButton";
 import { SearchIcon } from "@common/icons";
 import useGetId from "@hooks/useGetId";
 import type { JSX, KeyboardEvent } from "react";
@@ -75,7 +76,6 @@ const InputSearch = ({
 							aria-label="Find record"
 							disabled={disabled}
 							onClick={onSearch}
-							type="button"
 						>
 							<SearchIcon isAriaHidden={true} />
 						</SearchButton>
@@ -98,26 +98,13 @@ const InputSearch = ({
 };
 export default InputSearch;
 
-const SearchButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+const SearchButton = styled(IconButton)`
   width: 48px;
   height: 48px;
-  flex-shrink: 0;
-  padding: 0;
-  background-color: transparent;
   color: var(--md-sys-color-on-surface);
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
 
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
+  &:focus-visible {
+    outline-offset: -3px;
   }
 `;
 

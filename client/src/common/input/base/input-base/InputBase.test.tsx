@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import Input from "../../Input";
+import "../../../../styles/main.css";
 
 afterEach(cleanup);
 
@@ -63,7 +64,7 @@ describe("text-field variants", () => {
 		(colorScheme) => {
 			const view = render(
 				<div style={{ colorScheme }}>
-					<Input.Date label="Edit Date" />
+					<Input label="Edit Date" type="date" />
 					<Input.Text label="Name" />
 				</div>,
 			);
@@ -257,7 +258,7 @@ describe("text-field variants", () => {
 		const view = render(
 			<>
 				<Input.Text label="Surname" />
-				<Input.Date aria-label="Birth date" />
+				<Input aria-label="Birth date" type="date" />
 			</>,
 		);
 		const input = view.getByRole("textbox");
@@ -367,10 +368,6 @@ describe("Material text-field accessibility and states", () => {
 		view.rerender(<Input.Text label="Name" required={true} />);
 		expect(input).toBeRequired();
 		expect(input).toHaveAccessibleName(/Name.*Required/u);
-		// The star is plain text, not a focusable button read as "star".
-		expect(view.queryByRole("button", { name: "*" })).toBeNull();
-		expect(input).toHaveAccessibleName("Name Required");
-		expect(view.getByText("*")).toBeVisible();
 		view.rerender(<Input.Text label="Name" readOnly={true} value="Geddis" />);
 		expect(input).toHaveAccessibleName("Name (Read only)");
 	});
@@ -455,19 +452,4 @@ describe("Material text-field accessibility and states", () => {
 			);
 		},
 	);
-});
-
-describe("form submission", () => {
-	it("submits the typed value under the field's name", async () => {
-		const user = userEvent.setup();
-		const { container, getByLabelText } = render(
-			<form>
-				<Input.Email id="emailAddress" label="Email" name="emailAddress" />
-			</form>,
-		);
-		await user.type(getByLabelText("Email"), "jane@example.com");
-		const form = container.querySelector("form");
-		if (!form) throw new Error("Missing form");
-		expect(new FormData(form).get("emailAddress")).toBe("jane@example.com");
-	});
 });

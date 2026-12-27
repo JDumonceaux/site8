@@ -145,6 +145,7 @@ const StyledButton = styled.button<StyledIconButtonProps>`
 		content: "";
 		opacity: 0;
 		pointer-events: none;
+		transition: opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 	&:hover:not(:disabled)::after { opacity: 0.08; }
 	&:focus-visible:not(:disabled)::after, &:active:not(:disabled)::after { opacity: 0.1; }
@@ -158,14 +159,22 @@ const StyledButton = styled.button<StyledIconButtonProps>`
 	}
 	&:disabled::before { pointer-events: none; }
 	svg { width: ${({ $size }) => sizes[$size].icon}px; height: ${({ $size }) => sizes[$size].icon}px; flex-shrink: 0; }
-	@media (prefers-reduced-motion: reduce) { transition: none; }
+	@media (prefers-reduced-motion: reduce) { &, &::after { transition: none; } }
 	@media (forced-colors: active) {
 		forced-color-adjust: none;
 		color: ButtonText;
 		background: ButtonFace;
 		border-color: ButtonText;
+		&::after { display: none; }
 		&:focus-visible { outline-color: Highlight; }
-		&:disabled { color: GrayText; border-color: GrayText; }
+		${({ $selected }) =>
+			$selected &&
+			css`
+			color: HighlightText;
+			background: Highlight;
+			border-color: Highlight;
+		`}
+		&:disabled { color: GrayText; background: ButtonFace; border-color: GrayText; }
 	}
 `;
 

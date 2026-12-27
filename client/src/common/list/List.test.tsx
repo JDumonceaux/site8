@@ -65,10 +65,31 @@ describe("List", () => {
 			expect(onFavorite).toHaveBeenCalledOnce();
 			expect(onSelect).toHaveBeenCalledTimes(2);
 			expect(
-				view.queryByRole("button", { name: "Drag to reorder 1" }) !== null,
+				view.queryByRole("button", { name: "Drag to reorder Alpha" }) !== null,
 			).toBe(isSortable);
 		},
 	);
+
+	it.each([
+		[false, 56],
+		[true, 48],
+	])("gives rows their height (compact: %s)", (compact, height) => {
+		const view = render(
+			<List
+				compact={compact}
+				emptyMessage="No data"
+				getItemKey={(item) => item}
+				isSortable={true}
+				items={["Alpha"]}
+				onSelect={() => {}}
+				renderItem={(item) => item}
+				selectedItemKey={null}
+			/>,
+		);
+		expect(view.getByRole("listitem").getBoundingClientRect().height).toBe(
+			height,
+		);
+	});
 
 	it("allows a sortable item to be reordered with the keyboard", async () => {
 		const user = userEvent.setup();
@@ -94,7 +115,7 @@ describe("List", () => {
 
 		await user.tab();
 		expect(
-			view.getByRole("button", { name: "Drag to reorder 1" }),
+			view.getByRole("button", { name: "Drag to reorder Alpha" }),
 		).toHaveFocus();
 		await user.keyboard(" ");
 		await waitFor(() => expect(onDragStart).toHaveBeenCalledOnce());
@@ -104,7 +125,60 @@ describe("List", () => {
 		);
 		await user.keyboard(" ");
 		await waitFor(() => expect(onDragEnd).toHaveBeenCalledOnce());
-		expect(onDragEnd.mock.calls[0]?.[0].over?.id).toBe(2);
+		expect(onDragEnd.mock.calls[0][0].over?.id).toBe(2);
 		expect(onSelect).not.toHaveBeenCalled();
 	});
+});
+
+it("announces dragging by item name and position", async () => {
+	const user = userEvent.setup();
+	const view = render(
+		<List
+			emptyMessage="No data"
+			getItemKey={(item) => item.id}
+			isSortable={true}
+			items={[
+				{ id: 8123, name: "Census" },
+				{ id: 9001, name: "Obituary" },
+			]}
+			onSelect={vi.fn()}
+			renderItem={(item) => <span>{item.name}</span>}
+			selectedItemKey={null}
+		/>,
+	);
+	const status = view.getByRole("status");
+	const announced: string[] = [];
+	const observer = new MutationObserver(() => {
+		announced.push(status.textContent);
+	});
+	observer.observe(status, {
+		characterData: true,
+		childList: true,
+		subtree: true,
+	});
+	await user.tab();
+	await user.keyboard(" ");
+	await waitFor(() =>
+		expect(status).toHaveTextContent("Census is at position 1 of 2."),
+	);
+	await user.keyboard("{ArrowDown}");
+	await waitFor(() =>
+		expect(status).toHaveTextContent("Census is at position 2 of 2."),
+	);
+	await user.keyboard(" ");
+	await waitFor(() =>
+		expect(status).toHaveTextContent("Dropped Census at position 2 of 2."),
+	);
+	await user.keyboard(" ");
+	await waitFor(() =>
+		expect(status).toHaveTextContent("Census is at position 1 of 2."),
+	);
+	await user.keyboard("{Escape}");
+	await waitFor(() =>
+		expect(status).toHaveTextContent(
+			"Reordering canceled. Census was put back.",
+		),
+	);
+	observer.disconnect();
+	expect(announced.join(" ")).not.toMatch(/8123|9001/u);
 });

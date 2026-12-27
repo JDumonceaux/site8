@@ -55,3 +55,13 @@ export const Expanded: Story = {
 	render: () => <Example initiallyExpanded={true} />,
 };
 export const Modal: Story = { render: () => <Example modal={true} /> };
+// The app puts its settings menu here.
+export const WithFooter: Story = {
+	args: {
+		footer: (
+			<div style={{ padding: "16px 0", textAlign: "center" }}>
+				Footer content
+			</div>
+		),
+	},
+};

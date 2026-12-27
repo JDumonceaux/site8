@@ -64,8 +64,9 @@ const Avatar = ({
 }: AvatarProps): JSX.Element | null => {
 	const fallbackContent = children ?? getInitials(alt);
 
-	// Basic sanitization: allow only http(s) URLs
-	const safeSource = src && /^https?:\/\//u.test(src) ? src : undefined;
+	// Basic sanitization: allow only http(s) URLs and paths on this site
+	const safeSource =
+		src && /^(?:https?:\/\/|\/(?!\/))/u.test(src) ? src : undefined;
 
 	// If no image and no fallback content, render nothing
 	if (!safeSource && !fallbackContent) return null;
@@ -85,7 +86,7 @@ const Root = styled(RadixAvatarRoot)<{ size: number }>`
   justify-content: center;
   overflow: hidden;
   user-select: none;
-  border-radius: var(--border-radius-circle);
+  border-radius: var(--md-sys-shape-corner-full);
   background-color: var(--md-sys-color-surface-container-low);
   width: ${({ size }) => size / 16}rem;
   height: ${({ size }) => size / 16}rem;

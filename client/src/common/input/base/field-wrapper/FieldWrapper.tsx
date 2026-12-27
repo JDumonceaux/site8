@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type JSX, memo, type ReactNode } from "react";
+import type { HTMLAttributes, JSX, ReactNode } from "react";
 import styled from "styled-components";
 import EndAdornment, {
 	type EndAdornmentProps as EndAdornmentProperties,
@@ -60,50 +60,47 @@ export type FieldWrapperProps = Omit<
 
 const EMPTY_LABEL_PROPS: Omit<LabelRowProperties, "children"> = {};
 
-const FieldWrapper = memo(
-	({
-		children,
-		endAdornment,
-		endAdornmentProps,
-		fillAvailableHeight = false,
-		id,
-		isRequired = false,
-		label,
-		labelProps: labelProperties = EMPTY_LABEL_PROPS,
-		secondaryLabel,
-		startAdornment,
-		startAdornmentProps,
-		...footerProperties
-	}: FieldWrapperProps): JSX.Element => {
-		return (
-			<Container $fillAvailableHeight={fillAvailableHeight} id={id}>
-				<LabelRow
-					isFloating={
-						typeof footerProperties.fieldLength === "number" &&
-						footerProperties.fieldLength > 0
-					}
-					isRequired={isRequired}
-					{...(label !== undefined && { label })}
-					{...(secondaryLabel !== undefined && { secondaryLabel })}
-					{...labelProperties}
-				/>
-				<InputRow $fillAvailableHeight={fillAvailableHeight}>
-					{startAdornment ? (
-						<StartAdornment {...startAdornmentProps}>
-							{startAdornment}
-						</StartAdornment>
-					) : null}
-					{children}
-					{endAdornment ? (
-						<EndAdornment {...endAdornmentProps}>{endAdornment}</EndAdornment>
-					) : null}
-				</InputRow>
-				<FooterRow {...footerProperties} />
-			</Container>
-		);
-	},
-);
-FieldWrapper.displayName = "FieldWrapper";
+const FieldWrapper = ({
+	children,
+	endAdornment,
+	endAdornmentProps,
+	fillAvailableHeight = false,
+	id,
+	isRequired = false,
+	label,
+	labelProps: labelProperties = EMPTY_LABEL_PROPS,
+	secondaryLabel,
+	startAdornment,
+	startAdornmentProps,
+	...footerProperties
+}: FieldWrapperProps): JSX.Element => {
+	return (
+		<Container $fillAvailableHeight={fillAvailableHeight} id={id}>
+			<LabelRow
+				isFloating={
+					typeof footerProperties.fieldLength === "number" &&
+					footerProperties.fieldLength > 0
+				}
+				isRequired={isRequired}
+				{...(label !== undefined && { label })}
+				{...(secondaryLabel !== undefined && { secondaryLabel })}
+				{...labelProperties}
+			/>
+			<InputRow $fillAvailableHeight={fillAvailableHeight}>
+				{startAdornment ? (
+					<StartAdornment {...startAdornmentProps}>
+						{startAdornment}
+					</StartAdornment>
+				) : null}
+				{children}
+				{endAdornment ? (
+					<EndAdornment {...endAdornmentProps}>{endAdornment}</EndAdornment>
+				) : null}
+			</InputRow>
+			<FooterRow {...footerProperties} />
+		</Container>
+	);
+};
 export default FieldWrapper;
 
 const Container = styled.div<{
@@ -135,7 +132,7 @@ const Container = styled.div<{
   &:focus-within > label > div > div:first-child,
   &:has(:is(input, textarea):not(:placeholder-shown)) > label > div > div:first-child,
   &:has(select:has(option:checked:not([value=""]))) > label > div > div:first-child {
-    font-size: var(--font-size-xs);
+    font-size: var(--md-sys-typescale-body-small-size);
     line-height: 1.25rem;
   }
 

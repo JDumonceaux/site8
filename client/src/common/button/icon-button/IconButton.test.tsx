@@ -2,6 +2,7 @@ import { AddIcon, LocationIcon } from "@common/icons";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { emulateMedia } from "../../../test/displayModes";
 import FilterButton from "../filter/FilterButton";
 import IconButton from "./IconButton";
 
@@ -76,6 +77,33 @@ describe("IconButton", () => {
 		);
 		expect(button).toHaveAttribute("aria-pressed", "true");
 	});
+
+	it.each(["filled", "outlined", "standard", "tonal"] as const)(
+		"makes a selected %s button stand out with forced colors",
+		async (variant) => {
+			await emulateMedia({ "forced-colors": "active" });
+			try {
+				render(
+					<>
+						<IconButton aria-label="On" aria-pressed={true} variant={variant}>
+							<AddIcon isAriaHidden={true} />
+						</IconButton>
+						<IconButton aria-label="Off" aria-pressed={false} variant={variant}>
+							<AddIcon isAriaHidden={true} />
+						</IconButton>
+					</>,
+				);
+				const on = getComputedStyle(screen.getByRole("button", { name: "On" }));
+				const off = getComputedStyle(
+					screen.getByRole("button", { name: "Off" }),
+				);
+				expect(on.backgroundColor).not.toBe(off.backgroundColor);
+				expect(on.color).not.toBe(off.color);
+			} finally {
+				await emulateMedia({});
+			}
+		},
+	);
 
 	it("preserves wrapper labels, keyboard activation, disabled behavior and active dots", async () => {
 		const onClick = vi.fn();

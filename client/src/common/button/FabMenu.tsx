@@ -31,17 +31,18 @@ const FabMenu = ({
 				setIsOpen(false);
 			}}
 			placement="top"
-			trigger={
+			renderTrigger={(triggerProps) => (
 				<FloatingActionButton
 					aria-label={label}
 					disabled={disabled}
 					onClick={() => {
 						setIsOpen((open) => !open);
 					}}
+					{...triggerProps}
 				>
 					{isOpen ? <CloseIcon isAriaHidden={true} /> : icon}
 				</FloatingActionButton>
-			}
+			)}
 		/>
 	);
 };

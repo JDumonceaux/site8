@@ -156,6 +156,7 @@
 
 	--md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
 	--md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+	--md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
 	/* Sampled mass-1 spring: damping ratio 0.9, stiffness 1400. */
 	--md-sys-motion-easing-shape-spring: linear(
 		0,

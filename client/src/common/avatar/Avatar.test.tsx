@@ -5,10 +5,8 @@ import Avatar from "./Avatar";
 afterEach(cleanup);
 
 // The test server serves files from the client root, not from public/.
-const IMAGE_URL = new URL(
-	"/public/images/site/landscape.webp",
-	globalThis.location.origin,
-).href;
+const IMAGE_URL = new URL("/public/favicon.svg", globalThis.location.origin)
+	.href;
 
 describe("Avatar", () => {
 	it("shows uppercase initials from the alt text when there is no image", async () => {
@@ -34,6 +32,14 @@ describe("Avatar", () => {
 		).toHaveAttribute("src", IMAGE_URL);
 	});
 
+	it("accepts an image path on this site", async () => {
+		const { pathname } = new URL(IMAGE_URL);
+		render(<Avatar alt="Jane Doe" src={pathname} />);
+		expect(
+			await screen.findByRole("img", { name: "Jane Doe" }),
+		).toHaveAttribute("src", pathname);
+	});
+
 	it("names the image when no alt text is given", async () => {
 		render(<Avatar src={IMAGE_URL} />);
 		expect(await screen.findByRole("img", { name: "avatar" })).toBeVisible();
@@ -41,13 +47,16 @@ describe("Avatar", () => {
 
 	it.each([
 		"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>",
-		"/favicon.svg",
+		"//example.com/photo.png",
 		"ftp://example.com/photo.png",
-	])("ignores a source that is not an http(s) URL: %s", (source) => {
-		// With no fallback content, a rejected source leaves nothing to show.
-		const { container } = render(<Avatar src={source} />);
-		expect(container).toBeEmptyDOMElement();
-	});
+	])(
+		"ignores a source that is not an http(s) URL or a path on this site: %s",
+		(source) => {
+			// With no fallback content, a rejected source leaves nothing to show.
+			const { container } = render(<Avatar src={source} />);
+			expect(container).toBeEmptyDOMElement();
+		},
+	);
 
 	it("renders nothing without an image, name or children", () => {
 		const { container, rerender } = render(<Avatar />);

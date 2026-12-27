@@ -1,5 +1,6 @@
 import type { Places } from "@site8/shared";
 import { useMemo } from "react";
+import type { CountryGroup } from "./travelCountryGroups";
 import {
 	filterPlaces,
 	getTravelPageTitle,
@@ -10,11 +11,6 @@ import type { TravelRouteParams } from "./travelRouteParams";
 
 type UseTravelFilteringParams = Readonly<TravelRouteParams> & {
 	readonly data?: Places;
-};
-
-type CountryGroup = {
-	readonly countryName: string;
-	readonly data: Places;
 };
 
 type UseTravelFilteringResult = {

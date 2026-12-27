@@ -1,32 +1,29 @@
 import type { Place, Places } from "@site8/shared";
 import { hasValue } from "./travelFilterCore";
 
+export type CountryGroup = {
+	readonly countryName: string;
+	readonly data: Places;
+};
+
 export const groupPlacesByCountry = (
 	filteredData: Places | undefined,
 	country?: string,
-): null | Record<string, Place[]> => {
+): Map<string, Place[]> | null => {
 	return hasValue(country) || filteredData?.items == null
 		? null
-		: (Object.groupBy(
-				filteredData.items,
-				(place) => place.country ?? "Unknown",
-			) as Record<string, Place[]>);
+		: Map.groupBy(filteredData.items, (place) => place.country ?? "Unknown");
 };
 
 export const toSortedCountryGroups = (
-	groupedByCountry: null | Record<string, Place[]>,
+	groupedByCountry: Map<string, Place[]> | null,
 	metadata: Places["metadata"] | undefined,
-):
-	| null
-	| {
-			countryName: string;
-			data: Places;
-	  }[] => {
+): CountryGroup[] | null => {
 	if (groupedByCountry == null) {
 		return null;
 	}
 
-	return Object.entries(groupedByCountry)
+	return [...groupedByCountry]
 		.toSorted(([a], [b]) => a.localeCompare(b))
 		.map(([countryName, places]) => ({
 			countryName,

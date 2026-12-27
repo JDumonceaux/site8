@@ -4,6 +4,7 @@ import { type ComponentProps, createRef } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import LinkButton from "./LinkButton";
+import "@styles/theme.css";
 
 afterEach(cleanup);
 
@@ -33,6 +34,14 @@ describe("LinkButton", () => {
 		expect(screen.getByRole("status")).toHaveTextContent("/person/1");
 	});
 
+	it("looks like a button", () => {
+		const link = renderLink();
+		const { height, width } = link.getBoundingClientRect();
+		expect(height).toBe(40);
+		expect(width).toBeLessThan(200);
+		expect(getComputedStyle(link).textDecorationLine).toBe("none");
+	});
+
 	it("protects the opener when opening a new tab", () => {
 		expect(renderLink({ target: "_blank" })).toHaveAttribute(
 			"rel",
@@ -59,4 +68,29 @@ describe("LinkButton", () => {
 		expect(link).toHaveAccessibleName("View Jane Doe");
 		expect(ref.current).toBe(link);
 	});
+});
+
+const renderLinkButton = (
+	props: Partial<ComponentProps<typeof LinkButton>>,
+) => (
+	<MemoryRouter>
+		<LinkButton to="/person/1" {...props}>
+			View
+		</LinkButton>
+	</MemoryRouter>
+);
+
+it("changes size, emphasis and destination when its props change", () => {
+	const view = render(renderLinkButton({}));
+	const link = screen.getByRole("link");
+	const { backgroundColor } = getComputedStyle(link);
+	view.rerender(renderLinkButton({}));
+	expect(getComputedStyle(link).backgroundColor).toBe(backgroundColor);
+	view.rerender(
+		renderLinkButton({ size: "md", to: "/person/2", variant: "text" }),
+	);
+	expect(link).toHaveAttribute("href", "/person/2");
+	expect(link.getBoundingClientRect().height).toBe(56);
+	expect(getComputedStyle(link).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+	expect(backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
 });

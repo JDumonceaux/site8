@@ -8,6 +8,7 @@ import {
 } from "react";
 import styled, { css } from "styled-components";
 import ClearAdornment from "../base/adornments/ClearAdornment";
+import { canClear } from "../base/adornments/canClear";
 import { createValueChangeEvent } from "../base/createValueChangeEvent";
 import type { FieldWrapperProps as FieldWrapperProperties } from "../base/field-wrapper/FieldWrapper";
 import TextFieldWrapper, {
@@ -44,30 +45,6 @@ type TextAreaProperties = TextAreaRootProperties &
 	TextAreaAddProperties &
 	FieldWrapperProperties;
 
-const isClearShown = (
-	isClearable: boolean,
-	value: string,
-	{ disabled, readOnly }: Pick<TextAreaRootProperties, "disabled" | "readOnly">,
-): boolean => isClearable && value.length > 0 && !disabled && !readOnly;
-
-const getLabelProperties = (
-	currentId: string,
-	labelProps: FieldWrapperProperties["labelProps"],
-	clearAdornment: JSX.Element | undefined,
-): FieldWrapperProperties["labelProps"] => ({
-	...labelProps,
-	endAdornment: clearAdornment ? (
-		<>
-			{clearAdornment}
-			{labelProps?.endAdornment}
-		</>
-	) : (
-		labelProps?.endAdornment
-	),
-	htmlFor: currentId,
-	id: `${currentId}-label`,
-});
-
 /**
  * A textarea with integrated label, error display, and adornments.
  */
@@ -76,10 +53,10 @@ const TextArea = ({
 	endAdornment,
 	endAdornmentProps,
 	errors,
-	fillAvailableHeight = false,
+	fillAvailableHeight,
 	footerEndAdornment,
 	id,
-	isClearable = false,
+	isClearable,
 	isRequired: propertyIsRequired,
 	isShowCounter,
 	label,
@@ -108,6 +85,7 @@ const TextArea = ({
 	const textAreaValue = String(
 		isControlled ? (restProperties.value ?? "") : uncontrolledInputValue,
 	);
+	const hasValue = textAreaValue.length > 0;
 	if (isControlled && uncontrolledInputValue !== textAreaValue) {
 		setUncontrolledInputValue(textAreaValue);
 	}
@@ -141,13 +119,24 @@ const TextArea = ({
 		localRef.current?.focus();
 	};
 
-	const resolvedLabelProperties = getLabelProperties(
-		currentId,
-		labelProps,
-		isClearShown(isClearable, textAreaValue, restProperties) ? (
-			<ClearAdornment onClick={handleClear} />
-		) : undefined,
-	);
+	const resolvedLabelProperties = {
+		...labelProps,
+		endAdornment: canClear({
+			hasValue,
+			isClearable,
+			isDisabled: restProperties.disabled,
+			isReadOnly: restProperties.readOnly,
+		}) ? (
+			<>
+				<ClearAdornment onClick={handleClear} />
+				{labelProps?.endAdornment}
+			</>
+		) : (
+			labelProps?.endAdornment
+		),
+		htmlFor: currentId,
+		id: `${currentId}-label`,
+	};
 
 	return (
 		<TextFieldWrapper
@@ -215,14 +204,14 @@ const autoGrowStyles = css<{
 `;
 
 const StyledTextArea = styled.textarea<{
-	readonly $fillAvailableHeight: boolean;
+	readonly $fillAvailableHeight: boolean | undefined;
 	readonly $rows: number;
 	readonly $variant: TextFieldVariant;
 }>`
   box-sizing: border-box;
   color: var(--md-sys-color-on-surface);
   font-family: inherit;
-  font-size: var(--font-size-md);
+  font-size: var(--md-sys-typescale-body-large-size);
   background-color: transparent;
   letter-spacing: 0.03125rem;
   line-height: 1.5rem;

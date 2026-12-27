@@ -86,7 +86,7 @@ const StyledWrapper = styled.div`
 const StyledLabel = styled.label<{ $disabled?: boolean }>`
   padding-inline-end: 16px;
   color: var(--md-sys-color-on-surface);
-  font-size: var(--font-size-md);
+  font-size: var(--md-sys-typescale-body-large-size);
   line-height: 1.5rem;
   opacity: ${({ $disabled }) => ($disabled ? 0.38 : 1)};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
@@ -102,22 +102,22 @@ const StyledSwitchThumb = styled(radixSwitch.Thumb)`
   justify-content: center;
   width: ${SWITCH_HANDLE_UNSELECTED_SIZE}px;
   height: ${SWITCH_HANDLE_UNSELECTED_SIZE}px;
-  border-radius: var(--border-radius-pill);
+  border-radius: var(--md-sys-shape-corner-full);
   background-color: ${COLOR_HANDLE_OFF};
   color: var(--md-sys-color-primary);
   transform: translateY(-50%);
   transition:
-    left 150ms ease,
-    width 150ms ease,
-    height 150ms ease,
-    background-color 150ms ease;
+    left var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+    width var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+    height var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+    background-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
   will-change: left, width, height;
 
   svg {
     width: 16px;
     height: 16px;
     opacity: 0;
-    transition: opacity 100ms ease;
+    transition: opacity var(--md-sys-motion-duration-short-2) var(--md-sys-motion-easing-standard);
   }
 
   &[data-state='checked'] {
@@ -154,7 +154,7 @@ const StyledSwitchRoot = styled(radixSwitch.Root)`
   height: ${SWITCH_TARGET_HEIGHT}px;
   padding: 0;
   border: 0;
-  border-radius: var(--border-radius-pill);
+  border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
@@ -166,7 +166,7 @@ const StyledSwitchRoot = styled(radixSwitch.Root)`
     position: absolute;
     top: 50%;
     pointer-events: none;
-    border-radius: var(--border-radius-pill);
+    border-radius: var(--md-sys-shape-corner-full);
     transform: translateY(-50%);
   }
 
@@ -179,8 +179,8 @@ const StyledSwitchRoot = styled(radixSwitch.Root)`
     border: ${SWITCH_TRACK_OUTLINE_WIDTH}px solid var(--md-sys-color-outline);
     background-color: ${COLOR_TRACK_OFF};
     transition:
-      background-color 150ms ease,
-      border-color 150ms ease;
+      background-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+      border-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
   }
 
   &::after {
@@ -191,13 +191,13 @@ const StyledSwitchRoot = styled(radixSwitch.Root)`
     background-color: ${COLOR_STATE_LAYER_OFF};
     opacity: 0;
     transition:
-      left 150ms ease,
-      background-color 150ms ease,
-      opacity 150ms ease;
+      left var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+      background-color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+      opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
   }
 
   &:focus-visible {
-    outline: var(--focus-outline-width) solid var(--md-sys-color-primary);
+    outline: var(--focus-outline-width) solid var(--md-sys-color-secondary);
     outline-offset: var(--focus-outline-offset);
   }
 
@@ -244,7 +244,7 @@ const StyledSwitchRoot = styled(radixSwitch.Root)`
   }
 
   &:active:not([data-disabled])::after {
-    opacity: 0.12;
+    opacity: 0.1;
   }
 
   &:active:not([data-disabled])

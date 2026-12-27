@@ -1,9 +1,7 @@
 import { CheckIcon, ChevronRightIcon } from "@common/icons";
 import {
-	cloneElement,
 	type JSX,
 	type KeyboardEvent,
-	type ReactElement,
 	type ReactNode,
 	type RefObject,
 	useEffect,
@@ -25,6 +23,7 @@ import {
 	SupportingText,
 	Trailing,
 } from "./MenuLayout";
+import type { RenderMenuTrigger } from "./menuTrigger";
 import { useOutsidePress } from "./useOutsidePress";
 
 type MenuItemBase = {
@@ -61,12 +60,6 @@ export type MenuEntry =
 	| { readonly id: string; readonly kind: "divider" }
 	| { readonly id: string; readonly kind: "gap" };
 
-type TriggerProps = {
-	readonly "aria-controls"?: string;
-	readonly "aria-expanded"?: boolean;
-	readonly "aria-haspopup"?: "menu";
-};
-
 type MenuProps = {
 	readonly align?: "end" | "start";
 	readonly color?: "standard" | "vibrant";
@@ -75,7 +68,7 @@ type MenuProps = {
 	readonly label: string;
 	readonly onClose: () => void;
 	readonly placement?: "bottom" | "top";
-	readonly trigger: ReactElement<TriggerProps>;
+	readonly renderTrigger: RenderMenuTrigger;
 };
 
 type MenuLevelProps = {
@@ -119,37 +112,39 @@ const findSubmenu = (
 };
 
 const ItemContent = ({
-	item,
-}: {
-	readonly item: MenuItemBase;
-}): JSX.Element => (
+	label,
+	leading,
+	supportingText,
+	trailing,
+}: Pick<
+	MenuItemBase,
+	"label" | "leading" | "supportingText" | "trailing"
+>): JSX.Element => (
 	<>
-		{item.leading ? (
-			<IconSlot aria-hidden="true">{item.leading}</IconSlot>
-		) : null}
+		{leading ? <IconSlot aria-hidden="true">{leading}</IconSlot> : null}
 		<ItemText>
-			<span>{item.label}</span>
-			{item.supportingText ? (
-				<SupportingText>{item.supportingText}</SupportingText>
+			<span>{label}</span>
+			{supportingText ? (
+				<SupportingText>{supportingText}</SupportingText>
 			) : null}
 		</ItemText>
-		{item.trailing ? <Trailing>{item.trailing}</Trailing> : null}
+		{trailing ? <Trailing>{trailing}</Trailing> : null}
 	</>
 );
 
-type LinkItemProps = {
+type MenuItemProps<TKind extends MenuEntry["kind"]> = {
 	readonly color: "standard" | "vibrant";
-	readonly item: Extract<MenuEntry, { kind: "link" }>;
+	readonly item: Extract<MenuEntry, { kind: TKind }>;
+	readonly onCloseAll: (shouldRestoreFocus: boolean) => void;
 	readonly onFocus: () => void;
-	readonly onSelect: () => void;
 };
 
-const LinkItem = ({
+const MenuLinkItem = ({
 	color,
 	item,
+	onCloseAll,
 	onFocus,
-	onSelect,
-}: LinkItemProps): JSX.Element =>
+}: MenuItemProps<"link">): JSX.Element =>
 	item.href === null || item.disabled ? (
 		<Item
 			$color={color}
@@ -170,7 +165,9 @@ const LinkItem = ({
 			$selected={false}
 			as="a"
 			href={item.href}
-			onClick={onSelect}
+			onClick={() => {
+				onCloseAll(true);
+			}}
 			onFocus={onFocus}
 			onPointerEnter={(event) => {
 				if (event.pointerType === "mouse") event.currentTarget.focus();
@@ -180,9 +177,89 @@ const LinkItem = ({
 			tabIndex={-1}
 			target={item.target}
 		>
-			<ItemContent item={item} />
+			<ItemContent
+				label={item.label}
+				leading={item.leading}
+				supportingText={item.supportingText}
+				trailing={item.trailing}
+			/>
 		</Item>
 	);
+
+type MenuButtonItemProps = MenuItemProps<"action" | "submenu"> & {
+	readonly isOpen: boolean;
+	readonly onOpenSubmenu: (itemElement: HTMLButtonElement) => void;
+	readonly submenuId: string;
+};
+
+const MenuButtonItem = ({
+	color,
+	isOpen,
+	item,
+	onCloseAll,
+	onFocus,
+	onOpenSubmenu,
+	submenuId,
+}: MenuButtonItemProps): JSX.Element => {
+	const isSubmenu = item.kind === "submenu";
+	const selected = item.kind === "action" ? item.selected : undefined;
+
+	return (
+		<Item
+			$color={color}
+			$open={isOpen}
+			$selected={selected === true}
+			aria-checked={selected}
+			aria-controls={isOpen ? submenuId : undefined}
+			aria-expanded={isSubmenu ? isOpen : undefined}
+			aria-haspopup={isSubmenu ? "menu" : undefined}
+			disabled={item.disabled}
+			onClick={(event) => {
+				if (item.kind === "submenu") {
+					onOpenSubmenu(event.currentTarget);
+				} else {
+					item.onSelect();
+					onCloseAll(true);
+				}
+			}}
+			onFocus={onFocus}
+			onKeyDown={(event) => {
+				const isRtl = getComputedStyle(event.currentTarget).direction === "rtl";
+				if (!isSubmenu || event.key !== (isRtl ? "ArrowLeft" : "ArrowRight")) {
+					return;
+				}
+
+				event.preventDefault();
+				onOpenSubmenu(event.currentTarget);
+			}}
+			onPointerEnter={(event) => {
+				if (event.pointerType !== "mouse" || item.disabled) return;
+				event.currentTarget.focus();
+				if (isSubmenu) onOpenSubmenu(event.currentTarget);
+			}}
+			role={selected === undefined ? "menuitem" : "menuitemcheckbox"}
+			tabIndex={-1}
+			type="button"
+		>
+			<ItemContent
+				label={item.label}
+				leading={item.leading}
+				supportingText={item.supportingText}
+				trailing={item.trailing}
+			/>
+			{isSubmenu ? (
+				<Chevron>
+					<ChevronRightIcon isAriaHidden={true} />
+				</Chevron>
+			) : null}
+			{selected ? (
+				<IconSlot aria-hidden="true">
+					<CheckIcon isAriaHidden={true} />
+				</IconSlot>
+			) : null}
+		</Item>
+	);
+};
 
 const MenuLevel = ({
 	align = "start",
@@ -276,15 +353,13 @@ const MenuLevel = ({
 			}
 			if (item.kind === "link") {
 				return (
-					<LinkItem
+					<MenuLinkItem
 						color={color}
 						item={item}
 						key={item.id}
+						onCloseAll={onCloseAll}
 						onFocus={() => {
 							setOpenId(null);
-						}}
-						onSelect={() => {
-							onCloseAll(true);
 						}}
 					/>
 				);
@@ -292,74 +367,23 @@ const MenuLevel = ({
 			if (item.kind === "divider" || item.kind === "gap") {
 				return <Separator $gap={item.kind === "gap"} key={item.id} />;
 			}
-			const isSubmenu = item.kind === "submenu";
-			const isOpen = isSubmenu && openId === item.id;
-			const selected = item.kind === "action" ? item.selected : undefined;
+			const isOpen = item.kind === "submenu" && openId === item.id;
 			return (
-				<Item
-					$color={color}
-					$open={isOpen}
-					$selected={selected === true}
-					aria-checked={selected}
-					aria-controls={isOpen ? submenuId : undefined}
-					aria-expanded={isSubmenu ? isOpen : undefined}
-					aria-haspopup={isSubmenu ? "menu" : undefined}
-					disabled={item.disabled}
+				<MenuButtonItem
+					color={color}
+					isOpen={isOpen}
+					item={item}
 					key={item.id}
-					onClick={(event) => {
-						if (item.kind === "submenu") {
-							submenuAnchorRef.current = event.currentTarget;
-							setOpenId(item.id);
-						} else {
-							item.onSelect();
-							onCloseAll(true);
-						}
-					}}
+					onCloseAll={onCloseAll}
 					onFocus={() => {
 						if (!isOpen) setOpenId(null);
 					}}
-					onKeyDown={(event) => {
-						const isRtl =
-							getComputedStyle(event.currentTarget).direction === "rtl";
-						if (
-							!(
-								item.kind === "submenu" &&
-								event.key === (isRtl ? "ArrowLeft" : "ArrowRight")
-							)
-						) {
-							return;
-						}
-
-						event.preventDefault();
-						submenuAnchorRef.current = event.currentTarget;
+					onOpenSubmenu={(itemElement) => {
+						submenuAnchorRef.current = itemElement;
 						setOpenId(item.id);
 					}}
-					onPointerEnter={(event) => {
-						if (event.pointerType !== "mouse" || item.disabled) return;
-						event.currentTarget.focus();
-						if (item.kind !== "submenu") {
-							return;
-						}
-
-						submenuAnchorRef.current = event.currentTarget;
-						setOpenId(item.id);
-					}}
-					role={selected === undefined ? "menuitem" : "menuitemcheckbox"}
-					tabIndex={-1}
-					type="button"
-				>
-					<ItemContent item={item} />
-					{isSubmenu ? (
-						<Chevron>
-							<ChevronRightIcon isAriaHidden={true} />
-						</Chevron>
-					) : null}
-					{selected ? (
-						<IconSlot aria-hidden="true">
-							<CheckIcon isAriaHidden={true} />
-						</IconSlot>
-					) : null}
-				</Item>
+					submenuId={submenuId}
+				/>
 			);
 		});
 
@@ -409,7 +433,7 @@ const Menu = ({
 	label,
 	onClose,
 	placement,
-	trigger,
+	renderTrigger,
 }: MenuProps): JSX.Element => {
 	const rootRef = useRef<HTMLSpanElement>(null);
 	const id = useId();
@@ -425,7 +449,7 @@ const Menu = ({
 	};
 	return (
 		<Root ref={rootRef}>
-			{cloneElement(trigger, {
+			{renderTrigger({
 				"aria-controls": isOpen ? id : undefined,
 				"aria-expanded": isOpen,
 				"aria-haspopup": "menu",

@@ -6,6 +6,7 @@ import Tooltip from "@common/tooltip/Tooltip";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import type { JSX, ReactNode } from "react";
 import styled, { css, keyframes } from "styled-components";
+import { SideSheetHeader, SideSheetTitle } from "./sideSheetHeader";
 
 const FOCUSABLE_SELECTOR =
 	'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
@@ -196,8 +197,8 @@ const Overlay = styled(RadixDialog.Overlay)`
 	inset: 0;
 	z-index: 1100;
 	background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
-	&[data-state="open"] { animation: ${fadeIn} 180ms ease-out; }
-	&[data-state="closed"] { animation: ${fadeOut} 180ms ease-out; pointer-events: none; }
+	&[data-state="open"] { animation: ${fadeIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate); }
+	&[data-state="closed"] { animation: ${fadeOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate); pointer-events: none; }
 	@media (prefers-reduced-motion: reduce) { animation: none !important; }
 `;
 
@@ -214,35 +215,12 @@ const ModalContent = styled(RadixDialog.Content)<{ readonly $width: string }>`
 	border-end-start-radius: var(--md-sys-shape-corner-large);
 	background: var(--md-sys-color-surface-container-low);
 	box-shadow: var(--md-sys-elevation-level-3);
-	&[data-state="open"] { animation: ${slideIn} 180ms ease-out; }
-	&[data-state="closed"] { animation: ${slideOut} 180ms ease-out; pointer-events: none; }
+	&[data-state="open"] { animation: ${slideIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate); }
+	&[data-state="closed"] { animation: ${slideOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate); pointer-events: none; }
 	&:dir(rtl)[data-state="open"] { animation-name: ${slideInRtl}; }
 	&:dir(rtl)[data-state="closed"] { animation-name: ${slideOutRtl}; }
 	@media (prefers-reduced-motion: reduce) { animation: none !important; }
 	@media (forced-colors: active) { border: 1px solid CanvasText; }
-`;
-
-export const SideSheetHeader = styled.div`
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	flex-shrink: 0;
-	padding: 16px 24px;
-`;
-
-export const SideSheetTitle = styled.div.attrs({
-	"aria-level": 2,
-	role: "heading",
-})`
-	min-width: 0;
-	margin: 0;
-	color: var(--md-sys-color-on-surface);
-	font-family: var(--md-sys-typescale-font);
-	font-size: var(--md-sys-typescale-title-large-size);
-	font-weight: var(--md-sys-typescale-title-large-weight);
-	line-height: var(--md-sys-typescale-title-large-line-height);
-	letter-spacing: var(--md-sys-typescale-title-large-tracking);
 `;
 
 export const SideSheetBody = styled.div<{ readonly $disableScroll?: boolean }>`

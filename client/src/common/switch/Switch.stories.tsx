@@ -132,7 +132,7 @@ export const Uncontrolled: Story = {
 export const LongLabel: Story = {
 	args: {
 		label:
-			"Include related pages and all associated sections in the generated report",
+			"Include related people and all associated genealogical events in the generated report",
 	},
 	decorators: [
 		(Story) => (

@@ -1,6 +1,7 @@
+import type { TooltipProps as TooltipProperties } from "@common/tooltip/Tooltip";
 import * as Label from "@radix-ui/react-label";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
-import { type JSX, type LabelHTMLAttributes, memo, type Ref } from "react";
+import type { JSX, LabelHTMLAttributes, Ref } from "react";
 import styled from "styled-components";
 import Tooltip from "../tooltip/Tooltip";
 
@@ -56,56 +57,61 @@ export type LabelRowProps = Omit<
   Alignment of label text
   */
 	textAlign?: "left" | "right";
+	/**
+  Props for the required-tooltip asterisk
+  */
+	tooltipProps?: TooltipProperties;
 };
 
-const LabelRow = memo(
-	({
-		description,
-		endAdornment,
-		floatingLineHeight = "20px",
-		id,
-		isFloating = false,
-		isRequired = false,
-		label,
-		labelAdornment,
-		ref,
-		requiredText = "Required",
-		secondaryLabel,
-		textAlign = "left",
-		...rest
-	}: LabelRowProps): JSX.Element => {
-		return (
-			<Label.Root htmlFor={id} ref={ref} {...rest}>
-				<Row>
-					<Text
-						$floatingLineHeight={floatingLineHeight}
-						$isFloating={isFloating}
-						$textAlign={textAlign}
-					>
-						{label}
-						{labelAdornment}
-						{secondaryLabel ? (
-							<>
-								{" "}
-								<SecondaryText>{secondaryLabel}</SecondaryText>
-							</>
-						) : null}
-						{isRequired ? (
-							<>
-								<VisuallyHidden.Root>{requiredText}</VisuallyHidden.Root>
-								{/* Screen readers get requiredText and the input's required state. */}
-								<RequiredMark aria-hidden="true"> *</RequiredMark>
-							</>
-						) : null}
-					</Text>
-					{description ? <Tooltip.QuestionMark content={description} /> : null}
-					{endAdornment}
-				</Row>
-			</Label.Root>
-		);
-	},
-);
-LabelRow.displayName = "LabelRow";
+const LabelRow = ({
+	description,
+	endAdornment,
+	floatingLineHeight = "20px",
+	id,
+	isFloating = false,
+	isRequired = false,
+	label,
+	labelAdornment,
+	ref,
+	requiredText = "Required",
+	secondaryLabel,
+	textAlign = "left",
+	tooltipProps,
+	...rest
+}: LabelRowProps): JSX.Element => {
+	return (
+		<Label.Root htmlFor={id} ref={ref} {...rest}>
+			<Row>
+				<Text
+					$floatingLineHeight={floatingLineHeight}
+					$isFloating={isFloating}
+					$textAlign={textAlign}
+				>
+					{label}
+					{labelAdornment}
+					{secondaryLabel ? (
+						<>
+							{" "}
+							<SecondaryText>{secondaryLabel}</SecondaryText>
+						</>
+					) : null}
+					{isRequired ? (
+						<>
+							<VisuallyHidden.Root>{requiredText}</VisuallyHidden.Root>
+							<Tooltip.Asterix
+								content="Required"
+								triggerColor="currentColor"
+								{...tooltipProps}
+							/>
+						</>
+					) : null}
+				</Text>
+				{description ? <Tooltip.QuestionMark content={description} /> : null}
+				{endAdornment}
+			</Row>
+		</Label.Root>
+	);
+};
 export default LabelRow;
 
 const Row = styled.div`
@@ -126,7 +132,9 @@ const Text = styled.div<{
 }>`
   color: var(--md-sys-color-on-surface-variant);
   font-size: ${({ $isFloating }) =>
-		$isFloating ? "var(--font-size-xs, 12px)" : "var(--font-size-md, 16px)"};
+		$isFloating
+			? "var(--md-sys-typescale-body-small-size, 12px)"
+			: "var(--md-sys-typescale-body-large-size, 16px)"};
   font-weight: 400;
   line-height: ${({ $floatingLineHeight, $isFloating }) => ($isFloating ? $floatingLineHeight : "1.5rem")};
   letter-spacing: ${({ $isFloating }) => ($isFloating ? "0.025rem" : "0.03125rem")};
@@ -136,17 +144,13 @@ const Text = styled.div<{
   text-overflow: ellipsis;
   white-space: nowrap;
   transition:
-    font-size 150ms cubic-bezier(0.2, 0, 0, 1),
-    line-height 150ms cubic-bezier(0.2, 0, 0, 1),
-    color 150ms cubic-bezier(0.2, 0, 0, 1);
+    font-size var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+    line-height var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-`;
-
-const RequiredMark = styled.span`
-  color: inherit;
 `;
 
 const SecondaryText = styled.span`

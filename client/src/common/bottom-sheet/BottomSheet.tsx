@@ -7,7 +7,6 @@ import {
 	type JSX,
 	type PointerEvent,
 	type ReactNode,
-	useCallback,
 	useId,
 	useRef,
 	useState,
@@ -63,7 +62,7 @@ const BottomSheet = ({
 	}
 
 	// The surface mounts only while open, so clear leftover drag state on attach.
-	const attachSurface = useCallback((surface: HTMLDivElement | null): void => {
+	const attachSurface = (surface: HTMLDivElement | null): void => {
 		surfaceRef.current = surface;
 		if (surface === null) {
 			return;
@@ -71,7 +70,7 @@ const BottomSheet = ({
 
 		dragRef.current = null;
 		suppressClickRef.current = false;
-	}, []);
+	};
 
 	const startDrag = (event: PointerEvent<HTMLButtonElement>): void => {
 		const surface = surfaceRef.current;
@@ -263,13 +262,16 @@ export default BottomSheet;
 const fadeIn = keyframes`from { opacity: 0; } to { opacity: 1; }`;
 const fadeOut = keyframes`from { opacity: 1; } to { opacity: 0; }`;
 
+const slideIn = keyframes`from { translate: 0 100%; } to { translate: 0 0; }`;
+const slideOut = keyframes`from { translate: 0 0; } to { translate: 0 100%; }`;
+
 const Overlay = styled(RadixDialog.Overlay)`
 	position: fixed;
 	inset: 0;
 	z-index: 1100;
 	background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
-	&[data-state="open"] { animation: ${fadeIn} 180ms ease-out; }
-	&[data-state="closed"] { animation: ${fadeOut} 180ms ease-out; pointer-events: none; }
+	&[data-state="open"] { animation: ${fadeIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate); }
+	&[data-state="closed"] { animation: ${fadeOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate); pointer-events: none; }
 	@media (prefers-reduced-motion: reduce) { animation: none !important; }
 `;
 
@@ -299,9 +301,9 @@ const Surface = styled.div<{
 	background: var(--md-sys-color-surface-container-low);
 	color: var(--md-sys-color-on-surface);
 	box-shadow: var(--md-sys-elevation-level-3);
-	transition: ${({ $dragging }) => ($dragging ? "none" : "height 180ms ease-out, transform 180ms ease-out")};
-	&[data-state="open"] { animation: ${fadeIn} 180ms ease-out; }
-	&[data-state="closed"] { animation: ${fadeOut} 180ms ease-out; pointer-events: none; }
+	transition: ${({ $dragging }) => ($dragging ? "none" : "height var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard), transform var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard)")};
+	&[data-state="open"] { animation: ${slideIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate); }
+	&[data-state="closed"] { animation: ${slideOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate); pointer-events: none; }
 	@media (min-width: 641px) {
 		width: min(640px, calc(100% - 112px));
 		height: ${({ $expanded }) => ($expanded ? "calc(100dvh - 56px)" : "auto")};

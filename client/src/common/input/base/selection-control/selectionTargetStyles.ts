@@ -32,7 +32,7 @@ export const selectionTargetStyles = css`
 		content: "";
 		opacity: 0;
 		transform: scale(0.8);
-		transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1),
-			transform 150ms cubic-bezier(0.2, 0, 0, 1);
+		transition: opacity var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard),
+			transform var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard);
 	}
 `;

@@ -1,3 +1,4 @@
+import IconButton from "@common/button/icon-button/IconButton";
 import {
 	CloseIcon,
 	DialogInfoIcon,
@@ -87,47 +88,12 @@ const getIcon = (variant: Variant): JSX.Element | null => ICONS[variant];
 const MaxWidth: Record<Size, string> = {
 	lg: "80dvw",
 	md: "70dvw",
-	sm: "50dvw",
+	// Material's maximum. The larger sizes hold tables and forms with columns.
+	sm: "35rem",
 	xl: "95dvw",
 };
 
 const getMaxWidth = (size: Size): string => MaxWidth[size];
-
-const DialogFooter = ({
-	buttons,
-	extra,
-	footer,
-	footerMessage,
-	leftMenu,
-}: Pick<
-	DialogProps,
-	"buttons" | "extra" | "footer" | "footerMessage" | "leftMenu"
->): JSX.Element | null => {
-	const hasStructuredFooter =
-		buttons !== undefined ||
-		extra !== undefined ||
-		footerMessage !== undefined ||
-		leftMenu !== undefined;
-
-	if (hasStructuredFooter) {
-		return (
-			<Footer>
-				<FooterMessage aria-live="polite">{footerMessage}</FooterMessage>
-				<FooterButtonRow>
-					{leftMenu ? <FooterLeftMenu>{leftMenu}</FooterLeftMenu> : null}
-					{buttons}
-				</FooterButtonRow>
-				{extra ?? null}
-			</Footer>
-		);
-	}
-
-	return footer === undefined ? null : (
-		<Footer>
-			<FooterRow>{footer}</FooterRow>
-		</Footer>
-	);
-};
 
 /**
  * A controlled, accessible dialog using Radix UI.
@@ -187,7 +153,6 @@ const Dialog = ({
 						<CloseButton
 							aria-label={closeButtonProps?.["aria-label"] ?? "Close dialog"}
 							{...closeButtonProps}
-							type={closeButtonProps?.type ?? "button"}
 						>
 							<CloseIcon isAriaHidden={true} isFocusable={false} />
 						</CloseButton>
@@ -198,6 +163,41 @@ const Dialog = ({
 	);
 };
 export default Dialog;
+
+const DialogFooter = ({
+	buttons,
+	extra,
+	footer,
+	footerMessage,
+	leftMenu,
+}: Pick<
+	DialogProps,
+	"buttons" | "extra" | "footer" | "footerMessage" | "leftMenu"
+>): JSX.Element | null => {
+	const hasStructuredFooter =
+		buttons !== undefined ||
+		extra !== undefined ||
+		footerMessage !== undefined ||
+		leftMenu !== undefined;
+
+	if (hasStructuredFooter) {
+		return (
+			<Footer>
+				<FooterMessage aria-live="polite">{footerMessage}</FooterMessage>
+				<FooterButtonRow>
+					{leftMenu ? <FooterLeftMenu>{leftMenu}</FooterLeftMenu> : null}
+					{buttons}
+				</FooterButtonRow>
+				{extra ?? null}
+			</Footer>
+		);
+	}
+	return footer === undefined ? null : (
+		<Footer>
+			<FooterRow>{footer}</FooterRow>
+		</Footer>
+	);
+};
 
 /*
 ---------------- Styled Components ----------------
@@ -224,11 +224,11 @@ const Overlay = styled(RadixDialog.Overlay)`
 
   &[data-state='closed'] {
     pointer-events: none;
-    animation: ${fadeOut} 160ms ease both;
+    animation: ${fadeOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate) both;
   }
 
   &[data-state='open'] {
-    animation: ${fadeIn} 160ms ease both;
+    animation: ${fadeIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -246,7 +246,7 @@ const Content = styled(RadixDialog.Content)<{ "data-size": Size }>`
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
   border-radius: 28px;
-  box-shadow: var(--shadow-elevated);
+  box-shadow: var(--md-sys-elevation-level-3);
   max-width: ${({ "data-size": s }) => `max(20rem, ${getMaxWidth(s)})`};
   max-height: calc(100dvh - 2rem);
   min-height: min(8.75rem, calc(100dvh - 2rem));
@@ -277,11 +277,11 @@ const Content = styled(RadixDialog.Content)<{ "data-size": Size }>`
 
   &[data-state='closed'] {
     pointer-events: none;
-    animation: ${fadeOut} 160ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: ${fadeOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate) both;
   }
 
   &[data-state='open'] {
-    animation: ${fadeIn} 160ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: ${fadeIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -344,7 +344,8 @@ const Footer = styled.footer`
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 0.35rem;
+  --footer-gap: 0.35rem;
+  gap: var(--footer-gap);
   padding: 0.5rem 1.5rem 1.5rem;
   width: 100%;
 `;
@@ -357,8 +358,10 @@ const FooterRow = styled.div`
 
 const FooterMessage = styled.div`
   color: var(--md-sys-color-error);
+
+  /* Kept in the page so screen readers announce a new message. Cancels the gap. */
   &:empty {
-    display: none;
+    margin-bottom: calc(-1 * var(--footer-gap));
   }
 `;
 
@@ -382,26 +385,10 @@ const FooterLeftMenu = styled.div`
   margin-right: auto;
 `;
 
-const CloseButton = styled.button`
+const CloseButton = styled(IconButton)`
   position: absolute;
   top: 1rem;
   right: 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 48px;
   height: 48px;
-  padding: 0;
-  border-radius: 50%;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--md-sys-color-on-surface-variant);
-  &:hover {
-    background: color-mix(in srgb, currentColor 8%, transparent);
-  }
-  &:disabled {
-    opacity: 0.38;
-    cursor: not-allowed;
-  }
 `;

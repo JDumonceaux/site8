@@ -1,9 +1,17 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { format } from "date-fns";
 import { useRef, useState } from "react";
 import { vi } from "vitest";
 import { userEvent as browserUser, page } from "vitest/browser";
 import DatePicker from "./DatePicker";
+import "@styles/theme.css";
 
 afterEach(cleanup);
 
@@ -136,7 +144,9 @@ describe("DatePicker modal draft", () => {
 
 			await user.click(trigger);
 			const savedDate = view.getByRole("button", { name: "January 15, 2020" });
-			expect(savedDate).toHaveAttribute("aria-selected", "true");
+			expect(
+				page.getByRole("gridcell", { selected: true }).element(),
+			).toContainElement(savedDate);
 			expect(savedDate).toHaveFocus();
 			await user.click(view.getByRole("button", { name: "OK" }));
 			expect(PROPERTIES.onSelect).toHaveBeenCalledExactlyOnceWith("01/15/2020");
@@ -144,7 +154,131 @@ describe("DatePicker modal draft", () => {
 	);
 });
 
+describe("DatePicker calendar", () => {
+	it("jumps to a year and keeps the month", async () => {
+		const view = render(<DatePicker {...PROPERTIES} value="02/29/2020" />);
+		const year = view.getByRole("combobox", { name: "Year" });
+		expect(year).toHaveValue("2020");
+		await userEvent.selectOptions(year, "1890");
+		expect(view.getByRole("grid", { name: "February 1890" })).toBeVisible();
+	});
+
+	it("offers the year shown even when it is outside the usual range", () => {
+		const view = render(<DatePicker {...PROPERTIES} value="05/01/1066" />);
+		expect(view.getByRole("combobox", { name: "Year" })).toHaveValue("1066");
+	});
+
+	it("has one tab stop, which follows the month shown", async () => {
+		const view = render(<DatePicker {...PROPERTIES} />);
+		const getTabStops = () =>
+			within(view.getByRole("grid"))
+				.getAllByRole("button")
+				.filter(({ tabIndex }) => tabIndex === 0)
+				.map((day) => day.getAttribute("aria-label"));
+		expect(getTabStops()).toEqual(["January 15, 2020"]);
+		await userEvent.click(view.getByRole("button", { name: "Next month" }));
+		expect(getTabStops()).toEqual(["February 1, 2020"]);
+	});
+
+	it.each([
+		["{ArrowLeft}", "January 30, 2020"],
+		["{ArrowRight}", "February 1, 2020"],
+		["{ArrowUp}", "January 24, 2020"],
+		["{ArrowDown}", "February 7, 2020"],
+		["{Home}", "January 26, 2020"],
+		["{End}", "February 1, 2020"],
+		["{PageUp}", "December 31, 2019"],
+		["{PageDown}", "February 29, 2020"],
+		["{Shift>}{PageUp}{/Shift}", "January 31, 2019"],
+		["{Shift>}{PageDown}{/Shift}", "January 31, 2021"],
+	])("moves focus by date with %s", async (keys, expected) => {
+		const view = render(<DatePicker {...PROPERTIES} value="01/31/2020" />);
+		await userEvent.keyboard(keys);
+		const day = view.getByRole("button", { name: expected });
+		expect(day).toHaveFocus();
+		expect(day).toHaveAttribute("tabindex", "0");
+	});
+
+	it("keeps moving past the last week shown", async () => {
+		const view = render(<DatePicker {...PROPERTIES} />);
+		await userEvent.keyboard("{ArrowDown>6/}");
+		expect(
+			view.getByRole("button", { name: "February 26, 2020" }),
+		).toHaveFocus();
+	});
+
+	it("describes the grid and marks the selected day and today", () => {
+		const today = new Date();
+		const view = render(
+			<DatePicker {...PROPERTIES} value={format(today, "MM/dd/yyyy")} />,
+		);
+		expect(view.getAllByRole("row")).toHaveLength(7);
+		expect(view.getByRole("columnheader", { name: "Sunday" })).toBeVisible();
+		const day = view.getByRole("button", {
+			name: format(today, "MMMM d, yyyy"),
+		});
+		expect(day).toHaveAttribute("aria-current", "date");
+		expect(
+			page.getByRole("gridcell", { selected: true }).element(),
+		).toContainElement(day);
+	});
+
+	it("does not take a two-digit year as a date", () => {
+		const onSelect = vi.fn();
+		const view = render(
+			<DatePicker
+				{...PROPERTIES}
+				onSelect={onSelect}
+				value=""
+				variant="input"
+			/>,
+		);
+		const input = view.getByRole("textbox", { name: "Date" });
+		fireEvent.change(input, { target: { value: "1/2/90" } });
+		fireEvent.blur(input);
+		expect(input).toHaveAttribute("aria-invalid", "true");
+		expect(onSelect).not.toHaveBeenCalled();
+	});
+
+	it("keeps focus on a day of the next month that is clicked", async () => {
+		const view = render(<DatePicker {...PROPERTIES} variant="modal" />);
+		await userEvent.click(
+			view.getByRole("button", { name: "February 8, 2020" }),
+		);
+		expect(view.getByRole("grid", { name: "February 2020" })).toBeVisible();
+		expect(
+			view.getByRole("button", { name: "February 8, 2020" }),
+		).toHaveFocus();
+	});
+});
+
 describe("DatePicker synchronization", () => {
+	it("opens without a navigation tooltip", async () => {
+		const view = render(<DatePicker {...PROPERTIES} variant="modal" />);
+		expect(
+			view.getByRole("button", { name: "January 15, 2020" }),
+		).toHaveFocus();
+		await expect(
+			view.findByRole("tooltip", undefined, { timeout: 200 }),
+		).rejects.toThrow("Unable to find role");
+	});
+
+	it.each(["Previous month", "Next month"])(
+		"keeps the %s tooltip inside the dialog",
+		async (name) => {
+			const view = render(<DatePicker {...PROPERTIES} variant="modal" />);
+			await userEvent.hover(view.getByRole("button", { name }));
+			const tooltip = await view.findByRole("tooltip", { name });
+			const content = tooltip.closest("[data-radix-popper-content-wrapper]");
+			await waitFor(() => {
+				const bounds = content?.getBoundingClientRect();
+				const panel = view.getByRole("dialog").getBoundingClientRect();
+				expect(bounds?.left).toBeGreaterThanOrEqual(panel.left);
+				expect(bounds?.right).toBeLessThanOrEqual(panel.right);
+			});
+		},
+	);
+
 	it("shows navigation tooltips inside the top-layer calendar without blocking navigation", async () => {
 		const user = userEvent.setup();
 		const view = render(<DatePicker {...PROPERTIES} />);
@@ -170,7 +304,7 @@ describe("DatePicker synchronization", () => {
 			).toBe(true);
 		});
 		await user.click(view.getByRole("button", { name: "Next month" }));
-		expect(view.getByText("February 2020")).toBeVisible();
+		expect(view.getByRole("grid", { name: "February 2020" })).toBeVisible();
 	});
 
 	it("fits a narrow viewport without clipping or horizontal calendar overflow", async () => {
@@ -220,13 +354,13 @@ describe("DatePicker synchronization", () => {
 	it("preserves navigation until the selected value changes and retains the month for invalid values", () => {
 		const view = render(<DatePicker {...PROPERTIES} />);
 		fireEvent.click(view.getByRole("button", { name: "Next month" }));
-		expect(view.getByText("February 2020")).toBeVisible();
+		expect(view.getByRole("grid", { name: "February 2020" })).toBeVisible();
 		view.rerender(<DatePicker {...PROPERTIES} />);
-		expect(view.getByText("February 2020")).toBeVisible();
+		expect(view.getByRole("grid", { name: "February 2020" })).toBeVisible();
 		view.rerender(<DatePicker {...PROPERTIES} value="03/10/2021" />);
-		expect(view.getByText("March 2021")).toBeVisible();
+		expect(view.getByRole("grid", { name: "March 2021" })).toBeVisible();
 		view.rerender(<DatePicker {...PROPERTIES} value="invalid" />);
-		expect(view.getByText("March 2021")).toBeVisible();
+		expect(view.getByRole("grid", { name: "March 2021" })).toBeVisible();
 	});
 
 	it("selects a date and supports Escape and outside-click dismissal", () => {
@@ -305,4 +439,16 @@ describe("DatePicker synchronization", () => {
 		fireEvent.keyDown(input, { key: "Enter" });
 		expect(onSelect).toHaveBeenCalledWith("03/10/2021");
 	});
+});
+
+it.each([
+	["docked", false],
+	["modal", true],
+] as const)("dims the page behind the %s picker: %s", (variant, isDimmed) => {
+	const view = render(<DatePicker {...PROPERTIES} variant={variant} />);
+	const { backgroundColor } = getComputedStyle(
+		view.getByRole("dialog"),
+		"::backdrop",
+	);
+	expect(backgroundColor !== "rgba(0, 0, 0, 0)").toBe(isDimmed);
 });

@@ -167,7 +167,10 @@ const sizeStyles: Record<Size, ReturnType<typeof css>> = {
 	`,
 };
 
-const StyledButton = styled.button<StyledButtonProperties>`
+/**
+For elements that must look like a button. Use Button for actions.
+*/
+export const StyledButton = styled.button<StyledButtonProperties>`
 	position: relative;
 	isolation: isolate;
 	display: inline-flex;

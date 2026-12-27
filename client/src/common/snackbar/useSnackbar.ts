@@ -1,7 +1,6 @@
 import { SNACKBAR_DEFAULT_DURATION } from "@lib/utils/constants";
 import { hideSnackbar, showSnackbar } from "@store/snackbarSlice";
 import { useAppDispatch } from "@store/store";
-import { useCallback } from "react";
 
 export const SnackbarVariants = {
 	ERROR: "error",
@@ -37,49 +36,43 @@ so a component that sends one doesn't re-render when it opens or closes.
 const useSnackbar = (): UseSnackbarReturn => {
 	const dispatch = useAppDispatch();
 
-	const show = useCallback(
-		(
-			variant: SnackbarVariant,
-			contents: Snackbar["contents"],
-			openDurationMs = SNACKBAR_DEFAULT_DURATION,
-		) => {
-			dispatch(
-				showSnackbar({
-					contents,
-					isOpen: true,
-					openDurationMs,
-					showCloseButton: true,
-					variant,
-				}),
-			);
-		},
-		[dispatch],
-	);
+	const show = (
+		variant: SnackbarVariant,
+		contents: Snackbar["contents"],
+		openDurationMs = SNACKBAR_DEFAULT_DURATION,
+	) => {
+		dispatch(
+			showSnackbar({
+				contents,
+				isOpen: true,
+				openDurationMs,
+				showCloseButton: true,
+				variant,
+			}),
+		);
+	};
 
-	const setErrorMessage = useCallback<UseSnackbarReturn["setErrorMessage"]>(
-		(contents, duration) => {
-			show(SnackbarVariants.ERROR, contents, duration);
-		},
-		[show],
-	);
+	const setErrorMessage: UseSnackbarReturn["setErrorMessage"] = (
+		contents,
+		duration,
+	) => {
+		show(SnackbarVariants.ERROR, contents, duration);
+	};
 
-	const setMessage = useCallback<UseSnackbarReturn["setMessage"]>(
-		(contents, duration) => {
-			show(SnackbarVariants.INFO, contents, duration);
-		},
-		[show],
-	);
+	const setMessage: UseSnackbarReturn["setMessage"] = (contents, duration) => {
+		show(SnackbarVariants.INFO, contents, duration);
+	};
 
-	const setSuccessMessage = useCallback<UseSnackbarReturn["setSuccessMessage"]>(
-		(contents, duration) => {
-			show(SnackbarVariants.SUCCESS, contents, duration);
-		},
-		[show],
-	);
+	const setSuccessMessage: UseSnackbarReturn["setSuccessMessage"] = (
+		contents,
+		duration,
+	) => {
+		show(SnackbarVariants.SUCCESS, contents, duration);
+	};
 
-	const closeSnackbar = useCallback(() => {
+	const closeSnackbar = () => {
 		dispatch(hideSnackbar());
-	}, [dispatch]);
+	};
 
 	return {
 		closeSnackbar,

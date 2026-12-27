@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { CSSProperties } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { userEvent as browserUser, page } from "vitest/browser";
 import { emulateMedia } from "../../test/displayModes";
 import AppBar from "./AppBar";
 
@@ -121,6 +121,22 @@ describe("AppBar", () => {
 		await expectBackground("rgb(2, 2, 2)");
 		window.scrollTo(0, 0);
 		await expectBackground("rgb(1, 1, 1)");
+	});
+
+	it("tints the hovered menu button once", async () => {
+		renderAppBar();
+		const button = screen.getByRole("button", {
+			name: "Toggle navigation menu",
+		});
+		button.style.setProperty("--md-sys-color-on-surface", "rgb(0, 0, 0)");
+		await browserUser.hover(button);
+		await waitFor(() => {
+			expect(getComputedStyle(button, "::after").opacity).toBe("0.08");
+		});
+		await Promise.all(
+			button.getAnimations().map(async ({ finished }) => finished),
+		);
+		expect(getComputedStyle(button).backgroundColor).toBe("rgba(0, 0, 0, 0)");
 	});
 
 	it("supports center-aligned and leading/trailing content", () => {

@@ -4,6 +4,14 @@ import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import type { TestsSection, TestsSectionGroup } from "@site8/shared";
 import { type JSX, useCallback, useState } from "react";
 import styled from "styled-components";
+import * as v from "valibot";
+
+// What TestItem puts on the drag. Anything can be dropped here, so check it.
+const DragDataSchema = v.pipe(
+	v.string(),
+	v.parseJson(),
+	v.object({ currentGroupId: v.number(), itemId: v.number() }),
+);
 
 type SectionsGroupsListProps = {
 	readonly onMoveItem?: (
@@ -91,23 +99,14 @@ const SectionsGroupsList = ({
 											event.preventDefault();
 											setDragOverGroupId(null);
 
-											try {
-												const data = JSON.parse(
-													event.dataTransfer.getData("application/json"),
-												) as { currentGroupId: number; itemId: number };
-												if (
-													onMoveItem &&
-													data.itemId &&
-													data.currentGroupId !== group.id
-												) {
-													onMoveItem(
-														data.itemId,
-														group.id,
-														data.currentGroupId,
-													);
-												}
-											} catch {
-												// Invalid drag data
+											const data = v.safeParse(
+												DragDataSchema,
+												event.dataTransfer.getData("application/json"),
+											);
+											if (!data.success) return;
+											const { currentGroupId, itemId } = data.output;
+											if (currentGroupId !== group.id) {
+												onMoveItem?.(itemId, group.id, currentGroupId);
 											}
 										};
 

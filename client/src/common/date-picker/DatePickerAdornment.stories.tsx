@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import type { ComponentProps, JSX } from "react";
 import { useArgs } from "storybook/preview-api";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import DatePickerAdornment from "./DatePickerAdornment";
 
 type AdornmentProps = ComponentProps<typeof DatePickerAdornment>;
@@ -50,7 +50,10 @@ export const Docked: Story = {
 		await userEvent.click(
 			canvas.getByRole("button", { name: "Open date picker" }),
 		);
-		await expect(await canvas.findByRole("dialog")).toBeVisible();
+		// It fades in, so it is not visible on the first frame.
+		await waitFor(async () => {
+			await expect(canvas.getByRole("dialog")).toBeVisible();
+		});
 	},
 };
 export const Modal: Story = { args: { isOpen: true, variant: "modal" } };

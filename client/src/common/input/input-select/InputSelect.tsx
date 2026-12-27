@@ -1,7 +1,7 @@
 import { ExpandIcon } from "@common/icons";
 import useGetId from "@hooks/useGetId";
 import type { ListItem } from "@types";
-import { type JSX, type SelectHTMLAttributes, useEffect, useRef } from "react";
+import { type JSX, type SelectHTMLAttributes, useEffect } from "react";
 import styled from "styled-components";
 import type { FieldWrapperProps as FieldWrapperProperties } from "../base/field-wrapper/FieldWrapper";
 import HorizontalFieldWrapper from "../base/field-wrapper/HorizontalFieldWrapper";
@@ -13,8 +13,21 @@ import {
 	withRequiredHint,
 } from "../base/footer-row/fieldFeedback";
 
+/**
+Whether the chosen option has something to show: not missing, blank or an empty list.
+*/
+const hasOptionLabel = (
+	dataList: readonly ListItem[] | undefined,
+	value: InputSelectProperties["value"],
+): boolean => {
+	const option = dataList?.find((item) => String(item.value) === String(value));
+	const label = option?.display ?? option?.value;
+	return Array.isArray(label)
+		? label.length > 0
+		: label !== undefined && label !== "";
+};
+
 type InputSelectProperties = {
-	readonly allowedCharacters?: RegExp;
 	readonly dataList?: readonly ListItem[];
 	readonly isAlert?: boolean;
 	readonly isShowBlankOption?: boolean;
@@ -30,21 +43,6 @@ type InputSelectProperties = {
 	readonly variant?: TextFieldVariant;
 } & FieldWrapperProperties &
 	SelectHTMLAttributes<HTMLSelectElement>;
-
-const hasSelectedDisplayValue = (
-	dataList: InputSelectProperties["dataList"],
-	value: InputSelectProperties["value"],
-	isShowBlankOption: boolean,
-): boolean => {
-	if (isShowBlankOption && value === "") return false;
-	const selectedOption = dataList?.find(
-		(item) => String(item.value) === String(value),
-	);
-	return (
-		selectedOption !== undefined &&
-		(selectedOption.display ?? selectedOption.value) !== ""
-	);
-};
 
 // Implicit aria-role ⇒ 'combobox' or 'listbox'
 // https://www.w3.org/TR/html-aria/#docconformance
@@ -81,8 +79,6 @@ const InputSelect = ({
 	...rest
 }: InputSelectProperties): JSX.Element | null => {
 	const currentId = useGetId(id);
-	const temporaryRef = useRef<HTMLSelectElement>(null);
-	const selectRef = ref ?? temporaryRef;
 	useEffect(() => {
 		if (!CSS.supports("appearance", "base-select")) return undefined;
 		const select = document.querySelector(`#${CSS.escape(currentId)}`);
@@ -97,6 +93,9 @@ const InputSelect = ({
 			globalThis.removeEventListener("keydown", handleEscape, true);
 		};
 	}, [currentId]);
+	const hasSelectedDisplayValue =
+		!(isShowBlankOption && rest.value === "") &&
+		hasOptionLabel(dataList, rest.value);
 	const isResolvedIsRequired = isRequired === true || required;
 	const fieldMessages = withRequiredHint(messages, isResolvedIsRequired);
 	const feedback = getFieldFeedback(
@@ -109,13 +108,19 @@ const InputSelect = ({
 	// commonProps includes wrapper props (errors, labelProps, etc.) plus select attrs
 	const commonProperties = {
 		...rest,
+		compact,
 		counterId: feedback.counterId,
 		disabled,
+		endAdornment,
+		endAdornmentProps,
 		errors,
+		fieldLength: String(rest.value).length,
 		fillAvailableHeight,
 		footerEndAdornment,
+		isRequired: isResolvedIsRequired,
 		isShowCounter,
 		label,
+		labelProps: { ...labelProps, htmlFor: currentId },
 		maxLength,
 		messageAdornment,
 		messageId: feedback.messageId,
@@ -123,27 +128,15 @@ const InputSelect = ({
 		secondaryLabel,
 		startAdornment,
 		startAdornmentProps,
-		...(compact !== undefined && { compact }),
-		...(endAdornment !== undefined && { endAdornment }),
-		...(endAdornmentProps !== undefined && { endAdornmentProps }),
-		fieldLength: String(rest.value).length,
-		isRequired: isResolvedIsRequired,
-		labelProps: { ...labelProps, htmlFor: currentId },
 	};
 
 	return (
 		<WrapperComponent
 			{...commonProperties}
 			variant={variant}
-			{...(labelPlacement === "top" && {
-				hasPlaceholder:
-					Boolean(placeholder) ||
-					hasSelectedDisplayValue(dataList, rest.value, isShowBlankOption),
-			})}
-			{...(labelPlacement === "left" && {
-				labelAlign,
-				labelWidth,
-			})}
+			{...(labelPlacement === "left"
+				? { labelAlign, labelWidth }
+				: { hasPlaceholder: Boolean(placeholder) || hasSelectedDisplayValue })}
 		>
 			<SelectContainer>
 				<StyledSelect
@@ -153,7 +146,7 @@ const InputSelect = ({
 					aria-invalid={feedback.hasError || rest["aria-invalid"]}
 					disabled={disabled}
 					id={currentId}
-					ref={selectRef}
+					ref={ref}
 					required={isResolvedIsRequired}
 				>
 					<SelectOptions
@@ -214,7 +207,7 @@ const SelectArrow = styled.span`
 const StyledSelect = styled.select<{ $isAlert: boolean }>`
   height: 3.5rem;
   min-width: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--md-sys-typescale-body-large-size);
   font-family: inherit;
   letter-spacing: 0.03125rem;
   color: ${({ $isAlert }) =>
@@ -273,8 +266,8 @@ const StyledSelect = styled.select<{ $isAlert: boolean }>`
       }
 
       option:focus-visible {
-        outline: 2px solid var(--md-sys-color-primary);
-        outline-offset: -2px;
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: -3px;
       }
 
       /* On the selected background, primary is too close in the high-contrast theme. */

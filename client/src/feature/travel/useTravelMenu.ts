@@ -1,26 +1,18 @@
 import { createQueryHook } from "@hooks/createQueryHook";
 import { ServiceUrl } from "@lib/utils/constants";
 import type { MenuItem } from "@site8/shared";
+import type { Menu } from "@types";
 import { useMemo } from "react";
 
-// Travel menu response type
-type TravelMenuResponse = {
-	items: MenuItem[];
-	metadata: {
-		title: string;
-	};
-};
-
 // Create the travel menu query hook using the factory
-const useTravelMenuQuery = createQueryHook<TravelMenuResponse>({
+const useTravelMenuQuery = createQueryHook<Menu>({
 	endpoint: `${ServiceUrl.ENDPOINT_TRAVEL}/menu`,
 	queryKey: ["travel-menu"],
 });
 
 type UseTravelMenuReturn = {
-	data?: TravelMenuResponse;
+	data?: Menu;
 	error: unknown;
-	findMenuItem: (id: number) => MenuItem | undefined;
 	isError: boolean;
 	isLoading: boolean;
 	rootMenuItems: MenuItem[];
@@ -29,35 +21,12 @@ type UseTravelMenuReturn = {
 const useTravelMenu = (): UseTravelMenuReturn => {
 	const { data, error, isError, isLoading } = useTravelMenuQuery();
 
-	// Recursively search for a menu item by ID
-	const findMenuItemRecursive = (
-		items: MenuItem[],
-		id: number,
-	): MenuItem | undefined => {
-		for (const item of items) {
-			if (item.id === id) {
-				return item;
-			}
-			if (item.items == null) continue;
-			const found = findMenuItemRecursive(item.items, id);
-			if (found != null) return found;
-		}
-		return undefined;
-	};
-
-	const findMenuItem = (id: number): MenuItem | undefined => {
-		return data?.items == null
-			? undefined
-			: findMenuItemRecursive(data.items, id);
-	};
-
 	// Get root level menu items (countries) - memoized to prevent re-renders
 	const rootMenuItems = useMemo(() => data?.items ?? [], [data?.items]);
 
 	return {
 		data,
 		error,
-		findMenuItem,
 		isError,
 		isLoading,
 		rootMenuItems,

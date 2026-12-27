@@ -1,5 +1,6 @@
 import Input from "@common/input/Input";
 import Menu from "@common/menus/Menu";
+import type { RenderMenuTrigger } from "@common/menus/menuTrigger";
 import PopoverPanel from "@common/menus/PopoverPanel";
 import SideSheet from "@common/side-sheet/SideSheet";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
@@ -9,7 +10,11 @@ import Dialog from "./Dialog";
 
 afterEach(cleanup);
 
-const trigger = <button type="button">Open</button>;
+const renderTrigger: RenderMenuTrigger = (triggerProps) => (
+	<button type="button" {...triggerProps}>
+		Open
+	</button>
+);
 
 const PopoverPanelHost = () => {
 	const [isOpen, setIsOpen] = useState(true);
@@ -18,7 +23,7 @@ const PopoverPanelHost = () => {
 			isOpen={isOpen}
 			label="Actions"
 			onClose={() => setIsOpen(false)}
-			trigger={trigger}
+			renderTrigger={renderTrigger}
 		>
 			<button role="menuitem" type="button">
 				One
@@ -35,7 +40,7 @@ const MenuHost = () => {
 			items={[{ id: "a", kind: "action", label: "One", onSelect: vi.fn() }]}
 			label="Actions"
 			onClose={() => setIsOpen(false)}
-			trigger={trigger}
+			renderTrigger={renderTrigger}
 		/>
 	);
 };

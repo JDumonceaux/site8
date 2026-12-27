@@ -1,5 +1,5 @@
 import type { FieldError } from "@types";
-import { type JSX, memo, type ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 import styled from "styled-components";
 import { type FieldMessages, getFieldFeedback } from "./fieldFeedback";
@@ -42,62 +42,59 @@ export type FooterRowProps = {
 	messages?: FieldMessages;
 };
 
-const FooterRow = memo(
-	({
-		compact = false,
-		counterId,
-		disabled = false,
+const FooterRow = ({
+	compact = false,
+	counterId,
+	disabled = false,
+	errors,
+	fieldLength = 0,
+	footerEndAdornment,
+	isShowCounter = false,
+	maxLength = 0,
+	messageAdornment,
+	messageId,
+	messages,
+}: FooterRowProps): JSX.Element | null => {
+	if (compact) {
+		return null;
+	}
+
+	const { message: footerMessage, tone: messageTone } = getFieldFeedback({
 		errors,
-		fieldLength = 0,
-		footerEndAdornment,
-		isShowCounter = false,
-		maxLength = 0,
-		messageAdornment,
-		messageId,
 		messages,
-	}: FooterRowProps): JSX.Element | null => {
-		if (compact) {
-			return null;
-		}
+	});
 
-		const { message: footerMessage, tone: messageTone } = getFieldFeedback({
-			errors,
-			messages,
-		});
-
-		return (
-			<Row $disabled={disabled}>
-				<MessageText
-					$disabled={disabled}
-					$tone={messageTone}
-					id={messageId}
-					role={messageTone === "error" && !disabled ? "alert" : undefined}
-				>
-					{footerMessage && messageAdornment ? (
-						<MessageContent>
-							<span>{footerMessage}</span>
-							{messageAdornment}
-						</MessageContent>
-					) : (
-						footerMessage
-					)}
-				</MessageText>
-				<EndContent>
-					{isShowCounter ? (
-						<Counter
-							aria-label={`Character count: ${fieldLength} of ${maxLength}`}
-							id={counterId}
-						>{`${fieldLength}/${maxLength}`}</Counter>
-					) : null}
-					{footerEndAdornment ? (
-						<FooterEndAdornment>{footerEndAdornment}</FooterEndAdornment>
-					) : null}
-				</EndContent>
-			</Row>
-		);
-	},
-);
-FooterRow.displayName = "FooterRow";
+	return (
+		<Row $disabled={disabled}>
+			<MessageText
+				$disabled={disabled}
+				$tone={messageTone}
+				id={messageId}
+				role={messageTone === "error" && !disabled ? "alert" : undefined}
+			>
+				{footerMessage && messageAdornment ? (
+					<MessageContent>
+						<span>{footerMessage}</span>
+						{messageAdornment}
+					</MessageContent>
+				) : (
+					footerMessage
+				)}
+			</MessageText>
+			<EndContent>
+				{isShowCounter ? (
+					<Counter
+						aria-label={`Character count: ${fieldLength} of ${maxLength}`}
+						id={counterId}
+					>{`${fieldLength}/${maxLength}`}</Counter>
+				) : null}
+				{footerEndAdornment ? (
+					<FooterEndAdornment>{footerEndAdornment}</FooterEndAdornment>
+				) : null}
+			</EndContent>
+		</Row>
+	);
+};
 export default FooterRow;
 
 const Row = styled.div<{ $disabled: boolean }>`
@@ -111,7 +108,7 @@ const Row = styled.div<{ $disabled: boolean }>`
   min-height: 1.25rem;
   padding: 0.25rem 1rem 0;
   gap: 1rem;
-  font-size: var(--font-size-xs);
+  font-size: var(--md-sys-typescale-body-small-size);
   line-height: 1rem;
   letter-spacing: 0.025rem;
 

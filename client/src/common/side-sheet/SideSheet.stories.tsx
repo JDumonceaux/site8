@@ -1,12 +1,8 @@
 import Button from "@common/button/Button";
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import SideSheet, {
-	SideSheetActions,
-	SideSheetBody,
-	SideSheetHeader,
-	SideSheetTitle,
-} from "./SideSheet";
+import SideSheet, { SideSheetActions, SideSheetBody } from "./SideSheet";
+import { SideSheetHeader, SideSheetTitle } from "./sideSheetHeader";
 
 const meta = {
 	parameters: { layout: "fullscreen" },

@@ -31,7 +31,11 @@ const renderMenu = (items: readonly MenuEntry[]) => {
 			items={items}
 			label="Actions"
 			onClose={onClose}
-			trigger={<button type="button">Open</button>}
+			renderTrigger={(triggerProps) => (
+				<button type="button" {...triggerProps}>
+					Open
+				</button>
+			)}
 		/>,
 	);
 	return { onClose };
@@ -241,7 +245,11 @@ it.each([
 					label="Actions"
 					onClose={vi.fn()}
 					placement={placement}
-					trigger={<button type="button">Open</button>}
+					renderTrigger={(triggerProps) => (
+						<button type="button" {...triggerProps}>
+							Open
+						</button>
+					)}
 				/>
 			</div>
 		);

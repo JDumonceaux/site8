@@ -91,15 +91,25 @@ const slideOut = keyframes`
 	to { transform: translateX(-100%); }
 `;
 
+const fadeIn = keyframes`
+	from { opacity: 0; }
+	to { opacity: 1; }
+`;
+
+const fadeOut = keyframes`
+	from { opacity: 1; }
+	to { opacity: 0; }
+`;
+
+// Radix waits only for keyframe animations, not transitions, before removing it.
 const Overlay = styled(Dialog.Overlay)`
 	position: fixed;
 	inset: 0;
 	z-index: 1100;
 	background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
-	opacity: 1;
-	transition: opacity 180ms ease-out;
-	@starting-style { opacity: 0; }
-	@media (prefers-reduced-motion: reduce) { transition: none; }
+	&[data-state="open"] { animation: ${fadeIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate); }
+	&[data-state="closed"] { animation: ${fadeOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate); pointer-events: none; }
+	@media (prefers-reduced-motion: reduce) { animation: none !important; }
 `;
 
 const ModalDrawer = styled(Dialog.Content)`
@@ -108,8 +118,8 @@ const ModalDrawer = styled(Dialog.Content)`
 	inset-block: 0;
 	inset-inline-start: 0;
 	z-index: 1101;
-	&[data-state="open"] { animation: ${slideIn} 180ms ease-out; }
-	&[data-state="closed"] { animation: ${slideOut} 180ms ease-out; pointer-events: none; }
+	&[data-state="open"] { animation: ${slideIn} var(--md-sys-motion-duration-short-4) var(--md-sys-motion-easing-standard-decelerate); }
+	&[data-state="closed"] { animation: ${slideOut} var(--md-sys-motion-duration-short-3) var(--md-sys-motion-easing-standard-accelerate); pointer-events: none; }
 	&:dir(rtl)[data-state="open"] { animation: none; }
 	&:dir(rtl)[data-state="closed"] { animation: none; }
 	@media (prefers-reduced-motion: reduce) { animation: none !important; }
@@ -148,7 +158,7 @@ export const NavigationDrawerLink = styled(NavLink)`
 		color: var(--md-sys-color-on-secondary-container);
 		background: var(--md-sys-color-secondary-container);
 	}
-	&:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
+	&:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
 	&[aria-current="page"]:focus-visible { outline-color: currentColor; }
 	@media (forced-colors: active) {
 		&[aria-current="page"] {

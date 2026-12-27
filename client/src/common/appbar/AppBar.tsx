@@ -24,7 +24,7 @@ type AppBarProps = {
 	*/
 	readonly navigationFooter?: ReactNode;
 	readonly onNavigationOpenChange?: (isOpen: boolean) => void;
-	readonly title?: string;
+	readonly title?: ReactNode;
 	readonly variant?: AppBarVariant;
 };
 
@@ -124,7 +124,13 @@ const AppBar = ({
 						)}
 					</LeadingArea>
 					<TitleArea $variant={variant}>
-						<TitleLink aria-label={`${title} home`} to="/" variant="light">
+						<TitleLink
+							aria-label={
+								typeof title === "string" ? `${title} home` : undefined
+							}
+							to="/"
+							variant="light"
+						>
 							{title}
 						</TitleLink>
 					</TitleArea>
@@ -163,7 +169,7 @@ const AppBar = ({
 					</NavigationGroup>
 				))}
 				{navigationFooter ? (
-					<NavigationGroup as="div">{navigationFooter}</NavigationGroup>
+					<NavigationFooter>{navigationFooter}</NavigationFooter>
 				) : null}
 			</NavigationDrawer>
 		</>
@@ -221,6 +227,12 @@ const NavigationGroup = styled.fieldset`
     margin-top: 8px;
     padding-top: 8px;
   }
+`;
+
+const NavigationFooter = styled.div`
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  margin-top: 8px;
+  padding-top: 8px;
 `;
 
 const NavigationHeading = styled.div`
@@ -304,14 +316,6 @@ const AppBarIconButton = styled(IconButton)`
   padding: 0;
   border-radius: 50%;
   color: var(--md-sys-color-on-surface);
-
-  &:hover {
-    background: color-mix(
-      in srgb,
-      var(--md-sys-color-on-surface) 8%,
-      transparent
-    );
-  }
 `;
 
 const SkipNav = styled.a`

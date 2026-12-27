@@ -1,6 +1,6 @@
 import type { TestsSection } from "@site8/shared";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import SectionsGroupsList from "./SectionsGroupsList";
 
 afterEach(cleanup);
@@ -16,6 +16,19 @@ const sections: TestsSection[] = [
 		name: "React",
 	},
 ];
+
+const dropOnForms = (text: string): ReturnType<typeof vi.fn> => {
+	const onMoveItem = vi.fn();
+	render(<SectionsGroupsList onMoveItem={onMoveItem} sections={sections} />);
+	const dataTransfer = new DataTransfer();
+	dataTransfer.setData("application/json", text);
+	// A native event: fireEvent.drop would pass on an empty DataTransfer.
+	fireEvent(
+		screen.getByRole("button", { name: "Forms 1 item" }),
+		new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }),
+	);
+	return onMoveItem;
+};
 
 describe("SectionsGroupsList", () => {
 	it("stays highlighted while dragging over the text of a group", () => {
@@ -39,6 +52,22 @@ describe("SectionsGroupsList", () => {
 
 		fireEvent.dragLeave(button, { relatedTarget: document.body });
 		expect(getBorder()).toBe("rgba(0, 0, 0, 0)");
+	});
+
+	it("moves a test dropped on another group", () => {
+		const onMoveItem = dropOnForms('{"currentGroupId":1,"itemId":7}');
+
+		expect(onMoveItem).toHaveBeenCalledExactlyOnceWith(7, 2, 1);
+	});
+
+	it.each([
+		["the same group", '{"currentGroupId":2,"itemId":7}'],
+		["text that is not JSON", "hello"],
+		["an empty drop", ""],
+		["JSON without a group", '{"itemId":7}'],
+		["IDs that are not numbers", '{"currentGroupId":"1","itemId":"7"}'],
+	])("ignores %s", (_name, text) => {
+		expect(dropOnForms(text)).not.toHaveBeenCalled();
 	});
 
 	it.each(["Accessibility (WCAG) 0 items", "Forms 1 item", "Hooks 12 items"])(

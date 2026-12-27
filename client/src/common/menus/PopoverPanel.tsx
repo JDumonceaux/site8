@@ -1,40 +1,71 @@
 import {
-	cloneElement,
-	isValidElement,
 	type JSX,
 	type KeyboardEvent as ReactKeyboardEvent,
 	type ReactNode,
-	useCallback,
 	useId,
 	useRef,
 } from "react";
 import styled from "styled-components";
+import type { RenderMenuTrigger } from "./menuTrigger";
+import popoverEntrance from "./popoverEntrance";
 import { useOutsidePress } from "./useOutsidePress";
 
+const TEXT_FIELD_SELECTOR = "input, select, textarea";
 const MENU_NAVIGATION_KEYS = new Set(["ArrowDown", "ArrowUp", "End", "Home"]);
 
+const isTextField = (target: EventTarget): boolean =>
+	target instanceof HTMLElement && target.matches(TEXT_FIELD_SELECTOR);
+
+const getMenuItems = (panel: HTMLElement | null): HTMLElement[] =>
+	Array.from(
+		panel?.querySelectorAll<HTMLElement>(
+			'[role="menuitem"], [role="menuitemradio"]',
+		) ?? [],
+	).filter(
+		(item) =>
+			item.getAttribute("aria-disabled") !== "true" &&
+			!item.hasAttribute("disabled"),
+	);
+
 /**
-The item an arrow, Home or End key moves to; -1 means no item has focus yet.
+The next text field or the first item, if Tab should stay in the panel. The
+items share one tab stop, as in any menu.
 */
-const getNextIndex = (
-	key: string,
-	currentIndex: number,
-	itemCount: number,
-): number => {
+const getNextTabStop = (
+	panel: HTMLElement | null,
+	focused: HTMLElement,
+	isBackward: boolean,
+): HTMLElement | undefined => {
+	const items = getMenuItems(panel);
+	const stops = Array.from(
+		panel?.querySelectorAll<HTMLElement>("*") ?? [],
+	).filter(
+		(element) =>
+			element === items[0] ||
+			(element.matches(TEXT_FIELD_SELECTOR) && element.matches(":enabled")),
+	);
+	const focusedStop = items.includes(focused) ? items[0] : focused;
+	const index = stops.indexOf(focusedStop);
+	const next = stops[index + (isBackward ? -1 : 1)];
+	return index === -1 ? undefined : next;
+};
+
+/**
+Where a navigation key moves from the current item, or from -1 when none has focus.
+*/
+const getNextIndex = (key: string, current: number, count: number): number => {
 	switch (key) {
 		case "ArrowDown": {
-			return currentIndex === -1 ? 0 : (currentIndex + 1) % itemCount;
+			return (current + 1) % count;
 		}
 		case "End": {
-			return itemCount - 1;
+			return count - 1;
 		}
 		case "Home": {
 			return 0;
 		}
 		default: {
-			return currentIndex === -1
-				? itemCount - 1
-				: (currentIndex - 1 + itemCount) % itemCount;
+			return current === -1 ? count - 1 : (current - 1 + count) % count;
 		}
 	}
 };
@@ -45,7 +76,7 @@ type PopoverPanelProperties = {
 	readonly label: string;
 	readonly onClose: () => void;
 	readonly placement?: "bottom" | "top";
-	readonly trigger: ReactNode;
+	readonly renderTrigger: RenderMenuTrigger;
 };
 
 const PopoverPanel = ({
@@ -54,7 +85,7 @@ const PopoverPanel = ({
 	label,
 	onClose,
 	placement = "bottom",
-	trigger,
+	renderTrigger,
 }: PopoverPanelProperties): JSX.Element => {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const panelRef = useRef<HTMLDivElement>(null);
@@ -62,27 +93,26 @@ const PopoverPanel = ({
 	useOutsidePress(rootRef, isOpen, onClose);
 
 	// The panel mounts only while open, so show it and focus its first item on attach.
-	const attachPanel = useCallback((panel: HTMLDivElement | null): void => {
+	const attachPanel = (panel: HTMLDivElement | null): void => {
 		panelRef.current = panel;
 		// rootRef is not attached yet when the menu mounts already open.
 		panel?.showPopover({ source: panel.parentElement ?? undefined });
-		panel
-			?.querySelector<HTMLElement>(
-				'[role="menuitem"]:not([aria-disabled="true"]):not(:disabled)',
-			)
-			?.focus({ preventScroll: true });
-	}, []);
+		getMenuItems(panel)[0]?.focus({ preventScroll: true });
+	};
 
-	const getMenuItems = (): HTMLElement[] =>
-		Array.from(
-			panelRef.current?.querySelectorAll<HTMLElement>(
-				'[role="menuitem"], [role="menuitemradio"]',
-			) ?? [],
-		).filter(
-			(item) =>
-				item.getAttribute("aria-disabled") !== "true" &&
-				!item.hasAttribute("disabled"),
+	const handleTab = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
+		const nextStop = getNextTabStop(
+			panelRef.current,
+			event.target as HTMLElement,
+			event.shiftKey,
 		);
+		if (nextStop) {
+			event.preventDefault();
+			nextStop.focus();
+		} else {
+			onClose();
+		}
+	};
 
 	const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
 		if (isOpen && event.key === "Escape") {
@@ -97,15 +127,19 @@ const PopoverPanel = ({
 		}
 
 		if (isOpen && event.key === "Tab") {
-			onClose();
+			handleTab(event);
 			return;
 		}
 
-		if (!isOpen || !MENU_NAVIGATION_KEYS.has(event.key)) {
+		if (
+			!isOpen ||
+			!MENU_NAVIGATION_KEYS.has(event.key) ||
+			isTextField(event.target)
+		) {
 			return;
 		}
 
-		const menuItems = getMenuItems();
+		const menuItems = getMenuItems(panelRef.current);
 		if (menuItems.length === 0) {
 			return;
 		}
@@ -117,21 +151,13 @@ const PopoverPanel = ({
 		menuItems[getNextIndex(event.key, currentIndex, menuItems.length)]?.focus();
 	};
 
-	const triggerElement = isValidElement<{
-		"aria-controls"?: string;
-		"aria-expanded"?: boolean;
-		"aria-haspopup"?: "menu";
-	}>(trigger)
-		? cloneElement(trigger, {
+	return (
+		<Root onKeyDown={handleKeyDown} ref={rootRef}>
+			{renderTrigger({
 				"aria-controls": isOpen ? menuId : undefined,
 				"aria-expanded": isOpen,
 				"aria-haspopup": "menu",
-			})
-		: trigger;
-
-	return (
-		<Root onKeyDown={handleKeyDown} ref={rootRef}>
-			{triggerElement}
+			})}
 			{isOpen ? (
 				<Panel
 					$placement={placement}
@@ -173,25 +199,10 @@ const Panel = styled.div<{ $placement: "bottom" | "top" }>`
   border-radius: 28px;
   background: var(--md-sys-color-surface-container);
   color: inherit;
-  box-shadow: var(--shadow-level-2);
-  animation: menu-enter 150ms cubic-bezier(0.2, 0, 0, 1);
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  box-shadow: var(--md-sys-elevation-level-2);
+  ${popoverEntrance}
 
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
-  }
-
-  @keyframes menu-enter {
-    from {
-      opacity: 0;
-      transform: scale(0.96) translateY(-4px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
   }
 `;

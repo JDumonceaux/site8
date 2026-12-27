@@ -5,6 +5,7 @@ import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
 import { requiredString } from "@lib/validation/schemas";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import { emailAddress, password } from "@types";
 import { type JSX, useActionState } from "react";
 import { useLocation } from "react-router-dom";
@@ -67,24 +68,20 @@ const ResetPasswordPage = (): JSX.Element => {
 					<Message text={state.message} />
 					<InstDiv>Enter the code we emailed you and a new password.</InstDiv>
 					<Input.Email
-						required={true}
-						{...(state.errors?.emailAddress && {
-							errors: [{ message: state.errors.emailAddress }],
-						})}
 						autoComplete="email"
 						defaultValue={sentTo}
+						errors={toFieldErrors(state.errors?.emailAddress)}
 						id="emailAddress"
 						inputMode="email"
 						label="Email address"
 						name="emailAddress"
 						placeholder="name@example.com"
+						required={true}
 						spellCheck="false"
 					/>
 					<Input.Text
-						{...(state.errors?.code && {
-							errors: [{ message: state.errors.code }],
-						})}
 						autoComplete="one-time-code"
+						errors={toFieldErrors(state.errors?.code)}
 						id="code"
 						inputMode="numeric"
 						label="Reset code"
@@ -93,20 +90,16 @@ const ResetPasswordPage = (): JSX.Element => {
 						spellCheck="false"
 					/>
 					<Input.Password
-						{...(state.errors?.newPassword && {
-							errors: [{ message: state.errors.newPassword }],
-						})}
 						autoComplete="new-password"
+						errors={toFieldErrors(state.errors?.newPassword)}
 						id="newPassword"
 						label="New password"
 						name="newPassword"
 						placeholder="New password"
 					/>
 					<Input.Password
-						{...(state.errors?.confirmPassword && {
-							errors: [{ message: state.errors.confirmPassword }],
-						})}
 						autoComplete="new-password"
+						errors={toFieldErrors(state.errors?.confirmPassword)}
 						id="confirmPassword"
 						label="Confirm new password"
 						name="confirmPassword"

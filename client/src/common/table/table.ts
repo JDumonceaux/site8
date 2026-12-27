@@ -159,7 +159,13 @@ const SelectableRow = ({
 	};
 	return createElement(
 		"tr",
-		{ ...props, onClick, onKeyDown: handleKeyDown, tabIndex },
+		{
+			...props,
+			"data-selectable": "",
+			onClick,
+			onKeyDown: handleKeyDown,
+			tabIndex,
+		},
 		children,
 	);
 };
@@ -250,6 +256,14 @@ const StyledTable = styled.table<{
 
   tbody tr[tabindex='0'] {
     cursor: pointer;
+  }
+
+  /* An image, so a selected row keeps its color underneath. */
+  tbody tr[data-selectable]:hover {
+    background-image: linear-gradient(
+      color-mix(in srgb, currentColor 8%, transparent),
+      color-mix(in srgb, currentColor 8%, transparent)
+    );
   }
 
   @media (forced-colors: active) {

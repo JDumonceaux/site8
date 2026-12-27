@@ -16,6 +16,17 @@ afterEach(cleanup);
 
 const OPTIONS = [{ key: "1", value: "Antrim" }];
 
+const renderRequiredSelect = (value: string) => (
+	<Input.Select
+		dataList={[{ key: 1, value: "Male" }]}
+		isRequired={true}
+		label="Sex"
+		onChange={() => {}}
+		placeholder="Choose a sex"
+		value={value}
+	/>
+);
+
 describe("select-field variants", () => {
 	const dataList = [
 		{ display: "Male", key: 0, value: 0 },
@@ -172,6 +183,14 @@ describe("select-field variants", () => {
 			expect(select).not.toHaveAttribute("variant");
 		},
 	);
+
+	it("does not count the placeholder as a choice in a required select", () => {
+		const view = render(renderRequiredSelect(""));
+		const select = view.getByRole("combobox");
+		expect(select).toBeInvalid();
+		view.rerender(renderRequiredSelect("Male"));
+		expect(select).toBeValid();
+	});
 
 	it.each([
 		["outlined", "top"],
@@ -366,11 +385,11 @@ describe("InputBase dropdown dimensions", () => {
 			const list = view.getByRole("listbox");
 			const bounds = list.getBoundingClientRect();
 			const field = input.getBoundingClientRect();
-			const gap =
+			const gapFromField =
 				side === "below"
 					? bounds.top - field.bottom
 					: field.top - bounds.bottom;
-			expect(gap).toBeGreaterThanOrEqual(0);
+			expect(gapFromField).toBeGreaterThanOrEqual(0);
 			expect(
 				list.contains(
 					document.elementFromPoint(
