@@ -112,6 +112,15 @@ describe("ImagesPage", () => {
 	});
 
 	test.each([
+		["No images yet.", {}],
+		["No images match the filters.", { folderFilter: "Art" }],
+	])("says %s when there is nothing to list", (message, filters) => {
+		renderPage({ ...filters, count: 0, imageItems: [] });
+
+		expect(screen.getByText(message)).toBeVisible();
+	});
+
+	test.each([
 		["moving", { isMovePending: true }],
 		["deleting", { isDeletePending: true }],
 		["saving", { isUpdatePending: true }],

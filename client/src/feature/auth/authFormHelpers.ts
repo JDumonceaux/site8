@@ -22,6 +22,7 @@ export const createFormAction = <TInput, TOutput>(
 ) => {
 	type SimpleFormState = {
 		errors?: Record<string, string>;
+		isError?: boolean;
 		message?: string;
 	};
 
@@ -35,6 +36,7 @@ export const createFormAction = <TInput, TOutput>(
 		if (!result.success || !result.data) {
 			return {
 				errors: result.error ? formatValidationErrors(result.error) : {},
+				isError: true,
 				message: "Validation failed",
 			};
 		}
@@ -46,6 +48,7 @@ export const createFormAction = <TInput, TOutput>(
 			};
 		} catch (error) {
 			return {
+				isError: true,
 				message: error instanceof Error ? error.message : "Operation failed",
 			};
 		}

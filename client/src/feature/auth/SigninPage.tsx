@@ -1,7 +1,6 @@
 import SubmitButton from "@common/button/SubmitButton";
 import Input from "@common/input/Input";
 import StyledLink from "@common/link/styled-link/StyledLink";
-import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
 import { toFieldErrors } from "@lib/validation/toFieldErrors";
@@ -10,6 +9,7 @@ import { type JSX, useActionState } from "react";
 import AuthContainer from "./AuthContainer";
 import { createFormAction } from "./authFormHelpers";
 import { StyledBottomMsg, StyledForm } from "./authFormStyles";
+import FormMessage from "./FormMessage";
 
 const SigninPage = (): JSX.Element => {
 	type FormValues = SignIn;
@@ -34,7 +34,7 @@ const SigninPage = (): JSX.Element => {
 				title="Sign in"
 			>
 				<StyledForm action={formAction} noValidate={true}>
-					<Message text={state.message} />
+					<FormMessage isError={state.isError} text={state.message} />
 					<Input.Email
 						autoComplete="email"
 						errors={toFieldErrors(state.errors?.emailAddress)}

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as AmplifyAuth from "aws-amplify/auth";
 import {
@@ -7,6 +7,8 @@ import {
 	deleteUser,
 	fetchAuthSession,
 	resetPassword,
+	signIn,
+	signInWithRedirect,
 	signOut,
 	updatePassword,
 } from "aws-amplify/auth";
@@ -17,7 +19,9 @@ import ConfirmEmailPage from "./ConfirmEmailPage";
 import DeleteAccountPage from "./DeleteAccountPage";
 import ForgotPasswordPage from "./ForgotPasswordPage";
 import ResetPasswordPage from "./ResetPasswordPage";
+import SigninPage from "./SigninPage";
 import SignoutPage from "./SignoutPage";
+import SignupPage from "./SignupPage";
 
 vi.mock("aws-amplify/auth", async (importOriginal) => ({
 	...(await importOriginal<typeof AmplifyAuth>()),
@@ -26,6 +30,8 @@ vi.mock("aws-amplify/auth", async (importOriginal) => ({
 	deleteUser: vi.fn(),
 	fetchAuthSession: vi.fn(),
 	resetPassword: vi.fn(),
+	signIn: vi.fn(),
+	signInWithRedirect: vi.fn(),
 	signOut: vi.fn(),
 	updatePassword: vi.fn(),
 }));
@@ -48,6 +54,7 @@ const changePassword = async (confirmPassword: string): Promise<void> => {
 
 describe("auth pages", () => {
 	afterEach(() => {
+		cleanup();
 		vi.resetAllMocks();
 	});
 
@@ -89,6 +96,55 @@ describe("auth pages", () => {
 
 		await expect(screen.findByRole("alert")).resolves.toHaveTextContent(
 			"Code expired",
+		);
+	});
+
+	test("shows what is wrong with an invalid confirmation form", async () => {
+		renderPage(<ConfirmEmailPage />);
+
+		await userEvent.type(screen.getByRole("textbox"), "not an email");
+		await userEvent.click(
+			screen.getByRole("button", { name: "Confirm email" }),
+		);
+
+		await expect(
+			screen.findByText("Invalid email address"),
+		).resolves.toBeVisible();
+		expect(screen.getByText("Code must be 6 digits")).toBeVisible();
+		expect(screen.getByText(/^Validation failed/u)).toBeVisible();
+		expect(confirmSignUp).not.toHaveBeenCalled();
+	});
+
+	test("does not report success for a sign-in that needs another step", async () => {
+		vi.mocked(signIn).mockResolvedValue({
+			isSignedIn: false,
+			nextStep: { signInStep: "CONFIRM_SIGN_IN_WITH_SMS_CODE" },
+		});
+		renderPage(<SigninPage />);
+
+		await userEvent.type(
+			screen.getByRole("textbox", { name: /^Email address/u }),
+			"a@example.com",
+		);
+		await userEvent.type(screen.getByLabelText("Password"), "password-1");
+		await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+		await expect(screen.findByRole("alert")).resolves.toHaveTextContent(
+			"another step",
+		);
+		expect(screen.queryByText("Success")).toBeNull();
+	});
+
+	test("shows why signing up with another account failed", async () => {
+		vi.mocked(signInWithRedirect).mockRejectedValue(new Error("Not set up"));
+		renderPage(<SignupPage />);
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Sign up with Google" }),
+		);
+
+		await expect(screen.findByRole("alert")).resolves.toHaveTextContent(
+			"Not set up",
 		);
 	});
 
@@ -191,7 +247,7 @@ describe("auth pages", () => {
 		renderPage(<ResetPasswordPage />);
 
 		await userEvent.type(
-			screen.getByLabelText(/^Email address/u),
+			screen.getByRole("textbox", { name: /^Email address/u }),
 			"a@example.com",
 		);
 		await userEvent.type(screen.getByLabelText("Reset code"), "123456");

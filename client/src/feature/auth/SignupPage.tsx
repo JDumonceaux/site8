@@ -2,19 +2,19 @@ import Button from "@common/button/Button";
 import SubmitButton from "@common/button/SubmitButton";
 import Input from "@common/input/Input";
 import StyledLink from "@common/link/styled-link/StyledLink";
-import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import { type SocialProvider, SocialProviders } from "@feature/auth/types";
 import useAuth from "@feature/auth/useAuth";
 import { logError } from "@lib/utils/errorHandler";
 import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import { emailAddress, password } from "@types";
-import { type JSX, useActionState, useCallback } from "react";
+import { type JSX, useActionState, useCallback, useState } from "react";
 import styled from "styled-components";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
 import { createFormAction } from "./authFormHelpers";
 import { InstDiv, StyledForm } from "./authFormStyles";
+import FormMessage from "./FormMessage";
 
 const schema = v.object({
 	emailAddress,
@@ -34,8 +34,11 @@ const SignupPage = (): JSX.Element => {
 
 	const [state, formAction] = useActionState(signUpAction, {});
 
+	const [socialError, setSocialError] = useState("");
+
 	const handleClick = useCallback(
 		(provider: SocialProvider) => {
+			setSocialError("");
 			void (async () => {
 				try {
 					await authSignInWithRedirect(provider);
@@ -45,7 +48,9 @@ const SignupPage = (): JSX.Element => {
 						operation: "socialSignIn",
 						provider,
 					});
-					// Handle error appropriately, e.g., show a notification
+					setSocialError(
+						error_ instanceof Error ? error_.message : "Sign-up failed",
+					);
 				}
 			})();
 		},
@@ -71,6 +76,7 @@ const SignupPage = (): JSX.Element => {
 				leftImage={<img alt="" src="/images/face.png" />}
 				title="Sign up"
 			>
+				<FormMessage isError={true} text={socialError} />
 				<Button onClick={handleAmazonClick} variant="outlined">
 					Sign up with Amazon
 				</Button>
@@ -81,7 +87,7 @@ const SignupPage = (): JSX.Element => {
 					Sign up with Google
 				</Button>
 				<StyledForm action={formAction} noValidate={true}>
-					<Message text={state.message} />
+					<FormMessage isError={state.isError} text={state.message} />
 					<Input.Email
 						autoComplete="email"
 						errors={toFieldErrors(state.errors?.emailAddress)}

@@ -61,3 +61,9 @@ export const describeRequestError = (error: unknown): string => {
 		(error instanceof Error ? error.message : String(error))
 	);
 };
+
+/**
+The same failure, with a message that can be shown to the user.
+*/
+export const toReadableError = (error: unknown): Error =>
+	new Error(describeRequestError(error), { cause: error });

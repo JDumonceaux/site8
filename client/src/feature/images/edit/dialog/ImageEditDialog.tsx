@@ -2,6 +2,7 @@ import Button from "@common/button/Button";
 import Dialog from "@common/dialog/Dialog";
 import ClearAdornment from "@common/input/base/adornments/ClearAdornment";
 import Input from "@common/input/Input";
+import { getScrollBehavior } from "@lib/utils/scrollBehavior";
 import type { ImageUpdateInput } from "@site8/shared";
 import type { ImageItem } from "@types";
 import { type JSX, useRef, useState } from "react";
@@ -20,6 +21,8 @@ import {
 	WarningText,
 } from "./imageEditDialog.styles";
 import {
+	describeIdentifyError,
+	describeIdentifyResult,
 	getFileNameFromSource,
 	getImageChanges,
 	toSuggestedFileName,
@@ -189,7 +192,7 @@ const ImageEditDialog = ({
 										);
 										requestAnimationFrame(() => {
 											confirmDeleteFieldRef.current?.scrollIntoView({
-												behavior: "smooth",
+												behavior: getScrollBehavior(),
 												block: "center",
 											});
 
@@ -242,29 +245,10 @@ const ImageEditDialog = ({
 										}
 
 										setIdentifyStatus("returned");
-										const titleLine = result.title
-											? `Title: ${result.title}`
-											: "";
-										const descriptionLine = result.description
-											? `Description: ${result.description}`
-											: "";
-										setIdentifyStatusMessage(
-											[titleLine, descriptionLine].filter(Boolean).join("\n") ||
-												"Identified.",
-										);
+										setIdentifyStatusMessage(describeIdentifyResult(result));
 									} catch (error) {
-										const errorMessage =
-											error instanceof Error ? error.message : String(error);
-										const isTimeoutOrAbort = /timed out|timeout|abort/iu.test(
-											errorMessage,
-										);
-
 										setIdentifyStatus("error");
-										setIdentifyStatusMessage(
-											isTimeoutOrAbort
-												? "Identify request timed out. Please try again."
-												: `Identify error: ${errorMessage}`,
-										);
+										setIdentifyStatusMessage(describeIdentifyError(error));
 									}
 								})();
 							}}

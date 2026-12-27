@@ -19,7 +19,13 @@ type UseTravelMenuReturn = {
 };
 
 const useTravelMenu = (): UseTravelMenuReturn => {
-	const { data, error, isError, isLoading } = useTravelMenuQuery();
+	// Not isError: a failed refresh keeps what is already loaded.
+	const {
+		data,
+		error,
+		isLoading,
+		isLoadingError: isError,
+	} = useTravelMenuQuery();
 
 	// Get root level menu items (countries) - memoized to prevent re-renders
 	const rootMenuItems = useMemo(() => data?.items ?? [], [data?.items]);

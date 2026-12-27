@@ -22,6 +22,7 @@ export const SectionDescription = styled(Paragraph)`
 `;
 
 export const GroupSection = styled.section`
+	scroll-margin-top: 5rem;
 	padding: 24px;
 	border: 1px solid var(--md-sys-color-outline-variant);
 	border-radius: var(--md-sys-shape-corner-large);

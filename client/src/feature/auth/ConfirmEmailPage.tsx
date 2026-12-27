@@ -3,13 +3,15 @@ import Input from "@common/input/Input";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
 import { logError } from "@lib/utils/errorHandler";
-import { getFieldErrors, safeParse } from "@lib/utils/schemaHelper";
-import type { ActionResult } from "@types";
+import { getFieldError, safeParse } from "@lib/utils/schemaHelper";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
+import type { ActionResult, FieldError } from "@types";
 import { type JSX, useActionState, useCallback, useState } from "react";
 import type { BaseIssue } from "valibot";
 import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
 import { StyledBottomMsg, StyledForm } from "./authFormStyles";
+import FormMessage from "./FormMessage";
 
 const schema = v.object({
 	authenticationCode: v.pipe(v.string(), v.length(6, "Code must be 6 digits")),
@@ -65,19 +67,13 @@ const ConfirmEmailPage = (): JSX.Element => {
 				message: "Email confirmed successfully",
 				success: true,
 			};
-		} catch (error_: unknown) {
-			const errorMessage =
-				error_ instanceof Error
-					? `Error confirming sign up: ${error_.message}`
-					: "An unexpected error occurred";
-			return {
-				message: errorMessage,
-				success: false,
-			};
+		} catch {
+			// The error is in useAuth's `error`, which AuthContainer shows
+			return { success: false };
 		}
 	};
 
-	const [, formAction, isPending] = useActionState(submitAction, {});
+	const [state, formAction, isPending] = useActionState(submitAction, {});
 
 	const handleResend = useCallback(() => {
 		void (async () => {
@@ -95,11 +91,11 @@ const ConfirmEmailPage = (): JSX.Element => {
 	const getStandardInputTextAttributes = (
 		fieldName: FormKeys,
 	): {
-		errorText: string | string[] | undefined;
+		errors: FieldError[] | undefined;
 		id: string;
 		value: string;
 	} => ({
-		errorText: getFieldErrors(errors, fieldName) ?? undefined,
+		errors: toFieldErrors(getFieldError(errors, fieldName)),
 		id: fieldName,
 		value: formValues[fieldName],
 	});
@@ -113,6 +109,7 @@ const ConfirmEmailPage = (): JSX.Element => {
 				title="Confirm email"
 			>
 				<StyledForm action={formAction} noValidate={true}>
+					<FormMessage isError={state.success === false} text={state.message} />
 					<Input.Email
 						autoComplete="email"
 						inputMode="email"

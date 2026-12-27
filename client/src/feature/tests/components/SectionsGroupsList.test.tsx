@@ -3,7 +3,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SectionsGroupsList from "./SectionsGroupsList";
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	vi.restoreAllMocks();
+});
 
 const sections: TestsSection[] = [
 	{
@@ -52,6 +55,27 @@ describe("SectionsGroupsList", () => {
 
 		fireEvent.dragLeave(button, { relatedTarget: document.body });
 		expect(getBorder()).toBe("rgba(0, 0, 0, 0)");
+	});
+
+	it("scrolls to the group, or to its section when the group is not listed", () => {
+		const scrolled: string[] = [];
+		vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(
+			function scrollIntoView(this: Element) {
+				scrolled.push(this.id);
+			},
+		);
+		render(
+			<>
+				<div id="tests-section-1" />
+				<div id="tests-group-2" />
+				<SectionsGroupsList sections={sections} />
+			</>,
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: "Forms 1 item" }));
+		fireEvent.click(screen.getByRole("button", { name: "Hooks 12 items" }));
+
+		expect(scrolled).toStrictEqual(["tests-group-2", "tests-section-1"]);
 	});
 
 	it("moves a test dropped on another group", () => {

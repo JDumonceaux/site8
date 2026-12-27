@@ -4,6 +4,7 @@ import { SectionHeading } from "@common/typography/Typography";
 import type { ImageItem } from "@types";
 import { type DragEvent, type JSX, memo } from "react";
 import styled from "styled-components";
+import { IMAGE_DRAG_TYPE } from "./imageDrag";
 
 type ItemsProps = {
 	readonly items?: readonly ImageItem[];
@@ -59,7 +60,7 @@ const Items = memo(
 									onDragStart={(event: DragEvent<HTMLElement>) => {
 										const { dataTransfer } = event;
 										dataTransfer.effectAllowed = "move";
-										dataTransfer.setData("text/plain", item.src);
+										dataTransfer.setData(IMAGE_DRAG_TYPE, item.src);
 										onCardDragStart(item.src);
 									}}
 								>

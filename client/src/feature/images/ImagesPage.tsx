@@ -50,6 +50,7 @@ const ImagesPage = (): JSX.Element => {
 	} = useImagesPageController();
 
 	const title = "Images";
+	const isFiltered = folderFilter !== "" || matchedFilter !== "all";
 
 	return (
 		<>
@@ -115,15 +116,19 @@ const ImagesPage = (): JSX.Element => {
 						</Counts>
 						<FilterButton
 							aria-label="Filters"
-							isActive={folderFilter !== "" || matchedFilter !== "all"}
+							isActive={isFiltered}
 							onClick={() => {
 								setIsFiltersOpen(true);
 							}}
 						/>
 					</Layout.PageHeader>
 					<DataState
+						emptyMessage={
+							isFiltered ? "No images match the filters." : "No images yet."
+						}
 						error={error}
 						errorMessage="Unable to load images."
+						isEmpty={count === 0}
 						isError={isError}
 						isLoading={isLoading}
 					>
@@ -222,8 +227,8 @@ const FolderButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid var(--md-sys-color-primary);
-    outline-offset: 2px;
+    outline: 3px solid var(--md-sys-color-secondary);
+    outline-offset: -3px;
   }
 `;
 

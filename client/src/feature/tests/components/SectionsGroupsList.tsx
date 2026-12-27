@@ -1,5 +1,6 @@
 import { SectionHeading } from "@common/typography/Typography";
 import { MenuPanel, MenuPanelContent } from "@feature/generic/menuPanel";
+import { getScrollBehavior } from "@lib/utils/scrollBehavior";
 import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import type { TestsSection, TestsSectionGroup } from "@site8/shared";
 import { type JSX, useCallback, useState } from "react";
@@ -22,24 +23,20 @@ type SectionsGroupsListProps = {
 	readonly sections: readonly TestsSection[];
 };
 
+const scrollToGroup = (groupId: number, sectionId: number): void => {
+	// An empty group is not listed on the page, but its section is.
+	const target =
+		document.querySelector(`#tests-group-${groupId}`) ??
+		document.querySelector(`#tests-section-${sectionId}`);
+
+	target?.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
+};
+
 const SectionsGroupsList = ({
 	onMoveItem,
 	sections,
 }: SectionsGroupsListProps): JSX.Element => {
 	const [dragOverGroupId, setDragOverGroupId] = useState<null | number>(null);
-
-	const scrollToSection = useCallback((sectionId: number): void => {
-		const sectionElement = document.querySelector<HTMLElement>(
-			`#tests-section-${sectionId}`,
-		);
-
-		if (sectionElement) {
-			sectionElement.scrollIntoView({
-				behavior: "smooth",
-				block: "start",
-			});
-		}
-	}, []);
 
 	const handleDragOver = useCallback(
 		(event: React.DragEvent<HTMLLIElement>): void => {
@@ -121,7 +118,7 @@ const SectionsGroupsList = ({
 											>
 												<GroupButton
 													onClick={() => {
-														scrollToSection(section.id);
+														scrollToGroup(group.id, section.id);
 													}}
 													type="button"
 												>

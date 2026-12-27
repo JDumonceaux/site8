@@ -3,6 +3,7 @@ import type { ImageFile, ImageUpdateInput, MatchedFilter } from "@site8/shared";
 import type { ImageItem } from "@types";
 import { type DragEvent, useCallback, useRef, useState } from "react";
 import { describeMoveResult } from "./describeMoveResult";
+import { isImageDrag } from "./imageDrag";
 import useDeleteImage from "./useDeleteImage";
 import useImageFolders from "./useImageFolders";
 import useImages from "./useImages";
@@ -182,8 +183,9 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 
 	const handleFolderDragOver = useCallback(
 		(event: DragEvent<HTMLLIElement>, folder: string): void => {
-			event.preventDefault();
 			const { dataTransfer } = event;
+			if (!isImageDrag(dataTransfer)) return;
+			event.preventDefault();
 			dataTransfer.dropEffect = "move";
 			setDragOverFolder(folder);
 		},
@@ -204,6 +206,7 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 
 	const handleFolderDrop = useCallback(
 		(event: DragEvent<HTMLLIElement>, folder: string): void => {
+			if (!isImageDrag(event.dataTransfer)) return;
 			event.preventDefault();
 			setDragOverFolder(null);
 			handleMoveSelected(folder);

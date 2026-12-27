@@ -22,7 +22,8 @@ type UseMenuReturn = {
 };
 
 const useMenu = (): UseMenuReturn => {
-	const { data, error, isError, isLoading } = useMenuQuery();
+	// Not isError: a failed refresh keeps what is already loaded.
+	const { data, error, isLoading, isLoadingError: isError } = useMenuQuery();
 
 	const findMenuItem = (segment: string): MenuItem | undefined => {
 		const url = `/${segment.toLowerCase()}`;

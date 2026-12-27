@@ -1,4 +1,4 @@
-import { apiClient } from "@lib/api";
+import { apiClient, toReadableError } from "@lib/api";
 import { ENDPOINT_TEST, ServiceUrl } from "@lib/utils/constants";
 import type { Test } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -60,7 +60,7 @@ const useTestMutations = ({
 		},
 		onError: (error: Error) => {
 			if (onCreateError) {
-				onCreateError(error);
+				onCreateError(toReadableError(error));
 			}
 		},
 		onSuccess: () => {
@@ -80,7 +80,7 @@ const useTestMutations = ({
 		},
 		onError: (error: Error) => {
 			if (onUpdateError) {
-				onUpdateError(error);
+				onUpdateError(toReadableError(error));
 			}
 		},
 		onSuccess: () => {
@@ -97,7 +97,7 @@ const useTestMutations = ({
 		},
 		onError: (error: Error) => {
 			if (onDeleteError) {
-				onDeleteError(error);
+				onDeleteError(toReadableError(error));
 			}
 		},
 		onSuccess: () => {
@@ -121,7 +121,7 @@ const useTestMutations = ({
 		},
 		onError: (error: Error) => {
 			if (onMoveError) {
-				onMoveError(error);
+				onMoveError(toReadableError(error));
 			}
 		},
 		onSuccess: (data) => {

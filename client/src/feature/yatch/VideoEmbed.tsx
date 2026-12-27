@@ -39,16 +39,13 @@ const Heading = styled.div`
 `;
 
 const VideoWrapper = styled.div`
-  position: relative;
   overflow: hidden;
-  padding-top: 56.25%; /* 16:9 aspect ratio */
+  aspect-ratio: 16 / 9;
   border-radius: var(--md-sys-shape-corner-medium);
 `;
 
 const StyledIframe = styled.iframe`
-  position: absolute;
-  top: 0;
-  left: 0;
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;

@@ -34,7 +34,7 @@ export const CodeContent = styled.pre`
 	font-size: var(--md-sys-typescale-body-medium-size);
 	line-height: 1.5;
 	white-space: pre-wrap;
-	word-break: break-word;
+	overflow-wrap: anywhere;
 
 	code {
 		font-family: inherit;

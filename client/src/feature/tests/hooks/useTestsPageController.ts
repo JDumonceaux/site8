@@ -42,17 +42,18 @@ const normalizeError = (error: unknown): Error | null => {
 };
 
 const useTestsPageController = (): UseTestsPageControllerResult => {
+	// Not isError: a failed refresh keeps what is already loaded.
 	const {
 		data: groupedData,
 		error: groupedError,
-		isError: isGroupedError,
 		isLoading: isGroupedLoading,
+		isLoadingError: isGroupedError,
 	} = useTests();
 	const {
 		data: listData,
 		error: listError,
-		isError: isListError,
 		isLoading: isListLoading,
+		isLoadingError: isListError,
 	} = useTestsList();
 	const { data: sectionsData, isLoading: isSectionsLoading } =
 		useTestsSections();
@@ -228,8 +229,7 @@ const useTestsPageController = (): UseTestsPageControllerResult => {
 		editingItem,
 		editItem,
 		filteredSections,
-		// Groups that loaded earlier still apply when a refresh fails.
-		hasGroupsError: isGroupedError && groupedData === undefined,
+		hasGroupsError: isGroupedError,
 		isDialogOpen,
 		isGrouped,
 		isSaving,

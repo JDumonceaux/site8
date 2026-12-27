@@ -23,11 +23,6 @@ export const useSignIn = (authState: AuthState) => {
 	 */
 	const handleSignInStep = (step: SignInOutput["nextStep"]) => {
 		switch (step.signInStep) {
-			case "CONFIRM_SIGN_IN_WITH_CUSTOM_CHALLENGE": {
-				// The sign-in must be confirmed with a custom challenge response.
-				// Complete the process with confirmSignIn
-				break;
-			}
 			case "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED": {
 				// The user was created with a temporary password and must set a new one.
 				// Complete the process with confirmSignIn, which has no page yet.
@@ -35,32 +30,10 @@ export const useSignIn = (authState: AuthState) => {
 					"This account needs a new password, which can't be set here yet.",
 				);
 			}
-			case "CONFIRM_SIGN_IN_WITH_SMS_CODE": {
-				// The sign-in must be confirmed with a SMS code from the user.
-				// Complete the process with confirmSignIn
-				break;
-			}
-			case "CONFIRM_SIGN_IN_WITH_TOTP_CODE": {
-				// ??  Time-based One-Time Password
-				// The sign-in must be confirmed with a TOTP code from the user.
-				// Complete the process with confirmSignIn.
-				break;
-			}
 			case "CONFIRM_SIGN_UP": {
 				// Validation code is sent to the user's email during sign-up
 				//  The user hasn't completed the sign-up flow fully and must be confirmed via confirmSignUp
 				void navigate("/confirm");
-				break;
-			}
-			case "CONTINUE_SIGN_IN_WITH_MFA_SELECTION": {
-				// The user must select their mode of MFA verification before signing in.
-				// Complete the process with confirmSignIn
-				break;
-			}
-			case "CONTINUE_SIGN_IN_WITH_TOTP_SETUP": {
-				// ??  Time-based One-Time Password
-				// The TOTP setup process must be continued.
-				// Complete the process with confirmSignIn.
 				break;
 			}
 			case "DONE": {
@@ -75,7 +48,11 @@ export const useSignIn = (authState: AuthState) => {
 				break;
 			}
 			default: {
-				break;
+				// A code or challenge, such as one sent by SMS. It would be answered
+				// with confirmSignIn, which has no page yet.
+				throw new Error(
+					"This account needs another step to sign in, which isn't supported here yet.",
+				);
 			}
 		}
 	};

@@ -1,4 +1,4 @@
-import { apiClient } from "@lib/api";
+import { apiClient, toReadableError } from "@lib/api";
 import type { Place } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -54,7 +54,7 @@ const useTravelMutations = ({
 				: apiClient.put(url, body);
 		},
 		onError: (error: Error) => {
-			onUpdateError?.(error);
+			onUpdateError?.(toReadableError(error));
 		},
 		onSuccess: (_response, item) => {
 			invalidateTravel();
@@ -70,7 +70,7 @@ const useTravelMutations = ({
 			);
 		},
 		onError: (error: Error) => {
-			onCopyError?.(error);
+			onCopyError?.(toReadableError(error));
 		},
 		onSuccess: () => {
 			invalidateTravel();
@@ -83,7 +83,7 @@ const useTravelMutations = ({
 			return apiClient.delete(getPlaceUrl(itemId));
 		},
 		onError: (error: Error) => {
-			onDeleteError?.(error);
+			onDeleteError?.(toReadableError(error));
 		},
 		onSuccess: () => {
 			invalidateTravel();

@@ -139,8 +139,12 @@ const TravelPage = (): JSX.Element => {
 						<Skeleton />
 					) : (
 						<DataState
+							emptyMessage={
+								country ? "No places found here." : "No places yet."
+							}
 							error={error}
 							errorMessage="Unable to load travel destinations."
+							isEmpty={filteredData?.items?.length === 0}
 							isError={isError}
 							onRetry={refetch}
 						>

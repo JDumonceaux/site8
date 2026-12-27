@@ -1,7 +1,6 @@
 import SubmitButton from "@common/button/SubmitButton";
 import Input from "@common/input/Input";
 import StyledLink from "@common/link/styled-link/StyledLink";
-import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import { Paragraph } from "@common/typography/Typography";
 import useAuth from "@feature/auth/useAuth";
@@ -12,6 +11,7 @@ import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
 import { createFormAction } from "./authFormHelpers";
 import { StyledBottomMsg, StyledForm } from "./authFormStyles";
+import FormMessage from "./FormMessage";
 
 const schema = v.object({
 	deleteCode: deletionCode,
@@ -39,7 +39,7 @@ const DeleteAccountPage = (): JSX.Element => {
 				title="Delete Account"
 			>
 				<StyledForm action={formAction} noValidate={true}>
-					<Message text={state.message} />
+					<FormMessage isError={state.isError} text={state.message} />
 					<Paragraph>
 						Deleting your account removes your access and all of your data. This
 						cannot be undone.

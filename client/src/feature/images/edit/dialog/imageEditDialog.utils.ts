@@ -1,5 +1,6 @@
 import {
 	getImageFileNameError,
+	type ImageIdentifyResponse,
 	type ImageItem,
 	type ImageUpdateInput,
 } from "@site8/shared";
@@ -10,6 +11,21 @@ type FormValidationResult = {
 	};
 	readonly hasValidationErrors: boolean;
 	readonly isValid: boolean;
+};
+
+export const describeIdentifyResult = ({
+	description,
+	title,
+}: ImageIdentifyResponse): string =>
+	[title && `Title: ${title}`, description && `Description: ${description}`]
+		.filter(Boolean)
+		.join("\n") || "Identified.";
+
+export const describeIdentifyError = (error: unknown): string => {
+	const message = error instanceof Error ? error.message : String(error);
+	return /timed out|timeout|abort/iu.test(message)
+		? "Identify request timed out. Please try again."
+		: `Identify error: ${message}`;
 };
 
 const getFileExtension = (fileName: string): string => {

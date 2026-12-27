@@ -40,7 +40,7 @@ const GenericPage = ({ title }: GenericPageProps): JSX.Element => {
 					<DataState
 						error={query.error ?? null}
 						errorMessage="Unable to load this page."
-						isError={query.isError}
+						isError={query.isLoadingError}
 						isLoading={isWaitingForMenu || query.isLoading}
 					>
 						<Layout.PageHeader title={pageTitle} />

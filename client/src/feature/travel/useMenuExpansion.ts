@@ -4,7 +4,6 @@ import type { TravelRouteParams } from "./travelRouteParams";
 
 type UseMenuExpansionResult = {
 	expandedItems: Set<number>;
-	isExpansionPending: boolean;
 	setExpandedItems: React.Dispatch<React.SetStateAction<Set<number>>>;
 };
 
@@ -23,7 +22,7 @@ const useMenuExpansion = ({
 	rootItems,
 }: UseMenuExpansionParams): UseMenuExpansionResult => {
 	const [expandedItems, setExpandedItems] = useState(() => new Set<number>());
-	const [isExpansionPending, startExpansionTransition] = useTransition();
+	const [, startExpansionTransition] = useTransition();
 
 	useEffect(() => {
 		if (rootItems == null) return;
@@ -60,7 +59,7 @@ const useMenuExpansion = ({
 		});
 	}, [country, city, item, rootItems]);
 
-	return { expandedItems, isExpansionPending, setExpandedItems };
+	return { expandedItems, setExpandedItems };
 };
 
 /**

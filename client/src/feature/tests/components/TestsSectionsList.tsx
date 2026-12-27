@@ -65,11 +65,11 @@ const TestsSectionsList = ({
 					{section.groups
 						?.filter((group) => group.items && group.items.length > 0)
 						.map((group) => (
-							<GroupSection key={group.id}>
+							<GroupSection id={`tests-group-${group.id}`} key={group.id}>
 								<GroupTitleRow>
 									<GroupTitle>{group.name}</GroupTitle>
 									<IconButton
-										aria-label="Add test to group"
+										aria-label={`Add test to group ${group.name}`}
 										onClick={() => {
 											onAddItem(group.id);
 										}}

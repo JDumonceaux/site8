@@ -1,4 +1,4 @@
-import { apiClient, describeRequestError } from "@lib/api";
+import { apiClient, toReadableError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
 import type { ImageUpdateInput, ImageUpdateResponse } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ const useUpdateImage = (
 			);
 		},
 		onError: (error) => {
-			onError?.(new Error(describeRequestError(error), { cause: error }));
+			onError?.(toReadableError(error));
 		},
 		onSuccess: (response) => {
 			void queryClient.invalidateQueries({ queryKey: ["images"] });

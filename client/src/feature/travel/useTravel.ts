@@ -22,7 +22,8 @@ const useTravel = (): UseTravelResult => {
 	return {
 		data: query.data,
 		error: query.error,
-		isError: query.isError,
+		// Not isError: a failed refresh keeps what is already loaded.
+		isError: query.isLoadingError,
 		isLoading: query.isLoading,
 		refetch: () => {
 			void query.refetch();

@@ -1,4 +1,4 @@
-import { apiClient, describeRequestError } from "@lib/api";
+import { apiClient, toReadableError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
 import type { ImageIdentifyInput, ImageIdentifyResponse } from "@site8/shared";
 import { useMutation } from "@tanstack/react-query";
@@ -34,7 +34,7 @@ const useIdentifyImage = (): UseIdentifyImageResult => {
 		try {
 			return await mutateAsync(params);
 		} catch (error) {
-			throw new Error(describeRequestError(error), { cause: error });
+			throw toReadableError(error);
 		}
 	};
 

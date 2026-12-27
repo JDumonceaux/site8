@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
-import { preconnect, prefetchDNS, preload } from "react-dom";
+import { preconnect, prefetchDNS } from "react-dom";
 
 /**
  * Hook that preloads critical resources using React 19 APIs.
@@ -14,12 +14,6 @@ export const usePreloadResources = () => {
 		if (apiUrl && !apiUrl.startsWith(globalThis.location.origin)) {
 			preconnect(apiUrl);
 		}
-
-		// Menu is loaded on app init via AppInitializer
-		preload(`${apiUrl ?? "http://localhost:3005/api"}/menus`, {
-			as: "fetch",
-			crossOrigin: "anonymous",
-		});
 	});
 
 	useEffect(() => {

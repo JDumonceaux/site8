@@ -1,4 +1,8 @@
+import ReduxProvider from "@providers/ReduxProvider";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { userEvent } from "vitest/browser";
 import { AppWrapper } from "../../test/AppWrapper";
 import TravelPage from "./TravelPage";
@@ -42,6 +46,41 @@ describe("TravelPage", () => {
 	afterEach(() => {
 		cleanup();
 		vi.restoreAllMocks();
+	});
+
+	test("says so when no place matches the address", async () => {
+		mockApi();
+		render(<TravelPage />, {
+			wrapper: ({ children }: { readonly children: ReactNode }) => (
+				<QueryClientProvider client={new QueryClient()}>
+					<ReduxProvider>
+						<MemoryRouter initialEntries={["/travel/atlantis"]}>
+							<Routes>
+								<Route element={children} path="/travel/:country" />
+							</Routes>
+						</MemoryRouter>
+					</ReduxProvider>
+				</QueryClientProvider>
+			),
+		});
+
+		await expect(
+			screen.findByText("No places found here."),
+		).resolves.toBeVisible();
+	});
+
+	test("explains a server error without the request's address", async () => {
+		const { save } = mockApi();
+		render(<TravelPage />, { wrapper: AppWrapper });
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Edit Louvre" }),
+		);
+		await userEvent.click(screen.getByRole("button", { name: "Save" }));
+		save.resolve(Response.json({}, { status: 500 }));
+
+		await expect(screen.findByRole("alert")).resolves.toHaveTextContent(
+			"Failed to save place: A server error occurred. Please try again later.",
+		);
 	});
 
 	test("keeps a second place open when the save of the first finishes", async () => {

@@ -1,5 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { AppWrapper } from "../../test/AppWrapper";
+import { IMAGE_DRAG_TYPE } from "./imageDrag";
 import useImagesPageController from "./useImagesPageController";
 
 const images = [
@@ -43,6 +44,24 @@ const renderController = async (
 	return result;
 };
 
+type Controller = ReturnType<typeof useImagesPageController>;
+
+const dropOnFolder = (
+	result: { readonly current: Controller },
+	dataTransfer: DataTransfer,
+): void => {
+	const event = {
+		dataTransfer,
+		preventDefault: vi.fn(),
+	} as unknown as Parameters<Controller["handleFolderDrop"]>[0];
+	act(() => {
+		result.current.handleFolderDragOver(event, "Travel");
+	});
+	act(() => {
+		result.current.handleFolderDrop(event, "Travel");
+	});
+};
+
 describe("useImagesPageController", () => {
 	afterEach(() => {
 		cleanup();
@@ -75,6 +94,40 @@ describe("useImagesPageController", () => {
 			expect(result.current.selectedCount).toBe(0);
 		},
 	);
+
+	test("moves the selection when an image card is dropped on a folder", async () => {
+		const result = await renderController();
+		act(() => {
+			result.current.handleCardSelect(images[0].src);
+		});
+		const dataTransfer = new DataTransfer();
+		dataTransfer.setData(IMAGE_DRAG_TYPE, images[0].src);
+		dropOnFolder(result, dataTransfer);
+
+		await waitFor(() => {
+			expect(fetch).toHaveBeenCalledWith(
+				expect.stringContaining("/images/move"),
+				expect.anything(),
+			);
+		});
+	});
+
+	test("ignores a desktop file dropped on a folder", async () => {
+		const result = await renderController();
+		act(() => {
+			result.current.handleCardSelect(images[0].src);
+		});
+		const dataTransfer = new DataTransfer();
+		dataTransfer.items.add(new File(["x"], "report.pdf"));
+		dropOnFolder(result, dataTransfer);
+
+		expect(result.current.dragOverFolder).toBeNull();
+		expect(result.current.isMovePending).toBe(false);
+		expect(fetch).not.toHaveBeenCalledWith(
+			expect.stringContaining("/images/move"),
+			expect.anything(),
+		);
+	});
 
 	// The position of an image changes when files are added or removed.
 	test("keeps the same image selected when the list changes", async () => {

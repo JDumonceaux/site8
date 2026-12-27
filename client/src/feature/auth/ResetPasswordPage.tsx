@@ -1,7 +1,6 @@
 import SubmitButton from "@common/button/SubmitButton";
 import Input from "@common/input/Input";
 import StyledLink from "@common/link/styled-link/StyledLink";
-import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
 import { requiredString } from "@lib/validation/schemas";
@@ -13,6 +12,7 @@ import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
 import { createFormAction } from "./authFormHelpers";
 import { InstDiv, StyledBottomMsg, StyledForm } from "./authFormStyles";
+import FormMessage from "./FormMessage";
 
 const schema = v.pipe(
 	v.object({
@@ -65,7 +65,7 @@ const ResetPasswordPage = (): JSX.Element => {
 				title={title}
 			>
 				<StyledForm action={formAction} noValidate={true}>
-					<Message text={state.message} />
+					<FormMessage isError={state.isError} text={state.message} />
 					<InstDiv>Enter the code we emailed you and a new password.</InstDiv>
 					<Input.Email
 						autoComplete="email"

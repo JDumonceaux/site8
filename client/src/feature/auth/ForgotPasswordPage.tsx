@@ -1,7 +1,6 @@
 import SubmitButton from "@common/button/SubmitButton";
 import Input from "@common/input/Input";
 import StyledLink from "@common/link/styled-link/StyledLink";
-import Message from "@common/messages/Message";
 import Meta from "@common/meta/Meta";
 import useAuth from "@feature/auth/useAuth";
 import { toFieldErrors } from "@lib/validation/toFieldErrors";
@@ -11,6 +10,7 @@ import * as v from "valibot";
 import AuthContainer from "./AuthContainer";
 import { createFormAction } from "./authFormHelpers";
 import { InstDiv, StyledBottomMsg, StyledForm } from "./authFormStyles";
+import FormMessage from "./FormMessage";
 
 const schema = v.object({
 	emailAddress,
@@ -41,7 +41,7 @@ const ForgotPasswordPage = (): JSX.Element => {
 				title="Forgot password"
 			>
 				<StyledForm action={formAction} noValidate={true}>
-					<Message text={state.message} />
+					<FormMessage isError={state.isError} text={state.message} />
 					<Input.Email
 						autoComplete="email"
 						errors={toFieldErrors(state.errors?.emailAddress)}

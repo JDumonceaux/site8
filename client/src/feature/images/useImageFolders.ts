@@ -1,7 +1,6 @@
-import { apiClient } from "@lib/api";
+import { createQueryHook } from "@hooks/createQueryHook";
 import { ServiceUrl } from "@lib/utils/constants";
 import type { Collection } from "@site8/shared";
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 
 type UseImageFoldersResult = {
 	readonly data: Collection<string> | undefined;
@@ -10,21 +9,19 @@ type UseImageFoldersResult = {
 	readonly isLoading: boolean;
 };
 
+const useImageFoldersQuery = createQueryHook<Collection<string>>({
+	endpoint: ServiceUrl.ENDPOINT_IMAGES_FOLDERS,
+	queryKey: ["images", "folders"],
+});
+
 const useImageFolders = (): UseImageFoldersResult => {
-	const query: UseQueryResult<Collection<string>, unknown> = useQuery({
-		queryFn: async ({ signal }): Promise<Collection<string>> => {
-			return apiClient.get<Collection<string>>(
-				ServiceUrl.ENDPOINT_IMAGES_FOLDERS,
-				{ signal },
-			);
-		},
-		queryKey: ["images", "folders"],
-	});
+	const query = useImageFoldersQuery();
 
 	return {
 		data: query.data,
 		error: query.error,
-		isError: query.isError,
+		// Not isError: a failed refresh keeps what is already loaded.
+		isError: query.isLoadingError,
 		isLoading: query.isLoading,
 	};
 };
