@@ -1,3 +1,9 @@
+import {
+	getImageFileNameError,
+	type ImageItem,
+	type ImageUpdateInput,
+} from "@site8/shared";
+
 type FormValidationResult = {
 	readonly fileNameMessages?: {
 		readonly warning?: string;
@@ -6,23 +12,9 @@ type FormValidationResult = {
 	readonly isValid: boolean;
 };
 
-const EXTENSION_WARNING_MESSAGES = {
-	warning: "File extension cannot be changed",
-} as const;
-
 const getFileExtension = (fileName: string): string => {
 	const match = /\.[^./\\]+$/u.exec(fileName);
 	return match?.[0] ?? "";
-};
-
-const hasExtensionChanged = (
-	originalFileName: string,
-	nextFileName: string,
-): boolean => {
-	return (
-		getFileExtension(originalFileName).toLowerCase() !==
-		getFileExtension(nextFileName).toLowerCase()
-	);
 };
 
 export const getFileNameFromSource = (source: string): string => {
@@ -47,6 +39,40 @@ export const toSuggestedFileName = (
 	return baseName ? `${baseName}${extension}` : currentFileName;
 };
 
+/**
+The fields to save, or undefined when nothing differs from the image. A title
+made from the file name counts as changed only once it is edited, so that it is
+not saved as a real one.
+*/
+export const getImageChanges = (
+	image: ImageItem,
+	values: {
+		readonly description: string;
+		readonly isTitleEdited: boolean;
+		readonly targetFileName: string;
+		readonly targetFolder: string;
+		readonly title: string;
+	},
+): ImageUpdateInput | undefined => {
+	const originalFileName = getFileNameFromSource(image.src);
+	const targetFileName = values.targetFileName.trim() || originalFileName;
+	const isTitleChanged = image.isTitleGenerated
+		? values.isTitleEdited
+		: values.title !== image.title;
+	const changes = {
+		...(values.description !== (image.description ?? "") && {
+			description: values.description,
+		}),
+		...(values.targetFolder && { targetFolder: values.targetFolder }),
+		...(isTitleChanged && { title: values.title }),
+	};
+
+	return targetFileName === originalFileName &&
+		Object.keys(changes).length === 0
+		? undefined
+		: { ...changes, src: image.src, targetFileName };
+};
+
 export const validateEditForm = ({
 	hasImage,
 	isWorking,
@@ -62,17 +88,19 @@ export const validateEditForm = ({
 }): FormValidationResult => {
 	const hasTitle = Boolean(title.trim());
 	const hasTargetFileName = Boolean(targetFileName.trim());
-	const isExtensionChanged =
-		hasTargetFileName && hasExtensionChanged(originalFileName, targetFileName);
-	const fileNameMessages = isExtensionChanged
-		? EXTENSION_WARNING_MESSAGES
+	// A blank name keeps the original one.
+	const fileNameError = hasTargetFileName
+		? getImageFileNameError(targetFileName, originalFileName)
 		: undefined;
 
-	const isValid = hasImage && hasTitle && !isExtensionChanged && !isWorking;
-	const hasValidationErrors = !hasImage || !hasTitle || isExtensionChanged;
+	const hasValidationErrors =
+		!hasImage || !hasTitle || fileNameError !== undefined;
+	const isValid = !hasValidationErrors && !isWorking;
 
 	return {
-		...(fileNameMessages && { fileNameMessages }),
+		...(fileNameError !== undefined && {
+			fileNameMessages: { warning: fileNameError },
+		}),
 		hasValidationErrors,
 		isValid,
 	};

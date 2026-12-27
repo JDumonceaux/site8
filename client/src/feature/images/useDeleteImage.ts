@@ -1,15 +1,10 @@
 import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
+import type { ImageDeleteResponse } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 type DeleteImageParams = {
 	readonly src: string;
-};
-
-type DeleteImageResponse = {
-	readonly deletedFile: boolean;
-	readonly ok: boolean;
-	readonly removedEntries: number;
 };
 
 type UseDeleteImageResult = {
@@ -18,7 +13,7 @@ type UseDeleteImageResult = {
 };
 
 const useDeleteImage = (
-	onSuccess?: (response: DeleteImageResponse) => void,
+	onSuccess?: (response: ImageDeleteResponse) => void,
 	onError?: (error: Error) => void,
 ): UseDeleteImageResult => {
 	const queryClient = useQueryClient();
@@ -26,9 +21,9 @@ const useDeleteImage = (
 	const { isPending, mutate: deleteImage } = useMutation({
 		mutationFn: async (
 			params: DeleteImageParams,
-		): Promise<DeleteImageResponse> => {
+		): Promise<ImageDeleteResponse> => {
 			const sourceQuery = encodeURIComponent(params.src);
-			return apiClient.delete<DeleteImageResponse>(
+			return apiClient.delete<ImageDeleteResponse>(
 				`${ServiceUrl.ENDPOINT_IMAGE_DELETE}?src=${sourceQuery}`,
 			);
 		},

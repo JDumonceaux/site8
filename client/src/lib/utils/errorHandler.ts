@@ -87,64 +87,10 @@ export const getKnownErrorMessage = (error: unknown): string | undefined => {
 };
 
 /**
- * Gets a user-friendly error message from an error object
+ * Gets a user-friendly error message from an error object. HTTP errors are
+ * recognized by their status, never by digits in the message, which can contain IDs.
+ * Other messages are written for developers, so they are never shown.
  */
-const FRIENDLY_ERROR_RULES: readonly {
-	readonly matches: (error: Error) => boolean;
-	readonly message: string;
-}[] = [
-	{
-		matches: (error) =>
-			error.name === "NetworkError" || error.message.includes("network"),
-		message:
-			"Network connection issue. Please check your internet connection and try again.",
-	},
-	{
-		matches: (error) =>
-			error.name === "TimeoutError" || error.message.includes("timeout"),
-		message: "Request timed out. Please try again.",
-	},
-	{
-		matches: (error) =>
-			error.message.includes("401") || error.message.includes("unauthorized"),
-		message: "Your session has expired. Please log in again.",
-	},
-	{
-		matches: (error) =>
-			error.message.includes("403") || error.message.includes("forbidden"),
-		message: "You do not have permission to perform this action.",
-	},
-	{
-		matches: (error) =>
-			error.message.includes("404") || error.message.includes("not found"),
-		message: "The requested resource was not found.",
-	},
-	{
-		matches: (error) =>
-			error.message.includes("500") || error.message.includes("server"),
-		message:
-			"A server error occurred. Our team has been notified. Please try again later.",
-	},
-];
-
-export const getUserFriendlyErrorMessage = (error: unknown): string => {
-	if (error instanceof Error) {
-		// Check for specific error types
-		const rule = FRIENDLY_ERROR_RULES.find(({ matches }) => matches(error));
-		if (rule) {
-			return rule.message;
-		}
-
-		// Return the error message if it looks user-friendly (no technical jargon)
-		if (
-			error.message.length < 100 &&
-			!error.message.includes("undefined") &&
-			!error.message.includes("null")
-		) {
-			return error.message;
-		}
-	}
-
-	// Generic fallback
-	return "An unexpected error occurred. Please try again or contact support if the problem persists.";
-};
+export const getUserFriendlyErrorMessage = (error: unknown): string =>
+	getKnownErrorMessage(error) ??
+	"An unexpected error occurred. Please try again or contact support if the problem persists.";

@@ -1,3 +1,4 @@
+import { formatTags, parseTags } from "@lib/utils/tags";
 import type { Place } from "@site8/shared";
 
 export type PlaceFormValues = {
@@ -15,18 +16,9 @@ export type PlaceFormValues = {
 	visited: boolean;
 };
 
-const formatTags = (tags: string[] | undefined): string => {
-	return !tags || tags.length === 0 ? "" : tags.join(", ");
-};
-
-const parseTags = (tagsString: string): string[] | undefined => {
-	const trimmed = tagsString.trim();
-	return trimmed
-		? trimmed
-				.split(",")
-				.map((tag) => tag.trim())
-				.filter((tag) => tag.length > 0)
-		: undefined;
+const toOptionalTags = (value: string): string[] | undefined => {
+	const tags = parseTags(value);
+	return tags.length > 0 ? tags : undefined;
 };
 
 const toOptionalNumber = (value: string): number | undefined => {
@@ -48,7 +40,7 @@ export const normalizeValues = (values: PlaceFormValues) => {
 		name: values.name,
 		region: toOptionalString(values.region),
 		state: toOptionalString(values.state),
-		tags: parseTags(values.tags),
+		tags: toOptionalTags(values.tags),
 		type: toOptionalString(values.type),
 		visited: values.visited,
 	};

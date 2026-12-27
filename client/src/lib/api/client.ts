@@ -134,11 +134,12 @@ class ApiClient {
 				throw await toApiError(response, method, context.url);
 			}
 
+			const body =
+				response.status === 204 ? undefined : await parseResponseBody(response);
+			// Cleared only now, so the timeout also covers reading the body.
 			clearTimeout(timeoutId);
 
-			return response.status === 204
-				? (undefined as TResponse)
-				: ((await parseResponseBody(response)) as TResponse);
+			return body as TResponse;
 		} catch (error) {
 			clearTimeout(timeoutId);
 

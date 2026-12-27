@@ -7,6 +7,7 @@ import {
 	deleteUser,
 	fetchAuthSession,
 	resetPassword,
+	signOut,
 	updatePassword,
 } from "aws-amplify/auth";
 import type { JSX } from "react";
@@ -25,6 +26,7 @@ vi.mock("aws-amplify/auth", async (importOriginal) => ({
 	deleteUser: vi.fn(),
 	fetchAuthSession: vi.fn(),
 	resetPassword: vi.fn(),
+	signOut: vi.fn(),
 	updatePassword: vi.fn(),
 }));
 
@@ -97,6 +99,24 @@ describe("auth pages", () => {
 		await expect(screen.findByRole("alert")).resolves.toHaveTextContent(
 			"No session",
 		);
+	});
+
+	test("does not say you are signed out when signing out failed", async () => {
+		const token = { payload: {}, toString: () => "token" };
+		vi.mocked(fetchAuthSession).mockResolvedValue({
+			tokens: { accessToken: token },
+		});
+		vi.mocked(signOut).mockRejectedValue(new Error("Offline"));
+		renderPage(<SignoutPage />);
+
+		await userEvent.click(
+			await screen.findByRole("button", { name: "Sign out" }),
+		);
+
+		await expect(screen.findByRole("alert")).resolves.toHaveTextContent(
+			"Offline",
+		);
+		expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
 	});
 
 	test("does not change the password when the confirmation differs", async () => {

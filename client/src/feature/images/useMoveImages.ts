@@ -1,33 +1,22 @@
 import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
+import type { ImageMoveInput, ImageMoveResponse } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-type MoveImagesParams = {
-	readonly imageSrcs: readonly string[];
-	readonly targetFolder: string;
-};
 
 type UseMoveImagesResult = {
 	readonly isPending: boolean;
-	readonly moveImages: (params: MoveImagesParams) => void;
+	readonly moveImages: (params: ImageMoveInput) => void;
 };
 
 const useMoveImages = (
 	onSuccess?: (movedCount: number, skippedCount: number) => void,
 	onError?: (error: Error) => void,
 ): UseMoveImagesResult => {
-	type MoveImagesResponse = {
-		readonly movedCount: number;
-		readonly ok: boolean;
-		readonly skippedSrcs?: readonly string[];
-	};
 	const queryClient = useQueryClient();
 
 	const { isPending, mutate: moveImages } = useMutation({
-		mutationFn: async (
-			params: MoveImagesParams,
-		): Promise<MoveImagesResponse> => {
-			return apiClient.post<MoveImagesResponse>(
+		mutationFn: async (params: ImageMoveInput): Promise<ImageMoveResponse> => {
+			return apiClient.post<ImageMoveResponse>(
 				ServiceUrl.ENDPOINT_IMAGES_MOVE,
 				{
 					imageSrcs: params.imageSrcs,
@@ -42,7 +31,7 @@ const useMoveImages = (
 			void queryClient.invalidateQueries({ queryKey: ["images"] });
 			// Places hold the paths of their images.
 			void queryClient.invalidateQueries({ queryKey: ["travel"] });
-			onSuccess?.(response.movedCount, response.skippedSrcs?.length ?? 0);
+			onSuccess?.(response.movedCount, response.skippedSrcs.length);
 		},
 	});
 

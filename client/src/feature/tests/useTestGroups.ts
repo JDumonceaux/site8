@@ -1,10 +1,6 @@
 import { createQueryHook } from "@hooks/createQueryHook";
 import { ServiceUrl } from "@lib/utils/constants";
-import type { TestGroup } from "@site8/shared";
-
-type TestGroupsResponse = {
-	readonly groups: TestGroup[];
-};
+import type { TestGroupsResponse } from "@site8/shared";
 
 // Create the test groups query hook using the factory
 const useTestGroupsQuery = createQueryHook<TestGroupsResponse>({

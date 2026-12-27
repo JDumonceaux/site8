@@ -163,36 +163,34 @@ const TypedDateField = ({
 	const parsedInput = parseDateValue(inputText);
 
 	return (
-			<DateInputField>
-				<DateInputLabel htmlFor={id}>
-					Date
-				</DateInputLabel>
-				<DateInput
-					aria-invalid={inputText.trim() !== "" && parsedInput === null}
-					id={id}
-					onBlur={() => {
-						const parsedValue = parseDateValue(inputText);
-						if (parsedValue) {
-							onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
-						}
-					}}
-					onChange={(event) => {
-						setInputText(event.target.value);
-					}}
-					onKeyDown={(event) => {
-						if (event.key !== "Enter") {
-							return;
-						}
-						const parsedValue = parseDateValue(inputText);
-						if (parsedValue) {
-							onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
-						}
-					}}
-					placeholder="MM/DD/YYYY"
-					type="text"
-					value={inputText}
-				/>
-			</DateInputField>
+		<DateInputField>
+			<DateInputLabel htmlFor={id}>Date</DateInputLabel>
+			<DateInput
+				aria-invalid={inputText.trim() !== "" && parsedInput === null}
+				id={id}
+				onBlur={() => {
+					const parsedValue = parseDateValue(inputText);
+					if (parsedValue) {
+						onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
+					}
+				}}
+				onChange={(event) => {
+					setInputText(event.target.value);
+				}}
+				onKeyDown={(event) => {
+					if (event.key !== "Enter") {
+						return;
+					}
+					const parsedValue = parseDateValue(inputText);
+					if (parsedValue) {
+						onSelect(format(parsedValue, DISPLAY_DATE_FORMAT));
+					}
+				}}
+				placeholder="MM/DD/YYYY"
+				type="text"
+				value={inputText}
+			/>
+		</DateInputField>
 	);
 };
 

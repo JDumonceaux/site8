@@ -131,9 +131,10 @@ export const useSignIn = (authState: AuthState) => {
 	const authSignOut = async () => {
 		await executeAuthOperation(async () => {
 			// Signout of all devices
+			await signOut({ global: true });
+			// Only now, so a failed sign-out does not look like a success.
 			setAccessToken(undefined);
 			setIdToken(undefined);
-			await signOut({ global: true });
 		});
 	};
 

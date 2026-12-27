@@ -21,6 +21,9 @@ type InputSelectProperties = {
 	readonly labelAlign?: "left" | "right";
 	readonly labelPlacement?: "left" | "top";
 	readonly labelWidth?: number;
+	/**
+	Shown while value is "", which a required select doesn't accept.
+	*/
 	readonly placeholder?: string;
 	readonly ref?: React.Ref<HTMLSelectElement>;
 	readonly value: number | string | string[];
@@ -133,7 +136,7 @@ const InputSelect = ({
 			{...commonProperties}
 			variant={variant}
 			{...(labelPlacement === "top" && {
-				hasPlaceholder: 
+				hasPlaceholder:
 					Boolean(placeholder) ||
 					hasSelectedDisplayValue(dataList, rest.value, isShowBlankOption),
 			})}
@@ -153,19 +156,11 @@ const InputSelect = ({
 					ref={selectRef}
 					required={isResolvedIsRequired}
 				>
-					{isShowBlankOption ? (
-						<option aria-label="No selection" value="">
-							{" "}
-						</option>
-					) : null}
-					{placeholder ? (
-						<option value="placeholder">{placeholder}</option>
-					) : null}
-					{dataList?.map((item) => (
-						<option key={item.key} value={item.value}>
-							{item.display ?? item.value}
-						</option>
-					))}
+					<SelectOptions
+						dataList={dataList}
+						isShowBlankOption={isShowBlankOption}
+						placeholder={placeholder}
+					/>
 				</StyledSelect>
 				<SelectArrow aria-hidden={true}>
 					<ExpandIcon isAriaHidden={true} />
@@ -175,6 +170,29 @@ const InputSelect = ({
 	);
 };
 export default InputSelect;
+
+const SelectOptions = ({
+	dataList,
+	isShowBlankOption,
+	placeholder,
+}: Pick<
+	InputSelectProperties,
+	"dataList" | "isShowBlankOption" | "placeholder"
+>): JSX.Element => (
+	<>
+		{isShowBlankOption && !placeholder ? (
+			<option aria-label="No selection" value="">
+				{" "}
+			</option>
+		) : null}
+		{placeholder ? <option value="">{placeholder}</option> : null}
+		{dataList?.map((item) => (
+			<option key={item.key} value={item.value}>
+				{item.display ?? item.value}
+			</option>
+		))}
+	</>
+);
 
 const SelectContainer = styled.div`
   position: relative;

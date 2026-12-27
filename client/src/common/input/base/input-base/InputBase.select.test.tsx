@@ -162,12 +162,13 @@ describe("select-field variants", () => {
 					dataList={dataList}
 					label="Sex"
 					placeholder="Choose a sex"
-					value="placeholder"
+					value=""
 					variant={variant}
 				/>,
 			);
 			expect(getComputedStyle(label).fontSize).toBe("12px");
-			expect(select).toHaveValue("placeholder");
+			expect(select).toHaveValue("");
+			expect(select).toHaveDisplayValue("Choose a sex");
 			expect(select).not.toHaveAttribute("variant");
 		},
 	);

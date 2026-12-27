@@ -2,7 +2,16 @@ import { CloseIcon, CopyIcon } from "@common/icons";
 import { SNACKBAR_DEFAULT_DURATION } from "@lib/utils/constants";
 import { logError } from "@lib/utils/errorHandler";
 import { useAppSelector } from "@store/store";
-import { type JSX, useCallback, useEffect, useState } from "react";
+import {
+	type FocusEvent,
+	type HTMLAttributes,
+	type JSX,
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import styled from "styled-components";
 import useSnackbar, { SnackbarVariants } from "./useSnackbar";
 
@@ -12,6 +21,72 @@ const showInTopLayer = (element: HTMLElement | null): void => {
 	if (element?.matches(":popover-open") === false) element.showPopover();
 };
 
+type MessageInUse = {
+	readonly inUseHandlers: Pick<
+		HTMLAttributes<HTMLOutputElement>,
+		"onBlur" | "onFocus" | "onPointerEnter" | "onPointerLeave"
+	>;
+	readonly isInUse: boolean;
+};
+
+/**
+Tells whether the message is pointed at or has keyboard focus, and returns focus
+to where it was when the message closes.
+*/
+const useMessageInUse = (isOpen: boolean): MessageInUse => {
+	const [isPointedAt, setIsPointedAt] = useState(false);
+	const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false);
+	// Where focus was before it moved here; null while focus is elsewhere.
+	const previousFocusRef = useRef<HTMLElement | null>(null);
+	const isInUse = isPointedAt || hasKeyboardFocus;
+	// A closed message can miss the leave and blur events.
+	if (!isOpen && isInUse) {
+		setIsPointedAt(false);
+		setHasKeyboardFocus(false);
+	}
+
+	const handleFocus = (event: FocusEvent<HTMLOutputElement>): void => {
+		// A click also focuses a button, but shouldn't hold the message open.
+		setHasKeyboardFocus(event.target.matches(":focus-visible"));
+		const { currentTarget, relatedTarget } = event;
+		if (
+			relatedTarget instanceof HTMLElement &&
+			!currentTarget.contains(relatedTarget)
+		) {
+			previousFocusRef.current = relatedTarget;
+		}
+	};
+
+	const handleBlur = (event: FocusEvent<HTMLOutputElement>): void => {
+		if (event.currentTarget.contains(event.relatedTarget)) return;
+		setHasKeyboardFocus(false);
+		// Switching to another window also blurs, but focus comes back here.
+		if (document.hasFocus()) previousFocusRef.current = null;
+	};
+
+	// Closing makes the buttons inert, which would drop focus to the page.
+	useLayoutEffect(() => {
+		if (isOpen) return;
+		const previousFocus = previousFocusRef.current;
+		previousFocusRef.current = null;
+		if (previousFocus?.isConnected) previousFocus.focus();
+	}, [isOpen]);
+
+	return {
+		inUseHandlers: {
+			onBlur: handleBlur,
+			onFocus: handleFocus,
+			onPointerEnter: () => {
+				setIsPointedAt(true);
+			},
+			onPointerLeave: () => {
+				setIsPointedAt(false);
+			},
+		},
+		isInUse,
+	};
+};
+
 const Snackbar = (): JSX.Element | null => {
 	const { closeSnackbar } = useSnackbar();
 	const data = useAppSelector((state) => state.snackbar.data);
@@ -19,6 +94,7 @@ const Snackbar = (): JSX.Element | null => {
 	// Keeps the closed message on screen until it has faded out.
 	const [shownData, setShownData] = useState(data);
 	const isOpen = data?.isOpen === true;
+	const { inUseHandlers, isInUse } = useMessageInUse(isOpen);
 	if (data !== null && data !== shownData) setShownData(data);
 
 	const handleClose = useCallback(() => {
@@ -44,16 +120,16 @@ const Snackbar = (): JSX.Element | null => {
 	}, [data]);
 
 	// One timer here, rather than in each caller, so every message auto-dismisses
-	// and a new message always restarts the countdown.
+	// and a new message always restarts the countdown. It waits while in use.
 	useEffect((): (() => void) | undefined => {
 		const duration = data?.openDurationMs ?? SNACKBAR_DEFAULT_DURATION;
-		if (!isOpen || duration <= 0) return undefined;
+		if (!isOpen || isInUse || duration <= 0) return undefined;
 
 		const timeout = setTimeout(handleClose, duration);
 		return () => {
 			clearTimeout(timeout);
 		};
-	}, [data, handleClose, isOpen]);
+	}, [data, handleClose, isInUse, isOpen]);
 
 	useEffect((): (() => void) | undefined => {
 		if (isOpen) {
@@ -86,6 +162,7 @@ const Snackbar = (): JSX.Element | null => {
 			data-testid="snackbar"
 			data-variant={variant}
 			inert={!isOpen}
+			{...inUseHandlers}
 			onTransitionEnd={(event) => {
 				// Cleared so that showing the same message again is announced.
 				if (!isOpen && event.target === event.currentTarget) setShownData(null);

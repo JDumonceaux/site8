@@ -22,12 +22,7 @@ const RenderCode = ({ children }: RenderCodeProps) => {
 	return (
 		<CodeBlock>
 			<StyledHeader>
-				<CodeLabel>JavaScript</CodeLabel>
-				<IconButton
-					aria-label="Copy code to clipboard"
-					id="copy"
-					onClick={handleCopy}
-				>
+				<IconButton aria-label="Copy code to clipboard" onClick={handleCopy}>
 					<CopyIcon isAriaHidden={true} />
 				</IconButton>
 			</StyledHeader>
@@ -52,18 +47,10 @@ const CodeBlock = styled.div`
 const StyledHeader = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 4px 0 12px;
+  justify-content: flex-end;
+  padding: 0 4px;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface-container-highest);
-`;
-
-const CodeLabel = styled.span`
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-label-small-size);
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 `;
 
 const StyledElement = styled.pre`

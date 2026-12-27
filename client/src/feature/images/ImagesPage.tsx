@@ -43,7 +43,7 @@ const ImagesPage = (): JSX.Element => {
 		matchedFilter,
 		saveError,
 		selectedCount,
-		selectedImageIds,
+		selectedSrcs,
 		setFolderFilter,
 		setIsFiltersOpen,
 		setMatchedFilter,
@@ -132,7 +132,7 @@ const ImagesPage = (): JSX.Element => {
 							onCardDragStart={handleCardDragStart}
 							onCardEdit={handleOpenEdit}
 							onCardSelect={handleCardSelect}
-							selectedImageIds={selectedImageIds}
+							selectedSrcs={selectedSrcs}
 						/>
 					</DataState>
 				</WithSideMenu>

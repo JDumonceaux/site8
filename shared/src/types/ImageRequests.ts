@@ -38,6 +38,8 @@ export const ImageUpdateInputSchema = v.strictObject({
 	title: v.optional(v.string("title must be a string")),
 });
 
+export type ImageUpdateInput = v.InferOutput<typeof ImageUpdateInputSchema>;
+
 const ENTRY_FILE_NAME_MESSAGE = "entry.fileName is required";
 const ENTRY_FOLDER_MESSAGE = "entry.folder is required";
 const imageEntrySchema = v.strictObject({

@@ -114,9 +114,7 @@ const PopoverPanel = ({
 		const currentIndex = menuItems.indexOf(
 			document.activeElement as HTMLElement,
 		);
-		menuItems[
-			getNextIndex(event.key, currentIndex, menuItems.length)
-		]?.focus();
+		menuItems[getNextIndex(event.key, currentIndex, menuItems.length)]?.focus();
 	};
 
 	const triggerElement = isValidElement<{

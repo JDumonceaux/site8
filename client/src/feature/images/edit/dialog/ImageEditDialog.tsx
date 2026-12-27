@@ -2,6 +2,7 @@ import Button from "@common/button/Button";
 import Dialog from "@common/dialog/Dialog";
 import ClearAdornment from "@common/input/base/adornments/ClearAdornment";
 import Input from "@common/input/Input";
+import type { ImageUpdateInput } from "@site8/shared";
 import type { ImageItem } from "@types";
 import { type JSX, useRef, useState } from "react";
 import useIdentifyImage from "../../useIdentifyImage";
@@ -20,6 +21,7 @@ import {
 } from "./imageEditDialog.styles";
 import {
 	getFileNameFromSource,
+	getImageChanges,
 	toSuggestedFileName,
 	validateEditForm,
 } from "./imageEditDialog.utils";
@@ -32,27 +34,12 @@ type ImageEditDialogProps = {
 	readonly isSaving?: boolean;
 	readonly onClose: () => void;
 	readonly onDelete: (image: ImageItem) => void;
-	readonly onSave: (
-		image: ImageItem,
-		targetFolder: string,
-		targetFileName: string,
-		description: string,
-		title: string | undefined,
-	) => void;
+	readonly onSave: (changes: ImageUpdateInput) => void;
 	readonly saveError?: string;
 };
 
 const DELETE_CONFIRM_FIELD = "confirmDelete";
 const DELETE_CONFIRM_LINE = "image-edit";
-
-const getImageDescription = (image: ImageItem | null): string => {
-	if (!image) {
-		return "";
-	}
-
-	const { description } = image as Record<string, unknown>;
-	return typeof description === "string" ? description : "";
-};
 
 type IdentifyStatus = "error" | "idle" | "returned" | "sent";
 
@@ -66,6 +53,14 @@ const getIdentifyStatusTone = (
 	return status === "returned" ? "success" : "info";
 };
 
+/**
+Fills a field with what was found, unless it was typed in while waiting.
+*/
+const fillUnlessTyped =
+	(before: null | string, found: string) =>
+	(current: null | string): null | string =>
+		current === before ? found : current;
+
 type FieldInputs = {
 	readonly description: null | string;
 	readonly fileName: null | string;
@@ -78,7 +73,7 @@ const resolveFieldValues = (image: ImageItem | null, inputs: FieldInputs) => {
 
 	return {
 		currentFolder: image?.currentFolder ?? "Root",
-		descriptionValue: inputs.description ?? getImageDescription(image),
+		descriptionValue: inputs.description ?? image?.description ?? "",
 		originalFileName,
 		targetFileName: inputs.fileName ?? originalFileName,
 		targetFolder: inputs.targetFolder ?? "",
@@ -150,6 +145,11 @@ const ImageEditDialog = ({
 		setConfirmDeleteWarning("");
 	};
 
+	const handleClose = (): void => {
+		resetLocalState();
+		onClose();
+	};
+
 	const isWorking = isSaving || isDeleting;
 	const canDelete = Boolean(image) && !isWorking;
 	const validation = validateEditForm({
@@ -208,7 +208,6 @@ const ImageEditDialog = ({
 										return;
 									}
 
-									resetLocalState();
 									onDelete(image);
 								}}
 								variant="ghost"
@@ -231,11 +230,15 @@ const ImageEditDialog = ({
 										const result = await identifyImage({ src: image.src });
 
 										if (result.title) {
-											setTitleValueInput(result.title);
+											setTitleValueInput(
+												fillUnlessTyped(titleValueInput, result.title),
+											);
 										}
 
 										if (result.description) {
-											setDescriptionInput(result.description);
+											setDescriptionInput(
+												fillUnlessTyped(descriptionInput, result.description),
+											);
 										}
 
 										setIdentifyStatus("returned");
@@ -269,13 +272,7 @@ const ImageEditDialog = ({
 						>
 							Identify
 						</Button>
-						<Button
-							onClick={() => {
-								resetLocalState();
-								onClose();
-							}}
-							variant="text"
-						>
+						<Button onClick={handleClose} variant="text">
 							Cancel
 						</Button>
 						<Button
@@ -285,17 +282,15 @@ const ImageEditDialog = ({
 									return;
 								}
 
-								const saveFileName = targetFileName.trim() || originalFileName;
-								onSave(
-									image,
+								const changes = getImageChanges(image, {
+									description: descriptionValue,
+									isTitleEdited: titleValueInput !== null,
+									targetFileName,
 									targetFolder,
-									saveFileName,
-									descriptionValue,
-									// A title made from the file name is not saved as a real one.
-									titleValueInput === null && image.isTitleGenerated
-										? undefined
-										: titleValue,
-								);
+									title: titleValue,
+								});
+								if (changes) onSave(changes);
+								else handleClose();
 							}}
 							variant="primary"
 						>
@@ -307,12 +302,7 @@ const ImageEditDialog = ({
 			isOpen={isOpen}
 			label="Edit Image"
 			onOpenChange={(open) => {
-				if (open) {
-					return;
-				}
-
-				resetLocalState();
-				onClose();
+				if (!open) handleClose();
 			}}
 			size="md"
 		>

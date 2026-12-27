@@ -2,8 +2,8 @@ import IconButton from "@common/button/icon-button/IconButton";
 import { AddIcon } from "@common/icons";
 import Input from "@common/input/Input";
 import { SectionHeading } from "@common/typography/Typography";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import type { TestCode, TestGroup } from "@site8/shared";
-import type { FieldError } from "@types";
 import type { JSX } from "react";
 import styled from "styled-components";
 import type { TestItemValidationData } from "../hooks/useTestItemDialogActions";
@@ -38,10 +38,6 @@ type TestItemFormFieldsProps = {
 	) => void;
 	readonly selectedGroupId: number;
 	readonly tags: string;
-};
-
-const toFieldErrors = (error: string | undefined): FieldError[] | undefined => {
-	return error ? [{ message: error }] : undefined;
 };
 
 const TestItemFormFields = ({

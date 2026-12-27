@@ -1,10 +1,10 @@
 import Button from "@common/button/Button";
 import InputSelect from "@common/input/input-select/InputSelect";
 import SideSheet from "@common/side-sheet/SideSheet";
+import type { MatchedFilter } from "@site8/shared";
 import type { ListItem } from "@types";
 import { type JSX, useMemo } from "react";
 import styled from "styled-components";
-import type { MatchedFilter } from "./useImages";
 
 type ImageFiltersDialogProps = {
 	readonly availableFolders: readonly string[];

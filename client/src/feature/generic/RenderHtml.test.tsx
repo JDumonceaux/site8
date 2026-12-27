@@ -28,6 +28,18 @@ describe("RenderHtml", () => {
 		expect(container.querySelector("iframe")).toBeNull();
 	});
 
+	test("gives each code block its own copy button, without repeated ids", () => {
+		const { container } = render(
+			<RenderHtml text="<pre>one</pre><pre>two</pre>" />,
+			{ wrapper: AppWrapper },
+		);
+
+		expect(
+			screen.getAllByRole("button", { name: "Copy code to clipboard" }),
+		).toHaveLength(2);
+		expect(container.querySelector("[id]")).toBeNull();
+	});
+
 	test("keeps a YouTube video, in a sandbox", () => {
 		render(
 			<RenderHtml text='<iframe src="https://www.youtube.com/embed/abc?si=1" title="Talk" onload="alert(1)"></iframe>' />,

@@ -1,7 +1,8 @@
+import { parseTags } from "@lib/utils/tags";
 import type { Test, TestCode } from "@site8/shared";
 import { useCallback } from "react";
 import { CODE_TYPE_SUGGESTIONS } from "../codeTypeSuggestions";
-import { getCodeToSave, parseTags, withCodeIds } from "../utils";
+import { getCodeToSave, withCodeIds } from "../utils";
 
 export type TestItemValidationData = {
 	comments?: string;

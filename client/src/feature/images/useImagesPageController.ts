@@ -1,11 +1,11 @@
 import useSnackbar from "@common/snackbar/useSnackbar";
-import type { ImageFile } from "@site8/shared";
+import type { ImageFile, ImageUpdateInput, MatchedFilter } from "@site8/shared";
 import type { ImageItem } from "@types";
 import { type DragEvent, useCallback, useRef, useState } from "react";
 import { describeMoveResult } from "./describeMoveResult";
 import useDeleteImage from "./useDeleteImage";
 import useImageFolders from "./useImageFolders";
-import useImages, { type MatchedFilter } from "./useImages";
+import useImages from "./useImages";
 import useMoveImages from "./useMoveImages";
 import useUpdateImage from "./useUpdateImage";
 
@@ -30,8 +30,8 @@ type UseImagesPageControllerResult = {
 	readonly folderFilter: string;
 	readonly foldersError: unknown;
 	readonly foldersTitle: string;
-	readonly handleCardDragStart: (imageId: number) => void;
-	readonly handleCardSelect: (imageId: number) => void;
+	readonly handleCardDragStart: (src: string) => void;
+	readonly handleCardSelect: (src: string) => void;
 	readonly handleCloseDialog: () => void;
 	readonly handleDeleteImage: (image: ImageItem) => void;
 	readonly handleFolderDragLeave: () => void;
@@ -45,13 +45,7 @@ type UseImagesPageControllerResult = {
 	) => void;
 	readonly handleMoveSelected: (folder: string) => void;
 	readonly handleOpenEdit: (image: ImageItem) => void;
-	readonly handleSaveImage: (
-		image: ImageItem,
-		targetFolder: string,
-		targetFileName: string,
-		description: string,
-		imageTitle: string | undefined,
-	) => void;
+	readonly handleSaveImage: (changes: ImageUpdateInput) => void;
 	readonly imageItems: readonly ImageItem[];
 	readonly isDeletePending: boolean;
 	readonly isDialogOpen: boolean;
@@ -65,7 +59,7 @@ type UseImagesPageControllerResult = {
 	readonly matchedFilter: MatchedFilter;
 	readonly saveError: string;
 	readonly selectedCount: number;
-	readonly selectedImageIds: Set<number>;
+	readonly selectedSrcs: ReadonlySet<string>;
 	readonly setFolderFilter: (value: string) => void;
 	readonly setIsFiltersOpen: (isOpen: boolean) => void;
 	readonly setMatchedFilter: (value: MatchedFilter) => void;
@@ -78,12 +72,11 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	const [editingImage, setEditingImage] = useState<ImageItem | null>(null);
 	const [isDialogOpen, setIsDialogOpen] = useState(false);
 	const [saveError, setSaveError] = useState("");
-	// False once the dialog that started a save is closed, so that the result
+	// False once the dialog that started a save or delete is closed, so that the result
 	// does not close or mark a dialog opened since.
 	const isAwaitingSaveRef = useRef(false);
-	const [selectedImageIds, setSelectedImageIds] = useState(
-		() => new Set<number>(),
-	);
+	// Paths, because an image's position changes when the list reloads.
+	const [selectedSrcs, setSelectedSrcs] = useState(() => new Set<string>());
 	const [dragOverFolder, setDragOverFolder] = useState<null | string>(null);
 
 	const { setErrorMessage, setMessage } = useSnackbar();
@@ -109,21 +102,26 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	// Hidden images would still count as selected, but would not be moved.
 	const handleFolderFilterChange = useCallback((value: string): void => {
 		setFolderFilter(value);
-		setSelectedImageIds(new Set<number>());
+		setSelectedSrcs(new Set<string>());
 	}, []);
 
 	const handleMatchedFilterChange = useCallback(
 		(value: MatchedFilter): void => {
 			setMatchedFilter(value);
-			setSelectedImageIds(new Set<number>());
+			setSelectedSrcs(new Set<string>());
 		},
 		[],
 	);
 
+	const failChange = (changeError: Error): void => {
+		if (isAwaitingSaveRef.current) setSaveError(changeError.message);
+		else setErrorMessage(changeError.message);
+	};
+
 	const { isPending: isMovePending, moveImages } = useMoveImages(
 		(movedCount, skippedCount) => {
 			setMessage(describeMoveResult(movedCount, skippedCount));
-			setSelectedImageIds(new Set<number>());
+			setSelectedSrcs(new Set<string>());
 		},
 		(moveError) => {
 			setErrorMessage(moveError.message);
@@ -137,51 +135,44 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 					? "Image deleted"
 					: "Image entry removed from images index",
 			);
-			setSelectedImageIds(new Set<number>());
-		},
-		(imageDeleteError) => {
-			setErrorMessage(imageDeleteError.message);
-		},
-	);
-
-	const { isPending: isUpdatePending, updateImage } = useUpdateImage(
-		() => {
-			setMessage("Image updated");
-			setSelectedImageIds(new Set<number>());
+			setSelectedSrcs(new Set<string>());
 			if (isAwaitingSaveRef.current) handleCloseDialog();
 		},
-		(renameError) => {
-			if (isAwaitingSaveRef.current) setSaveError(renameError.message);
-			else setErrorMessage(renameError.message);
-		},
+		failChange,
 	);
+
+	const { isPending: isUpdatePending, updateImage } = useUpdateImage(() => {
+		setMessage("Image updated");
+		setSelectedSrcs(new Set<string>());
+		if (isAwaitingSaveRef.current) handleCloseDialog();
+	}, failChange);
 
 	const imageItems: readonly ImageItem[] = (data?.items ?? []).map(toImageItem);
 	const count = imageItems.length;
-	const selectedCount = selectedImageIds.size;
 	const availableFolders = foldersData?.items ?? EMPTY_FOLDERS;
 	// The server names the year it lists, such as "Image Folders 2026".
 	const foldersTitle = foldersData?.metadata.title ?? "Image Folders";
 
-	const selectedImageSrcs = imageItems
-		.filter((item) => selectedImageIds.has(item.seq))
-		.map((item) => item.src);
+	const listedSelection = imageItems
+		.map((item) => item.src)
+		.filter((src) => selectedSrcs.has(src));
+	const selectedCount = listedSelection.length;
 
-	const handleCardSelect = useCallback((imageId: number): void => {
-		setSelectedImageIds((current) => {
+	const handleCardSelect = useCallback((src: string): void => {
+		setSelectedSrcs((current) => {
 			const next = new Set(current);
-			if (next.has(imageId)) {
-				next.delete(imageId);
+			if (next.has(src)) {
+				next.delete(src);
 			} else {
-				next.add(imageId);
+				next.add(src);
 			}
 			return next;
 		});
 	}, []);
 
-	const handleCardDragStart = useCallback((imageId: number): void => {
-		setSelectedImageIds((current) => {
-			return current.has(imageId) ? current : new Set([imageId]);
+	const handleCardDragStart = useCallback((src: string): void => {
+		setSelectedSrcs((current) => {
+			return current.has(src) ? current : new Set([src]);
 		});
 	}, []);
 
@@ -201,14 +192,14 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 
 	const handleMoveSelected = useCallback(
 		(folder: string): void => {
-			if (isMovePending || selectedImageSrcs.length === 0) return;
+			if (isMovePending || listedSelection.length === 0) return;
 
 			moveImages({
-				imageSrcs: selectedImageSrcs,
+				imageSrcs: listedSelection,
 				targetFolder: folder,
 			});
 		},
-		[isMovePending, moveImages, selectedImageSrcs],
+		[isMovePending, listedSelection, moveImages],
 	);
 
 	const handleFolderDrop = useCallback(
@@ -226,31 +217,21 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 	}, []);
 
 	const handleSaveImage = useCallback(
-		(
-			image: ImageItem,
-			targetFolder: string,
-			targetFileName: string,
-			description: string,
-			imageTitle: string | undefined,
-		): void => {
+		(changes: ImageUpdateInput): void => {
+			setSaveError("");
 			isAwaitingSaveRef.current = true;
-			updateImage({
-				description,
-				src: image.src,
-				targetFileName,
-				targetFolder,
-				title: imageTitle,
-			});
+			updateImage(changes);
 		},
 		[updateImage],
 	);
 
 	const handleDeleteImage = useCallback(
 		(image: ImageItem): void => {
+			setSaveError("");
+			isAwaitingSaveRef.current = true;
 			deleteImage({ src: image.src });
-			handleCloseDialog();
 		},
-		[deleteImage, handleCloseDialog],
+		[deleteImage],
 	);
 
 	return {
@@ -285,7 +266,7 @@ const useImagesPageController = (): UseImagesPageControllerResult => {
 		matchedFilter,
 		saveError,
 		selectedCount,
-		selectedImageIds,
+		selectedSrcs,
 		setFolderFilter: handleFolderFilterChange,
 		setIsFiltersOpen,
 		setMatchedFilter: handleMatchedFilterChange,

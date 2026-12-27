@@ -1,5 +1,4 @@
-import { constants as fsConstants } from "node:fs";
-import { access, mkdir, readdir, rename } from "node:fs/promises";
+import { mkdir, readdir, rename } from "node:fs/promises";
 import path from "node:path";
 import type {
 	Collection,
@@ -9,6 +8,7 @@ import type {
 	ImageMoveResponse,
 	MatchedFilter,
 } from "@site8/shared";
+import { doesPathExist } from "../../lib/filesystem/doesPathExist.js";
 import FilePath from "../../lib/filesystem/FilePath.js";
 import type { FileService } from "../../lib/filesystem/FileService.js";
 import { withFileLock } from "../../lib/filesystem/fileLock.js";
@@ -29,15 +29,6 @@ import {
 } from "./imageUtils.js";
 
 type MoveImagesResult = Omit<ImageMoveResponse, "ok">;
-
-const doesPathExist = async (absolutePath: string): Promise<boolean> => {
-	try {
-		await access(absolutePath, fsConstants.F_OK);
-		return true;
-	} catch {
-		return false;
-	}
-};
 
 const filterByMatched = <T extends { readonly id?: number }>(
 	items: T[],

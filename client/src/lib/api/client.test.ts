@@ -16,6 +16,20 @@ const hangingFetch = async (
 	return promise;
 };
 
+// A response whose body never ends, and breaks off like the browser's on abort.
+const stallingFetch = async (
+	_input: RequestInfo | URL,
+	init?: RequestInit,
+): Promise<Response> => {
+	const { readable, writable } = new TransformStream();
+	init?.signal?.addEventListener("abort", () => {
+		void writable.abort(new DOMException("signal is aborted", "AbortError"));
+	});
+	return new Response(readable, {
+		headers: { "content-type": "application/json" },
+	});
+};
+
 describe("ApiClient", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
@@ -61,6 +75,15 @@ describe("ApiClient", () => {
 
 		await expect(request).rejects.toThrow("aborted");
 		expect(fetchSpy).toHaveBeenCalledOnce();
+	});
+
+	it("times out when the response stops part way", async () => {
+		vi.spyOn(globalThis, "fetch").mockImplementation(stallingFetch);
+
+		// Chrome reports the broken body as a failed fetch.
+		await expect(
+			apiClient.get("/api/images", { retries: 0, timeoutMs: 10 }),
+		).rejects.toBeInstanceOf(Error);
 	});
 
 	it("still logs a request that timed out", async () => {

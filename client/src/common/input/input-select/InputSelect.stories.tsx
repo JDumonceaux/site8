@@ -64,7 +64,7 @@ export const BlankSelection: Story = {
 };
 
 export const Placeholder: Story = {
-	args: { placeholder: "Choose a sex", value: "placeholder" },
+	args: { placeholder: "Choose a sex", value: "" },
 };
 
 export const Required: Story = {

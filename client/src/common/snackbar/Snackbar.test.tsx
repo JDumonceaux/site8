@@ -1,5 +1,5 @@
 import { SNACKBAR_DEFAULT_DURATION } from "@lib/utils/constants";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -122,5 +122,89 @@ describe("Snackbar", () => {
 			"aria-hidden",
 			"true",
 		);
+	});
+});
+
+const isOpen = (): boolean => store.getState().snackbar.data?.isOpen === true;
+const wait = (duration: number): void => {
+	act(() => {
+		vi.advanceTimersByTime(duration);
+	});
+};
+
+describe("Snackbar in use", () => {
+	beforeEach(() => {
+		store.dispatch(hideSnackbar());
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("stays open while pointed at, then counts down again", () => {
+		vi.useFakeTimers();
+		renderSnackbar();
+		const snackbar = screen.getByTestId("snackbar");
+		fireEvent.pointerEnter(snackbar);
+		wait(SNACKBAR_DEFAULT_DURATION * 2);
+		expect(isOpen()).toBe(true);
+		fireEvent.pointerLeave(snackbar);
+		wait(SNACKBAR_DEFAULT_DURATION - 1);
+		expect(isOpen()).toBe(true);
+		wait(1);
+		expect(isOpen()).toBe(false);
+	});
+
+	it("stays open while a keyboard user is on its buttons", async () => {
+		renderSnackbar();
+		await userEvent.tab();
+		vi.useFakeTimers();
+		const copy = screen.getByRole("button", { name: "Copy to clipboard" });
+		expect(copy).toHaveFocus();
+		wait(SNACKBAR_DEFAULT_DURATION * 2);
+		expect(isOpen()).toBe(true);
+		act(() => {
+			copy.blur();
+		});
+		wait(SNACKBAR_DEFAULT_DURATION);
+		expect(isOpen()).toBe(false);
+	});
+
+	it("counts down for the next message after closing while pointed at", async () => {
+		renderSnackbar();
+		await userEvent.click(
+			screen.getByRole("button", { name: "Close notification" }),
+		);
+		vi.useFakeTimers();
+		act(() => {
+			store.dispatch(showSnackbar({ contents: "Next", isOpen: true }));
+		});
+		wait(SNACKBAR_DEFAULT_DURATION);
+		expect(isOpen()).toBe(false);
+	});
+
+	it("returns focus to where it was when it closes", async () => {
+		render(<input aria-label="Name" />);
+		renderSnackbar();
+		const field = screen.getByRole("textbox", { name: "Name" });
+		field.focus();
+		await userEvent.tab();
+		expect(
+			screen.getByRole("button", { name: "Copy to clipboard" }),
+		).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		expect(field).toHaveFocus();
+	});
+
+	it("leaves focus alone when it has already moved on", async () => {
+		render(<input aria-label="Name" />);
+		renderSnackbar();
+		screen.getByRole("textbox", { name: "Name" }).focus();
+		await userEvent.tab();
+		await userEvent.click(document.body);
+		act(() => {
+			store.dispatch(hideSnackbar());
+		});
+		expect(screen.getByRole("textbox", { name: "Name" })).not.toHaveFocus();
 	});
 });

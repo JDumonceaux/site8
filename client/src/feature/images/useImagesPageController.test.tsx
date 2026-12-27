@@ -20,12 +20,20 @@ const images = [
 	},
 ];
 
-const renderController = async (save?: Promise<Response>) => {
-	vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) =>
-		save && init?.method === "PUT"
-			? save
-			: Response.json({ items: images, metadata: { title: "Images" } }),
-	);
+const renderController = async (
+	change?: Promise<Response>,
+	getItems = async () => images,
+) => {
+	vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+		if (change && init?.method !== "GET") {
+			const response = await change;
+			return response.clone();
+		}
+		return Response.json({
+			items: await getItems(),
+			metadata: { title: "Images" },
+		});
+	});
 	const { result } = renderHook(() => useImagesPageController(), {
 		wrapper: AppWrapper,
 	});
@@ -54,7 +62,7 @@ describe("useImagesPageController", () => {
 		async (filter) => {
 			const result = await renderController();
 			act(() => {
-				result.current.handleCardSelect(0);
+				result.current.handleCardSelect(images[0].src);
 			});
 
 			expect(result.current.selectedCount).toBe(1);
@@ -68,6 +76,91 @@ describe("useImagesPageController", () => {
 		},
 	);
 
+	// The position of an image changes when files are added or removed.
+	test("keeps the same image selected when the list changes", async () => {
+		const reload = Promise.withResolvers<typeof images>();
+		let items = Promise.resolve(images);
+		const result = await renderController(
+			Promise.resolve(Response.json({ id: 1, ok: true, src: "" })),
+			async () => items,
+		);
+		items = reload.promise;
+		act(() => {
+			result.current.handleSaveImage({
+				src: images[0].src,
+				targetFileName: "a.jpg",
+				title: "New title",
+			});
+		});
+		await waitFor(() => {
+			// Images and folders twice, and the save.
+			expect(fetch).toHaveBeenCalledTimes(5);
+		});
+		act(() => {
+			result.current.handleCardSelect(images[1].src);
+		});
+		reload.resolve([{ ...images[1], seq: 0 }]);
+		await waitFor(() => {
+			expect(result.current.imageItems).toHaveLength(1);
+		});
+		act(() => {
+			result.current.handleMoveSelected("Travel");
+		});
+
+		await waitFor(() => {
+			expect(fetch).toHaveBeenCalledWith(
+				expect.stringContaining("/images/move"),
+				expect.objectContaining({
+					body: JSON.stringify({
+						imageSrcs: [images[1].src],
+						targetFolder: "Travel",
+					}),
+				}),
+			);
+		});
+	});
+
+	test("keeps the dialog open with the reason when deleting fails", async () => {
+		const result = await renderController(
+			Promise.resolve(
+				Response.json({ error: "Image file not found" }, { status: 404 }),
+			),
+		);
+		const [first] = result.current.imageItems;
+		act(() => {
+			result.current.handleOpenEdit(first);
+		});
+		act(() => {
+			result.current.handleDeleteImage(first);
+		});
+
+		await waitFor(() => {
+			expect(result.current.saveError).toBe("Image file not found");
+		});
+		expect(result.current.isDialogOpen).toBe(true);
+	});
+
+	test("closes the dialog once the image is deleted", async () => {
+		const deletion = Promise.withResolvers<Response>();
+		const result = await renderController(deletion.promise);
+		const [first] = result.current.imageItems;
+		act(() => {
+			result.current.handleOpenEdit(first);
+		});
+		act(() => {
+			result.current.handleDeleteImage(first);
+		});
+
+		expect(result.current.isDialogOpen).toBe(true);
+
+		deletion.resolve(
+			Response.json({ deletedFile: true, ok: true, removedEntries: 1 }),
+		);
+		await waitFor(() => {
+			expect(result.current.isDialogOpen).toBe(false);
+		});
+	});
+
 	test("keeps a second image open when the save of the first finishes", async () => {
 		const save = Promise.withResolvers<Response>();
 		const result = await renderController(save.promise);
@@ -77,7 +170,11 @@ describe("useImagesPageController", () => {
 			result.current.handleOpenEdit(first);
 		});
 		act(() => {
-			result.current.handleSaveImage(first, "", "a.jpg", "", "New title");
+			result.current.handleSaveImage({
+				src: first.src,
+				targetFileName: "a.jpg",
+				title: "New title",
+			});
 		});
 		await waitFor(() => {
 			expect(result.current.isUpdatePending).toBe(true);

@@ -1,48 +1,26 @@
 import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
+import type { ImageUpdateInput, ImageUpdateResponse } from "@site8/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-type UpdateImageParams = {
-	readonly description?: string;
-	readonly src: string;
-	readonly targetFileName: string;
-	readonly targetFolder?: string;
-	/**
-	Left out to keep the stored title as it is
-	*/
-	readonly title?: string;
-};
-
-type UpdateImageResponse = {
-	readonly id: number;
-	readonly ok: boolean;
-	readonly src: string;
-};
 
 type UseUpdateImageResult = {
 	readonly isPending: boolean;
-	readonly updateImage: (params: UpdateImageParams) => void;
+	readonly updateImage: (changes: ImageUpdateInput) => void;
 };
 
 const useUpdateImage = (
-	onSuccess?: (response: UpdateImageResponse) => void,
+	onSuccess?: (response: ImageUpdateResponse) => void,
 	onError?: (error: Error) => void,
 ): UseUpdateImageResult => {
 	const queryClient = useQueryClient();
 
 	const { isPending, mutate: updateImage } = useMutation({
 		mutationFn: async (
-			params: UpdateImageParams,
-		): Promise<UpdateImageResponse> => {
-			return apiClient.put<UpdateImageResponse>(
+			changes: ImageUpdateInput,
+		): Promise<ImageUpdateResponse> => {
+			return apiClient.put<ImageUpdateResponse>(
 				ServiceUrl.ENDPOINT_IMAGE_UPDATE,
-				{
-					description: params.description,
-					src: params.src,
-					targetFileName: params.targetFileName,
-					title: params.title,
-					...(params.targetFolder && { targetFolder: params.targetFolder }),
-				},
+				changes,
 			);
 		},
 		onError: (error) => {

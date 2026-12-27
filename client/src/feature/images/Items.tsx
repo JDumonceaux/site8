@@ -7,10 +7,10 @@ import styled from "styled-components";
 
 type ItemsProps = {
 	readonly items?: readonly ImageItem[];
-	readonly onCardDragStart: (imageId: number) => void;
+	readonly onCardDragStart: (src: string) => void;
 	readonly onCardEdit: (image: ImageItem) => void;
-	readonly onCardSelect: (imageId: number) => void;
-	readonly selectedImageIds: ReadonlySet<number>;
+	readonly onCardSelect: (src: string) => void;
+	readonly selectedSrcs: ReadonlySet<string>;
 };
 
 const capitalizePart = (value: string): string => {
@@ -35,7 +35,7 @@ const Items = memo(
 		onCardDragStart,
 		onCardEdit,
 		onCardSelect,
-		selectedImageIds,
+		selectedSrcs,
 	}: ItemsProps): JSX.Element | null => {
 		if (!items || items.length === 0) {
 			return null;
@@ -53,26 +53,26 @@ const Items = memo(
 						<Grid>
 							{folderItems.map((item) => (
 								<Card
-									$selected={selectedImageIds.has(item.seq)}
+									$selected={selectedSrcs.has(item.src)}
 									draggable={true}
-									key={item.seq}
+									key={item.src}
 									onDragStart={(event: DragEvent<HTMLElement>) => {
 										const { dataTransfer } = event;
 										dataTransfer.effectAllowed = "move";
-										dataTransfer.setData("text/plain", String(item.seq));
-										onCardDragStart(item.seq);
+										dataTransfer.setData("text/plain", item.src);
+										onCardDragStart(item.src);
 									}}
 								>
 									<SelectButton
 										aria-label={`Select ${item.title}`}
-										aria-pressed={selectedImageIds.has(item.seq)}
+										aria-pressed={selectedSrcs.has(item.src)}
 										onClick={() => {
-											onCardSelect(item.seq);
+											onCardSelect(item.src);
 										}}
 										type="button"
 									>
 										<ImageElement alt="" loading="lazy" src={item.src} />
-										{selectedImageIds.has(item.seq) ? (
+										{selectedSrcs.has(item.src) ? (
 											<SelectedMark>
 												<CheckIcon isAriaHidden={true} isFocusable={false} />
 											</SelectedMark>

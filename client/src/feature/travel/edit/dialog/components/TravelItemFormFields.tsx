@@ -1,5 +1,5 @@
 import Input from "@common/input/Input";
-import type { FieldError } from "@types";
+import { toFieldErrors } from "@lib/validation/toFieldErrors";
 import type { JSX } from "react";
 import type { PlaceFormValues } from "../utils/placeFormMapper";
 
@@ -13,10 +13,6 @@ type TravelItemFormFieldsProps = {
 		field: PlaceTextField,
 	) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
 	readonly onVisitedChange: (isVisited: boolean) => void;
-};
-
-const toFieldErrors = (error: string | undefined): FieldError[] | undefined => {
-	return error ? [{ message: error }] : undefined;
 };
 
 const TravelItemFormFields = ({

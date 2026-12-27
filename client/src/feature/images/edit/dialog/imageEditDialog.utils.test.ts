@@ -74,6 +74,24 @@ describe("validateEditForm — file extension validation", () => {
 		);
 	});
 
+	test.each([
+		["ab.jpg", "File name must be at least 3 characters"],
+		["a/photo.jpg", "File name cannot contain /, \\ or .."],
+		["a\\photo.jpg", "File name cannot contain /, \\ or .."],
+		["photo..jpg", "File name cannot contain /, \\ or .."],
+		[
+			"what?.jpg",
+			'File name cannot contain < > : " | ? * or control characters',
+		],
+	])("explains why the server would refuse %j", (targetFileName, warning) => {
+		expect.assertions(2);
+
+		const result = validateEditForm({ ...BASE_VALID_ARGS, targetFileName });
+
+		expect(result.fileNameMessages?.warning).toBe(warning);
+		expect(result.isValid).toBe(false);
+	});
+
 	test("save is enabled when only the base name changes", () => {
 		expect.assertions(1);
 

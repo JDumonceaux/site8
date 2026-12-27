@@ -1,8 +1,8 @@
-import { constants as fsConstants } from "node:fs";
-import { access, mkdir, readdir, rename, unlink } from "node:fs/promises";
+import { mkdir, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
-import type { ImageAddInput } from "@site8/shared";
+import { getImageFileNameError, type ImageAddInput } from "@site8/shared";
 
+import { doesPathExist } from "../../lib/filesystem/doesPathExist.js";
 import FilePath from "../../lib/filesystem/FilePath.js";
 import { withFileLock } from "../../lib/filesystem/fileLock.js";
 import { getCurrentYear } from "../../utils/constants.js";
@@ -14,7 +14,6 @@ import type { ImagesIndexFile, ImagesIndexItem } from "../images/Image.js";
 import {
 	findImageRecords,
 	IMAGE_FILE_NOT_FOUND,
-	INVALID_FILE_NAME_CHARACTERS,
 	normalizeFolder,
 	parseImageSrc as parseImageSource,
 	TARGET_FOLDER_NOT_FOUND,
@@ -93,15 +92,6 @@ const buildUpdatedImageItem = (
 // ---------------------------------------------------------------------------
 // ImageService
 // ---------------------------------------------------------------------------
-
-const doesPathExist = async (absolutePath: string): Promise<boolean> => {
-	try {
-		await access(absolutePath, fsConstants.F_OK);
-		return true;
-	} catch {
-		return false;
-	}
-};
 
 const parseSourceOrThrow = (
 	src: string,
@@ -373,25 +363,9 @@ export class ImageService {
 			throw new Error("targetFileName is required");
 		}
 
-		// A name, not a path: separators or ".." could move the file elsewhere.
-		if (/[/\\]/u.test(targetFileName) || targetFileName.includes("..")) {
-			throw new Error("File name cannot contain /, \\ or ..");
-		}
-
-		// Windows cannot store these; ":" would write to a hidden stream instead.
-		if (/[\p{Cc}"*:<>?|]/u.test(targetFileName)) {
-			throw new Error(INVALID_FILE_NAME_CHARACTERS);
-		}
-
-		const targetFileNameBase = path.parse(targetFileName).name.trim();
-		if (targetFileNameBase.length < 3) {
-			throw new Error("File name must be at least 3 characters");
-		}
-
-		const sourceExtension = path.extname(sourceFileName).toLowerCase();
-		const targetExtension = path.extname(targetFileName).toLowerCase();
-		if (sourceExtension !== targetExtension) {
-			throw new Error("File extension cannot be changed");
+		const nameError = getImageFileNameError(targetFileName, sourceFileName);
+		if (nameError !== undefined) {
+			throw new Error(nameError);
 		}
 
 		return targetFileName;

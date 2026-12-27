@@ -1,39 +1,22 @@
 import { apiClient, describeRequestError } from "@lib/api";
 import { ServiceUrl } from "@lib/utils/constants";
+import type { ImageIdentifyInput, ImageIdentifyResponse } from "@site8/shared";
 import { useMutation } from "@tanstack/react-query";
-
-type IdentifyImageParams = {
-	readonly src: string;
-};
-
-type IdentifyImageResponse = {
-	readonly description?: string;
-	readonly ok: boolean;
-	readonly result: string;
-	readonly status: "returned";
-	readonly title?: string;
-};
 
 type UseIdentifyImageResult = {
 	readonly identifyImage: (
-		params: IdentifyImageParams,
-	) => Promise<IdentifyImageResponse>;
+		params: ImageIdentifyInput,
+	) => Promise<ImageIdentifyResponse>;
 	readonly isPending: boolean;
 };
 
 const useIdentifyImage = (): UseIdentifyImageResult => {
-	const identifyEndpoint = ServiceUrl.ENDPOINT_IMAGE_IDENTIFY;
-
 	const { isPending, mutateAsync } = useMutation({
 		mutationFn: async (
-			params: IdentifyImageParams,
-		): Promise<IdentifyImageResponse> => {
-			if (typeof identifyEndpoint !== "string") {
-				throw new TypeError("Invalid identify endpoint configuration");
-			}
-
-			return apiClient.post<IdentifyImageResponse>(
-				identifyEndpoint,
+			params: ImageIdentifyInput,
+		): Promise<ImageIdentifyResponse> => {
+			return apiClient.post<ImageIdentifyResponse>(
+				ServiceUrl.ENDPOINT_IMAGE_IDENTIFY,
 				{
 					src: params.src,
 				},
@@ -46,8 +29,8 @@ const useIdentifyImage = (): UseIdentifyImageResult => {
 	});
 
 	const identifyImage = async (
-		params: IdentifyImageParams,
-	): Promise<IdentifyImageResponse> => {
+		params: ImageIdentifyInput,
+	): Promise<ImageIdentifyResponse> => {
 		try {
 			return await mutateAsync(params);
 		} catch (error) {

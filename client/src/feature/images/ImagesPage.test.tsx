@@ -52,7 +52,7 @@ const baseController: Controller = {
 	matchedFilter: "all",
 	saveError: "",
 	selectedCount: 0,
-	selectedImageIds: new Set<number>(),
+	selectedSrcs: new Set<string>(),
 	setFolderFilter: noop,
 	setIsFiltersOpen: noop,
 	setMatchedFilter: noop,

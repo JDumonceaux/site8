@@ -42,9 +42,20 @@ const SectionsGroupsList = ({
 		[],
 	);
 
-	const handleDragLeave = useCallback((): void => {
-		setDragOverGroupId(null);
-	}, []);
+	const handleDragLeave = useCallback(
+		(event: React.DragEvent<HTMLLIElement>): void => {
+			// Also fires when the pointer moves onto the group's own text.
+			const { currentTarget, relatedTarget } = event;
+			if (
+				relatedTarget instanceof Node &&
+				currentTarget.contains(relatedTarget)
+			) {
+				return;
+			}
+			setDragOverGroupId(null);
+		},
+		[],
+	);
 
 	if (sections.length === 0) {
 		return (

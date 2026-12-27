@@ -1,9 +1,7 @@
 import { apiClient } from "@lib/api";
 import { ServiceUrl, USEQUERY_DEFAULT_OPTIONS } from "@lib/utils/constants";
-import type { Collection, ImageFile } from "@site8/shared";
+import type { ImageFiles, MatchedFilter } from "@site8/shared";
 import { type UseQueryResult, useQuery } from "@tanstack/react-query";
-
-export type MatchedFilter = "all" | "matchedOnly" | "unmatchedOnly";
 
 type UseImagesParams = {
 	readonly folder: string;
@@ -11,7 +9,7 @@ type UseImagesParams = {
 };
 
 type UseImagesResult = {
-	readonly data: Collection<ImageFile> | undefined;
+	readonly data: ImageFiles | undefined;
 	readonly error: unknown;
 	readonly isError: boolean;
 	readonly isLoading: boolean;
@@ -26,10 +24,10 @@ const useImages = ({
 	if (folder) params.set("folder", folder);
 	const endpoint = `${ServiceUrl.ENDPOINT_IMAGES}?${params.toString()}`;
 
-	const query: UseQueryResult<Collection<ImageFile>, unknown> = useQuery({
+	const query: UseQueryResult<ImageFiles, unknown> = useQuery({
 		...USEQUERY_DEFAULT_OPTIONS,
-		queryFn: async ({ signal }): Promise<Collection<ImageFile>> => {
-			return apiClient.get<Collection<ImageFile>>(endpoint, { signal });
+		queryFn: async ({ signal }): Promise<ImageFiles> => {
+			return apiClient.get<ImageFiles>(endpoint, { signal });
 		},
 		queryKey: ["images", endpoint],
 	});

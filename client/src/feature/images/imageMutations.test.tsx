@@ -39,7 +39,7 @@ describe("image mutations", () => {
 		"reloads the travel list after an image is %s",
 		async (_name, change) => {
 			vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
-				Response.json({ ok: true }),
+				Response.json({ movedCount: 1, ok: true, skippedSrcs: [] }),
 			);
 			const client = new QueryClient();
 			client.setQueryData(["travel"], { items: [] });

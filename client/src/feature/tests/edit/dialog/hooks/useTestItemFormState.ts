@@ -1,3 +1,4 @@
+import { formatTags } from "@lib/utils/tags";
 import type { Test, TestCode } from "@site8/shared";
 import {
 	useCallback,
@@ -6,7 +7,6 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import { formatTags } from "../utils";
 
 type UseTestItemFormStateArgs = {
 	readonly clearErrors: () => void;
