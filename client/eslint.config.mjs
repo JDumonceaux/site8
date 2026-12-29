@@ -75,6 +75,30 @@ const config = [
 			"jsx-a11y/prefer-tag-over-role": "off",
 		},
 	},
+	// A badge is a styled span with text or a color, which an img cannot show.
+	{
+		files: ["src/common/badge/Badge.tsx"],
+		rules: {
+			"jsx-a11y/prefer-tag-over-role": "off",
+		},
+	},
+	// A native datalist cannot show the detail text or styling of the suggestions.
+	{
+		files: [
+			"src/common/input/base/input-base/ComboboxSuggestions.tsx",
+			"src/common/input/base/input-base/InputBase.tsx",
+		],
+		rules: {
+			"jsx-a11y/prefer-tag-over-role": "off",
+		},
+	},
+	// @tanstack/react-virtual's useVirtualizer is not React Compiler-aware.
+	{
+		files: ["src/common/table/VirtualTable.tsx"],
+		rules: {
+			"react-hooks/incompatible-library": "off",
+		},
+	},
 	// Site8: react-router hooks and Link come from react-router-dom.
 	{
 		files: ["src/**/*.{ts,tsx}"],
